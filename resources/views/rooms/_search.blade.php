@@ -1,8 +1,8 @@
 @use('App\Support\TimeSlots')
     <form class="rb-availability__finder" method="get" action="{{ route('rooms') }}#day">
       <input type="hidden" name="date" value="{{ $date->toDateString() }}">
+      <span class="rb-availability__finder-label">Find a room free from</span>
       <div class="rb-availability__finder-field">
-        <span class="rb-availability__finder-label">Find a room free from</span>
         <label for="from" class="sr-only">Start time</label>
         <x-ui.select data-rb-picker :invalid="(bool) $searchError" aria-describedby="availability-search-feedback" id="from" name="from" required>
           <option value="">Start</option>
@@ -11,8 +11,8 @@
           @endforeach
         </x-ui.select>
       </div>
+      <span class="rb-availability__finder-label rb-availability__finder-to" aria-hidden="true">to</span>
       <div class="rb-availability__finder-field">
-        <span class="rb-availability__finder-label rb-availability__finder-to">to</span>
         <label for="to" class="sr-only">End time</label>
         <x-ui.select data-rb-picker :invalid="(bool) $searchError" aria-describedby="availability-search-feedback" id="to" name="to" required>
           <option value="">End</option>
