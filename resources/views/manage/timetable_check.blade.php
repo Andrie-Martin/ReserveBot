@@ -178,8 +178,8 @@
         $termMsg = fn (string $field) => $semesterBag->has($field) ? new \Illuminate\Support\HtmlString('<p class="field-error" id="term-'.$field.'-error">'.e($semesterBag->first($field)).'</p>') : '';
       @endphp
       @if ($semesterBag->any())<div id="semester-errors" tabindex="-1">@include('manage._errors', ['bag' => $semesterBag])</div>@endif
-      <div class="mgrid">
-        <div>
+      <div class="mgrid tt-term">
+        <div class="tt-term-name">
           <label for="term-name" class="field-label">Name</label>
           {!! $termMsg('term_name') !!}
           <input id="term-name" name="term_name" {!! $termBad('term_name') !!} maxlength="60" required value="{{ old('term_name', $draft->term_name) }}" placeholder="e.g. 2nd Semester AY 2026-2027">
@@ -209,7 +209,7 @@
         <button type="submit" class="btn-replace" disabled>Replace the timetable</button>
         <p class="hint">{{ $check['problems'] ? 'Fix the problems at the top first.' : 'The new timetable is empty: add classes first.' }}</p>
       @endif
-      <p class="tt-other"><a href="{{ route('manage.timetable.draft') }}">Change it on the site</a> · <a href="{{ route('manage.timetable.draft.download') }}">Download it</a> · <a href="{{ route('manage.timetable') }}">Back to Timetable</a></p>
+      <ul class="tt-other"><li><a href="{{ route('manage.timetable.draft') }}">Change it on the site</a></li><li><a href="{{ route('manage.timetable.draft.download') }}">Download it</a></li><li><a href="{{ route('manage.timetable') }}">Back to Timetable</a></li></ul>
     </div>
   </form>
   </div>

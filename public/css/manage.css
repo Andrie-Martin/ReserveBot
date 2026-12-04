@@ -90,7 +90,7 @@
 .rb-manage .acct-head p.edit-title { font-weight: var(--rb-weight-bold); line-height: 1.3; }
 /* Touch layouts: the text links of the management screens (back link, bookings "Open") get the 44px control height. */
 @media (max-width: 40rem), (pointer: coarse) {
-  .rb-manage .back a, .rb-manage .mlist a { display: inline-flex; align-items: center; min-width: var(--rb-control-height); min-height: var(--rb-control-height); }
+  .rb-manage .back a, .rb-manage .mlist a, .rb-manage .ulist a { display: inline-flex; align-items: center; min-width: var(--rb-control-height); min-height: var(--rb-control-height); }
 }
 .rb-manage :is(.tag-ok, .tag-soft, .tag-warn, .tag-shared) { display: inline-flex; align-items: center; margin: 0; padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-pill); font-size: .75rem; font-weight: var(--rb-weight-bold); }
 .rb-manage .tag-ok { background: var(--rb-success-bg); color: var(--rb-success-text); }
@@ -134,8 +134,22 @@
 .rb-manage .mcat > .mtable, .rb-manage .mcat > .empty { margin-top: var(--rb-space-2); }
 .rb-manage .add-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--rb-space-4); }
 .rb-manage .add-row .add-box { flex: 1 1 18rem; min-width: 0; }
-.rb-manage .mlist li.over { background: var(--rb-danger-bg); }
-.rb-manage .mlist li.over { margin: 0 calc(-1 * var(--rb-space-2)); padding-left: var(--rb-space-2); padding-right: var(--rb-space-2); border-radius: var(--rb-radius-control); }
+.rb-manage :is(.mlist, .ulist) li.over { background: var(--rb-danger-bg); }
+.rb-manage :is(.mlist, .ulist) li.over { margin: 0 calc(-1 * var(--rb-space-2)); padding-left: var(--rb-space-2); padding-right: var(--rb-space-2); border-radius: var(--rb-radius-control); }
+/* Upcoming bookings: date and status on one summary line, the details open under it. */
+.rb-manage .ubook-head { display: flex; align-items: center; justify-content: space-between; gap: var(--rb-space-2) var(--rb-space-4); }
+.rb-manage .ulist { margin: var(--rb-space-2) 0 0; padding: 0; list-style: none; }
+.rb-manage .ulist > li { border-top: 1px solid var(--rb-border-warm); font-size: var(--rb-text-small); }
+.rb-manage .ulist > li:first-child { border-top: 0; }
+.rb-manage .ubook > details > summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-1) var(--rb-space-2); min-height: var(--rb-control-height); padding: var(--rb-space-2) 0; cursor: pointer; }
+.rb-manage .ubook > details > summary:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-manage .ubook-when { flex: 1 1 12rem; min-width: 0; color: var(--rb-text-primary); font-weight: var(--rb-weight-semibold); }
+.rb-manage .ubook-tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-1) var(--rb-space-2); }
+.rb-manage .ubook-detail { display: grid; gap: var(--rb-space-1); margin: 0; padding: 0 0 var(--rb-space-2) var(--rb-space-6); }
+.rb-manage .ubook-detail > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--rb-space-2); }
+.rb-manage .ubook-detail dt { color: var(--rb-text-secondary); }
+.rb-manage .ubook-detail dd { margin: 0; overflow-wrap: anywhere; }
+.rb-manage .ubook > details > a { margin-left: var(--rb-space-6); }
 .rb-manage .rules-form { gap: var(--rb-space-4); }
 .rb-manage .rules-form fieldset { min-width: 0; margin: 0; padding: var(--rb-space-4) 1.25rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-canvas); }
 .rb-manage .rules-form legend { padding: 0 var(--rb-space-2); font-size: var(--rb-text-small); font-weight: var(--rb-weight-bold); color: var(--rb-text-primary); }
