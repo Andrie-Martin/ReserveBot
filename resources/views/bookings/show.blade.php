@@ -282,7 +282,7 @@
     </div>
   @endif
 
-  <p class="actions">
+  <p class="actions rb-links">
     @if ($start->toDateString() >= today()->toDateString())
       <a class="btn-ghost" href="{{ route('rooms', ['date' => $start->toDateString()]) }}#day">See that day on Free rooms</a>
     @endif

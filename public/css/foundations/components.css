@@ -250,3 +250,16 @@ a.rb-pager__num:hover { background: var(--rb-surface-active); }
 .rb-subnav a .count { flex: none; min-width: 1.5rem; padding: 0 var(--rb-space-2); border-radius: var(--rb-radius-pill); background: var(--rb-neutral-bg); color: var(--rb-neutral-text); font-size: var(--rb-text-caption); font-weight: var(--rb-weight-bold); line-height: 1.5rem; text-align: center; font-variant-numeric: tabular-nums; }
 .rb-subnav a[aria-current] .count { background: var(--rb-surface-active); color: var(--rb-color-maroon); }
 @media (max-width: 40rem) { .rb-subnav { gap: var(--rb-space-1) var(--rb-space-4); } }
+
+/* Pager: Previous and Next share one box size (disabled included), mirrored around the page numbers. On phones the numbers
+   take their own centred row and the two buttons split the row below equally. */
+.rb-pager__nav > .rb-button { flex: 0 0 auto; box-sizing: border-box; min-width: 6.5rem; white-space: nowrap; }
+@media (max-width: 30rem) {
+  .rb-pager__nav { flex-wrap: wrap; justify-content: center; }
+  .rb-pager__pages { order: -1; flex: 1 0 100%; justify-content: center; }
+  .rb-pager__nav > .rb-button { flex: 1 1 0; }
+}
+
+/* A row of page-end links (booking details): equal columns, so no link sits alone at a different width. */
+.rb-booking p.actions.rb-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--rb-space-2); margin: 0; }
+.rb-booking p.actions.rb-links > a { box-sizing: border-box; text-align: center; }

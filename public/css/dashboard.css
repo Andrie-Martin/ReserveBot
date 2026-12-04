@@ -69,18 +69,19 @@
 .rb-dashboard__action-arrow { margin-left: auto; flex: none; }
 /* The card heading already carries the divider. */
 .rb-dashboard__classes > .rb-dashboard__timetable { border-top: 0; }
-/* Meeting rows: date over class on the left, status and the shared answer form on the right. */
-.rb-dashboard__meetings .mlist > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "when status answer" "what status answer"; align-items: center; gap: 0 var(--rb-space-4); padding: var(--rb-space-2) 0; }
-.rb-dashboard__meetings .mlist-when { grid-area: when; width: auto; }
-.rb-dashboard__meetings .mlist-what { grid-area: what; font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
-.rb-dashboard__meetings .mlist > li > .st { grid-area: status; justify-self: end; }
-.rb-dashboard__meetings .mlist > li > .answer-buttons { grid-area: answer; }
+/* Meeting rows: date on top, then the class and the Face-to-face / Online buttons on one line (the buttons drop under the
+   class only when they cannot fit beside it), then the status. */
+.rb-dashboard__meetings .mlist > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--rb-space-4); padding: var(--rb-space-2) 0; }
+.rb-dashboard__meetings .mlist-when { flex: 1 0 100%; width: auto; }
+.rb-dashboard__meetings .mlist-what { flex: 1 1 8rem; font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
+.rb-dashboard__meetings .mlist > li > .answer-buttons { flex: 0 1 auto; margin-left: auto; }
+.rb-dashboard__meetings .mlist > li > .st { order: 2; flex: 0 0 auto; margin-top: var(--rb-space-1); }
+.rb-dashboard__meetings .mlist > li::after { content: ""; order: 1; flex: 0 0 100%; height: 0; }
 .rb-dashboard__meetings .st::before { content: ''; display: inline-block; width: .3125rem; height: .3125rem; margin-right: var(--rb-space-1); border-radius: 50%; background: currentColor; vertical-align: .1em; }
 @media (max-width: 40rem) {
   .rb-dashboard__banner { padding: var(--rb-space-4); }
   .rb-dashboard .rb-dashboard__banner-text { font-size: var(--rb-text-h3); }
-  .rb-dashboard__meetings .mlist > li { grid-template-columns: minmax(0, 1fr); grid-template-areas: "when" "what" "status" "answer"; row-gap: var(--rb-space-1); }
-  .rb-dashboard__meetings .mlist > li > .st { justify-self: start; }
+  .rb-dashboard__meetings .mlist > li { column-gap: var(--rb-space-2); }
 }
 
 /* Phase 03D-3: header block and card-heading rhythm shared with /rooms (kicker, title, sub-line and card titles
@@ -118,12 +119,11 @@
   .rb-dashboard__next-where { text-align: left; }
 }
 .rb-drawer .rb-dashboard__meetings .mlist > li, .rb-drawer.rb-dashboard__timetable-drawer .mlist > li { margin: 0; }
-.rb-drawer .rb-dashboard__meetings.mlist > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "when status" "what status" "answer answer"; gap: 0 var(--rb-space-4); padding: var(--rb-space-4) 0; border-top: 1px solid var(--rb-border-warm); }
+.rb-drawer .rb-dashboard__meetings.mlist > li { padding: var(--rb-space-4) 0; border-top: 1px solid var(--rb-border-warm); }
 .rb-drawer .rb-dashboard__meetings.mlist > li:first-child { border-top: 0; }
-.rb-drawer .rb-dashboard__meetings.mlist .mlist-when { grid-area: when; font-weight: var(--rb-weight-semibold); }
-.rb-drawer .rb-dashboard__meetings.mlist .mlist-what { grid-area: what; color: var(--rb-text-secondary); font-size: var(--rb-text-small); }
-.rb-drawer .rb-dashboard__meetings.mlist > li > .st { grid-area: status; justify-self: end; }
-.rb-drawer .rb-dashboard__meetings.mlist > li > .answer-buttons { grid-area: answer; margin-top: var(--rb-space-2); }
+.rb-drawer .rb-dashboard__meetings.mlist .mlist-when { font-weight: var(--rb-weight-semibold); }
+.rb-drawer .rb-dashboard__meetings.mlist .mlist-what { color: var(--rb-text-secondary); font-size: var(--rb-text-small); }
+.rb-drawer .rb-dashboard__meetings.mlist > li > .answer-buttons { margin-top: 0; }
 .rb-drawer .mlist { margin: 0; padding: 0; list-style: none; }
 .rb-drawer .rb-table-container table { font-size: var(--rb-text-small); }
 .rb-drawer .rb-table-container th, .rb-drawer .rb-table-container td { padding: var(--rb-space-2); }
@@ -131,8 +131,6 @@
 /* Dashboard counter: shared compact statistic (staff, admin). */
 .rb-dashboard--staff .rb-stat, .rb-dashboard__intro .rb-stat { margin-top: var(--rb-space-4); }
 .rb-drawer.rb-dashboard__timetable-drawer { width: min(46rem, 100vw); }
-.rb-dashboard__preview-list > li { grid-template-areas: "when status" "what status"; grid-template-columns: minmax(0, 1fr) auto; }
-@media (max-width: 40rem) { .rb-dashboard__preview-list > li { grid-template-columns: minmax(0, 1fr); grid-template-areas: "when" "what" "status"; } }
 
 /* Staff and admin statistics: three equal cards across the page, two then one column on narrower screens. Each shows the
    label, a large figure and a short line saying what is counted. */
