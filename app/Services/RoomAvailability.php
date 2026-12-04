@@ -30,11 +30,15 @@ class RoomAvailability
 
     public const STATUS_WORDS = ['Pending' => 'waiting for approval', 'Confirmed' => 'confirmed', 'InUse' => 'in use now'];
 
-    /** True when the date falls inside a semester, so the timetable applies */
+    /**
+     * True when the date falls inside a semester that has classes, so the timetable applies. A semester that no
+     * timetable uses any more (replaced by a newer one) doesn't count (QA TT-11).
+     */
     public function inTerm(CarbonImmutable $date): bool
     {
         return Term::where('start_date', '<=', $date->toDateString())
             ->where('end_date', '>=', $date->toDateString())
+            ->whereHas('classSchedules')
             ->exists();
     }
 

@@ -110,6 +110,19 @@ class Bookings
         ])->all();
     }
 
+    /**
+     * One room's free stretches on $day, as the Free rooms page shows them.
+     *
+     * @return list<array{0: int, 1: int}>
+     */
+    public function freeWindows(Room $room, CarbonImmutable $day, User $viewer, BookingRules $rules): array
+    {
+        $busy = $this->availability->busy(collect([$room->id]), $day, $viewer);
+        $now = $day->isToday() ? $rules->now->hour * 60 + $rules->now->minute : null;
+
+        return TimeSlots::freeRanges($busy[$room->id] ?? [], $rules->opens, $rules->closes, $rules->step, $now);
+    }
+
     /** Another booking holding $roomId between $start and $end, or null (used for a class's own room) */
     public function roomTaken(int $roomId, CarbonImmutable $start, CarbonImmutable $end): ?Reservation
     {

@@ -72,6 +72,15 @@
       @endif
 
       <div class="when-other">
+        @if (! empty($carried))
+          <p class="hint carried-room">Booking <strong>{{ $carried['room']->name }}</strong> on {{ $carried['day']->format('l, F j') }}.
+            @if ($carried['windows'])
+              It’s free {{ collect($carried['windows'])->map(fn ($w) => TimeSlots::span($w[0], $w[1]))->join(', ', ' and ') }}; pick a time inside that.
+            @else
+              It has no free time that day.
+            @endif
+          </p>
+        @endif
         <div class="field-row">
           <div>
             <label for="date" class="field-label">Day</label>
@@ -171,6 +180,9 @@
             $freeRooms = collect($rooms)->reject(fn ($row) => $row['clash']);
             $busyRooms = collect($rooms)->filter(fn ($row) => $row['clash']);
           @endphp
+          @if ($pickedBusy = $pickedRoom ? $busyRooms->first(fn ($row) => $row['room']->id === $pickedRoom) : null)
+            <p class="notice">{{ $pickedBusy['room']->name }} isn’t free for that whole time ({{ $pickedBusy['clash']['label'] }}), so it isn’t selected. Pick another room, or <a href="{{ $changeUrl }}">change the time</a>.</p>
+          @endif
           @if ($freeRooms->isEmpty())
             <p class="error">No room is free for that whole time. <a href="{{ $changeUrl }}">Pick another time</a>, or choose Equipment only.</p>
           @else

@@ -60,7 +60,12 @@
 .rb-booking .book-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .rb-booking .book-form legend, .rb-booking .field-label { display: block; margin: 0 0 var(--rb-space-2); padding: 0; font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); color: var(--rb-text-primary); }
 .rb-booking .optional { font-weight: var(--rb-weight-regular); color: var(--rb-text-secondary); }
-.rb-booking .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: var(--rb-space-4); }
+.rb-booking .field-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rb-space-4); }
+/* Phones: the day on its own line, then From and To side by side. */
+@media (max-width: 40rem) {
+  .rb-booking .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rb-booking .field-row > div:first-child { grid-column: 1 / -1; }
+}
 .rb-booking .book-form :is(select, textarea, input:not([type=radio], [type=checkbox], [type=hidden])) { display: block; width: 100%; min-height: var(--rb-control-height); padding: var(--rb-space-2) .75rem; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-text-primary); font: inherit; font-size: var(--rb-text-small); }
 .rb-booking .book-form textarea { min-height: 5rem; resize: vertical; }
 .rb-booking .book-form :is(select, textarea, input):focus { border-color: var(--rb-border-control); outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }

@@ -10,6 +10,7 @@ use App\Services\Bookings;
 use App\Support\AccountRules;
 use App\Support\BookingRules;
 use App\Support\StaffRules;
+use App\Support\TimeSlots;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -69,6 +70,7 @@ class BookingController extends Controller
             if (! $view['sessions'] && ! $request->has('for')) {
                 $view['for'] = 'other';      // nothing left to book for a class, so start on "Something else"
             }
+            $view['carried'] = $for === 'other' ? $this->carriedRoom($request, $user, $rules, $view['picked']) : null;
 
             return view('bookings.create', $view);
         }
@@ -306,6 +308,35 @@ class BookingController extends Controller
     private function forOf(Request $request, User $user): string
     {
         return $this->canBookClass($user) && $request->input('for', 'class') === 'class' ? 'class' : 'other';
+    }
+
+    /**
+     * A room's Book button on Free rooms without a time search sends room= and date= but no times (QA FREE-09). Step 1 then
+     * names that room with its free stretches, and starts From and To on the first stretch that can be booked, so the room is
+     * still the one picked in step 2. Returns what the page shows, or null when nothing was carried (or times were already picked).
+     */
+    private function carriedRoom(Request $request, User $user, BookingRules $rules, array &$picked): ?array
+    {
+        if (! $request->filled('room') || filled($picked['from'] ?? null) || filled($picked['to'] ?? null)) {
+            return null;
+        }
+        $room = $user->department->rooms()->where('is_active', true)->whereKey((int) $request->query('room'))->first();
+        $day = $this->parseDay($request->query('date'));
+        if (! $room || ! $day) {
+            return null;
+        }
+
+        $windows = $this->bookings->freeWindows($room, $day, $user, $rules);
+        foreach ($windows as [$start, $end]) {
+            $to = min($end, $start + $rules->maxMinutes);
+            if ($rules->checkExtra($day, $start, $to) === null) {
+                $picked['from'] = TimeSlots::hhmm($start);
+                $picked['to'] = TimeSlots::hhmm($to);
+                break;
+            }
+        }
+
+        return ['room' => $room, 'day' => $day, 'windows' => $windows];
     }
 
     /**
