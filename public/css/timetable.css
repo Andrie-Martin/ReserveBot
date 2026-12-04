@@ -165,7 +165,12 @@
 .rb-tt .tt-final fieldset > * + * { margin-top: var(--rb-space-4); }
 .rb-tt .tt-replace { padding: var(--rb-space-4) 1.25rem; border: 1px solid var(--rb-color-maroon); border-radius: var(--rb-radius-card); background: var(--rb-surface-active); }
 .rb-tt .tt-replace .hint { margin: var(--rb-space-2) 0 0; }
-.rb-tt .tt-other { margin: var(--rb-space-4) 0 0; font-size: var(--rb-text-small); overflow-wrap: anywhere; }
+.rb-tt .tt-other { display: grid; gap: var(--rb-space-1); margin: var(--rb-space-4) 0 0; padding: 0; list-style: none; font-size: var(--rb-text-small); overflow-wrap: anywhere; }
+.rb-tt .tt-other a { display: inline-flex; align-items: center; min-height: var(--rb-control-height); }
+.rb-tt .tt-other li { margin: 0; }
+/* Semester: full width; the name on its own row, first and last day side by side from tablet up. */
+.rb-tt .tt-term { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40rem) { .rb-tt .tt-term { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rb-tt .tt-term-name { grid-column: 1 / -1; } }
 
 @media (max-width: 40rem) {
   .rb-tt :is(.tt-now, .tt-draft, .tt-way, .tt-replace, .tt-final fieldset, .tt-box) { padding: var(--rb-space-4); }
