@@ -150,12 +150,21 @@
     @endif
     @if ($check['sessions']->isNotEmpty())
       <p class="tt-text">Class-session {{ Str::plural('booking', $check['sessions']->count()) }} of {{ $check['sessions']->count() === 1 ? 'a class' : 'classes' }} the new timetable removes. {{ $check['sessions']->count() === 1 ? 'It stays as a plain booking' : 'They stay as plain bookings' }}: cancel {{ $check['sessions']->count() === 1 ? 'it' : 'them' }} if {{ $check['sessions']->count() === 1 ? 'it’s' : 'they’re' }} not needed.</p>
-      <ul class="mlist">
+      <ul class="ulist tt-clashes">
         @foreach ($check['sessions'] as $b)
-          <li>
-            <span class="mlist-when">{{ $b->start_time->format('D, M j') }} · {{ $b->start_time->format('g:i A') }}</span>
-            <span class="mlist-what">{{ $b->room?->name }} · {{ $b->classSchedule?->course?->code ?? 'Class' }} · {{ $b->bookedBy() }}</span>
-            <a href="{{ route('bookings.show', $b) }}">Open<span class="sr-only"> booking {{ $b->id }}</span></a>
+          <li class="ubook">
+            <details>
+              <summary>
+                <span class="ubook-when">{{ $b->start_time->format('D, M j') }} · {{ $b->start_time->format('g:i A') }}</span>
+                <span class="ubook-tags"><span class="status-badge st-{{ strtolower($b->status) }}">{{ $b->statusLabel() }}</span></span>
+              </summary>
+              <dl class="ubook-detail">
+                <div><dt>Room</dt><dd>{{ $b->room?->name }}</dd></div>
+                <div><dt>Class</dt><dd>{{ $b->classSchedule?->course?->code ?? 'Class' }}</dd></div>
+                <div><dt>Booked by</dt><dd>{{ $b->bookedBy() }}</dd></div>
+              </dl>
+              <a href="{{ route('bookings.show', $b) }}">Open<span class="sr-only"> booking {{ $b->id }}</span></a>
+            </details>
           </li>
         @endforeach
       </ul>
