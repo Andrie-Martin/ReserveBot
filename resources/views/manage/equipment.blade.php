@@ -15,7 +15,7 @@
   <h1>Manage equipment</h1>
   @include('manage._tabs')
 
-  <p class="muted">Stock is how many the department has. “Most per booking” is the most one booking can ask for. An item that’s off can’t be booked; bookings already made keep it.</p>
+  <p class="muted">Stock is how many the department has. “Most per booking” is the most one booking can ask for. An item that’s unavailable can’t be booked; bookings already made keep it.</p>
   </header>
 
   <div class="add-row rb-booking__panel">
@@ -127,17 +127,16 @@
         <p class="empty">No items yet.</p>
       @else
         <table class="mtable eq-table">
-          <colgroup><col class="c-item"><col class="c-stock"><col class="c-max"><col class="c-status"><col class="c-edit"><col class="c-delete"></colgroup>
-          <thead><tr><th>Item</th><th>Stock</th><th>Most per booking</th><th>Status</th><th class="col-action">Edit</th><th class="col-action">Delete</th></tr></thead>
+          <colgroup><col class="c-item"><col class="c-stock"><col class="c-max"><col class="c-status"><col class="c-edit"></colgroup>
+          <thead><tr><th>Item</th><th>Stock</th><th>Most per booking</th><th>Status</th><th class="col-action">Edit</th></tr></thead>
           <tbody>
             @foreach ($pageItems as $item)
               <tr @class(['off' => ! $item->is_active]) data-eq-row>
                 <td class="eq-name" data-eq-name>{{ $item->name }}</td>
                 <td>{{ $item->total_qty }}</td>
                 <td>{{ $item->max_per_request }}</td>
-                <td><span @class(['status-badge', 'st-confirmed' => $item->is_active, 'st-cancelled' => ! $item->is_active])>{{ $item->is_active ? 'On' : 'Off' }}</span></td>
+                <td><span @class(['status-badge', 'st-confirmed' => $item->is_active, 'st-cancelled' => ! $item->is_active])>{{ $item->is_active ? 'Available' : 'Unavailable' }}</span></td>
                 <td class="col-action eq-edit"><a class="row-edit" href="{{ route('manage.equipment.edit', $item) }}">Edit<span class="sr-only"> {{ $item->name }}</span></a></td>
-                <td class="col-action eq-delete">@if (\App\Support\ResourceDeletion::equipmentLooksDeletable($item))<a class="row-delete" href="{{ route('manage.equipment.edit', $item) }}#delete">Delete<span class="sr-only"> {{ $item->name }}: review and confirm on its page</span></a>@endif</td>
               </tr>
             @endforeach
           </tbody>

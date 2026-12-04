@@ -57,7 +57,7 @@ class ManageEquipmentController extends Controller
 
         $lastPage = max(1, (int) ceil((clone $items)->count() / self::PER_PAGE));
         $page = min(max(1, (int) $request->query('page', 1)), $lastPage);
-        $pager = $items->withCount('reservations')->with('category')
+        $pager = $items->with('category')
             ->paginate(self::PER_PAGE, ['*'], 'page', $page)->withQueryString();
 
         $categoryCounts = EquipmentCategory::where('department_id', $user->department_id)->withCount('equipment')->get()->keyBy('id');
@@ -264,7 +264,7 @@ class ManageEquipmentController extends Controller
 
     private function categories(User $user)
     {
-        return EquipmentCategory::with(['equipment' => fn ($q) => $q->withCount('reservations')->orderBy('sort_order')->orderBy('name')])
+        return EquipmentCategory::with(['equipment' => fn ($q) => $q->orderBy('sort_order')->orderBy('name')])
             ->where('department_id', $user->department_id)
             ->orderBy('sort_order')
             ->orderBy('name')
