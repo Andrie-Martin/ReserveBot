@@ -4,9 +4,11 @@ use App\Http\Middleware\AccountChecks;
 use App\Http\Middleware\RequireConnectedEmail;
 use App\Http\Middleware\RequireRole;
 use App\Http\Middleware\SingleValueInputs;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
 
@@ -27,6 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'account' => AccountChecks::class,
             'email.connected' => RequireConnectedEmail::class,
         ]);
+
+        // A form left open after logging out (another tab) answers "Page expired" (419) rather than bouncing to log in
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: ValidateCsrfToken::class);
 
         // A field sent as a list where one value is expected (?date[]=1) is treated as not sent, not a server error
         $middleware->web(prepend: [SingleValueInputs::class]);
