@@ -90,21 +90,16 @@
   </div>
 
   <div class="rb-booking__panel">
-  <h2>Upcoming bookings <span class="count">{{ $upcoming->count() }}</span></h2>
+  <h2 class="ubook-head"><span>Upcoming bookings</span> <span class="count">{{ $upcoming->count() }}</span></h2>
   @if (! $account->is_active && $upcoming->isNotEmpty())
     <p class="error">This account is off, but these bookings still hold rooms or items. Open each one to cancel it if it’s no longer needed.</p>
   @endif
   @if ($upcoming->isEmpty())
     <p class="empty">None.</p>
   @else
-    <ul class="mlist">
+    <ul class="ulist">
       @foreach ($upcoming as $b)
-        <li>
-          <span class="mlist-when">{{ $b->start_time->format('D, M j') }} · {{ TimeSlots::span($b->start_time->hour * 60 + $b->start_time->minute, $b->end_time->isSameDay($b->start_time) ? $b->end_time->hour * 60 + $b->end_time->minute : 1440) }}</span>
-          <span class="mlist-what">{{ $b->room?->name ?? 'No room' }}: {{ $b->purpose }}</span>
-          <span class="status-badge st-{{ strtolower($b->status) }}">{{ $b->statusLabel() }}</span>
-          <a href="{{ route('bookings.show', $b) }}#change">Open</a>
-        </li>
+        @include('manage._upcoming_booking', ['b' => $b, 'over' => false, 'fields' => ['room', 'purpose']])
       @endforeach
     </ul>
   @endif

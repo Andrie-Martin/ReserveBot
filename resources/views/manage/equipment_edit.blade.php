@@ -63,22 +63,16 @@
   </div>
 
   <div class="rb-booking__panel">
-  <h2>Upcoming bookings with this item <span class="count">{{ $upcoming->count() }}</span></h2>
+  <h2 class="ubook-head"><span>Upcoming bookings with this item</span> <span class="count">{{ $upcoming->count() }}</span></h2>
   @if ($over)
     <p class="error">{{ count($over) }} {{ count($over) === 1 ? 'booking asks' : 'bookings ask' }} for more {{ $item->name }} than you have ({{ $item->total_qty }}) at the same time. Open {{ count($over) === 1 ? 'it' : 'each one' }} to move or cancel it, or raise the stock.</p>
   @endif
   @if ($upcoming->isEmpty())
     <p class="empty">None.</p>
   @else
-    <ul class="mlist">
+    <ul class="ulist">
       @foreach ($upcoming as $b)
-        <li @class(['over' => in_array($b->id, $over, true)])>
-          <span class="mlist-when">{{ $b->start_time->format('D, M j') }} · {{ TimeSlots::span($b->start_time->hour * 60 + $b->start_time->minute, $b->end_time->isSameDay($b->start_time) ? $b->end_time->hour * 60 + $b->end_time->minute : 1440) }}</span>
-          <span class="mlist-what">×{{ $b->asked }} · {{ $b->room?->name ?? 'No room' }} · {{ $b->bookedBy() }}</span>
-          @if (in_array($b->id, $over, true))<span class="tag-warn">Too many</span>@endif
-          <span class="status-badge st-{{ strtolower($b->status) }}">{{ $b->statusLabel() }}</span>
-          <a href="{{ route('bookings.show', $b) }}#change">Open</a>
-        </li>
+        @include('manage._upcoming_booking', ['b' => $b, 'over' => in_array($b->id, $over, true), 'fields' => ['qty', 'room', 'who']])
       @endforeach
     </ul>
   @endif
