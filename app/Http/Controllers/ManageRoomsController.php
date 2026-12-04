@@ -37,7 +37,7 @@ class ManageRoomsController extends Controller
     public function index(Request $request): View
     {
         $department = $request->user()->department;
-        $query = $department->rooms()->withCount(['departments', 'reservations', 'classSchedules'])->orderBy('name')->orderBy('rooms.id');
+        $query = $department->rooms()->withCount('departments')->orderBy('name')->orderBy('rooms.id');
 
         $lastPage = max(1, (int) ceil($department->rooms()->count() / self::PER_PAGE));
         $page = min(max(1, (int) $request->query('page', 1)), $lastPage);

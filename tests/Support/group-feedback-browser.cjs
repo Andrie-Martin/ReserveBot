@@ -359,17 +359,14 @@ fs.writeFileSync(photoFile, png);
     await page.click('button:has-text("Add room")');
     const row = page.locator(`tr:has-text("${roomName}")`);
     await row.first().waitFor({ state: 'visible', timeout: 8000 });
-    assert.equal(await row.locator('.row-delete').count(), 1, `${role}: Delete offered for an unused room`);
-    const dims = await row.locator('.row-actions a').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent.trim(), top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) }; }));
-    assert.equal(dims.length, 2); assert.equal(dims[0].top, dims[1].top); assert.equal(dims[0].h, dims[1].h);
-    assert.equal(await page.locator('tr:has-text("CEA300") .row-delete').count(), 0, `${role}: no Delete for a room with history`);
+    assert.equal(await page.locator('.row-delete').count(), 0, `${role}: the list has no Delete, it lives on the Edit page`);
     if (role === 'staff') await snap(page, 'manage-rooms-delete-desktop');
     for (const [name, [w, h]] of Object.entries(sizes)) { await page.setViewportSize({ width: w, height: h }); await go(page, '/manage/rooms'); assert.ok((await overflow(page)) <= 0, `${role} ${name}: manage rooms no overflow`); }
     await page.setViewportSize({ width: 1438, height: 900 }); await go(page, '/manage/rooms');
-    // Delete is navigation; the confirmation is separate
+    // Delete is on the Edit page; the confirmation is separate
     const sent = []; page.on('request', r => { if (r.method() !== 'GET') sent.push(r.method() + ' ' + r.url()); });
-    await page.locator(`tr:has-text("${roomName}") .row-delete`).click(); await page.waitForLoadState('networkidle');
-    assert.ok(/\/manage\/rooms\/\d+#delete$/.test(page.url()) && sent.length === 0, `${role}: the list link only navigates`);
+    await page.locator(`tr:has-text("${roomName}") a.row-edit`).click(); await page.waitForLoadState('networkidle');
+    assert.ok(/\/manage\/rooms\/\d+/.test(page.url()) && sent.length === 0, `${role}: Edit only navigates`);
     assert.ok(await page.locator('#delete').isVisible());
     const submit = page.locator('#delete button:has-text("Delete")');
     assert.ok((await page.locator('#delete').innerText()).includes(roomName), 'confirmation names the resource');
@@ -396,10 +393,10 @@ fs.writeFileSync(photoFile, png);
     await page.click('button:has-text("Add item")');
     const erow = page.locator(`tr:has-text("${itemName}")`);
     await erow.first().waitFor({ state: 'visible', timeout: 8000 });
-    assert.equal(await erow.locator('.row-delete').count(), 1);
+    assert.equal(await page.locator('.row-delete').count(), 0);
     for (const [name, [w, h]] of Object.entries(sizes)) { await page.setViewportSize({ width: w, height: h }); await go(page, '/manage/equipment'); assert.ok((await overflow(page)) <= 0, `${role} ${name}: manage equipment no overflow`); }
     await page.setViewportSize({ width: 1438, height: 900 }); await go(page, '/manage/equipment');
-    await page.locator(`tr:has-text("${itemName}") .row-delete`).click(); await page.waitForLoadState('networkidle');
+    await page.locator(`tr:has-text("${itemName}") a.row-edit`).click(); await page.waitForLoadState('networkidle');
     await page.check('#delete input[name=confirm]');
     await page.locator('#delete button:has-text("Delete")').click();
     await page.waitForURL(/\/manage\/equipment$/, { timeout: 8000 }).catch(() => {});

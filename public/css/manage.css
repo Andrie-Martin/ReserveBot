@@ -184,7 +184,7 @@
   .rb-manage .rooms-table td:nth-child(3)::before { content: "Seats "; color: var(--rb-text-secondary); }
   .rb-manage .rooms-table td.col-action { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin-top: 0; }
   .rb-manage .rooms-table td.note { grid-column: 1; }
-  .rb-manage .rooms-table td.note:empty { display: none; }
+  .rb-manage .rooms-table td.note:empty, .rb-manage .rooms-table td:nth-child(3):empty { display: none; }
 }
 
 /* A field the server refused: marked in red, and when it takes focus the error summary just above it stays in view. */

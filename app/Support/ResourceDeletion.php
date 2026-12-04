@@ -59,18 +59,6 @@ final class ResourceDeletion
         return $name.' could not be deleted because of a problem on our side. Nothing was changed. Try again, and tell whoever runs ReserveBot if it keeps happening.';
     }
 
-    /** For a list row that was loaded withCount(['departments', 'reservations', 'classSchedules']): is Delete worth offering? The real check is roomBlockers(). */
-    public static function roomLooksDeletable(Room $room): bool
-    {
-        return (int) $room->departments_count <= 1 && (int) $room->reservations_count === 0 && (int) $room->class_schedules_count === 0;
-    }
-
-    /** For a list row loaded withCount('reservations'). */
-    public static function equipmentLooksDeletable(Equipment $item): bool
-    {
-        return (int) $item->reservations_count === 0;
-    }
-
     /**
      * @param  int  $departmentId  the department doing the deleting (the room must be on its list)
      * @return list<string>
