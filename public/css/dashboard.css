@@ -76,7 +76,7 @@
 .rb-dashboard__meetings .mlist-what { flex: 1 1 8rem; font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
 .rb-dashboard__meetings .mlist > li > .answer-buttons { flex: 0 1 auto; margin-left: auto; }
 .rb-dashboard__meetings .mlist > li > .st { order: 2; flex: 0 0 auto; margin-top: var(--rb-space-1); }
-.rb-dashboard__meetings .mlist > li:has(> .answer-buttons)::after { content: ""; order: 1; flex: 0 0 100%; height: 0; }
+.rb-dashboard__meetings .mlist > li::after { content: ""; order: 1; flex: 0 0 100%; height: 0; }
 .rb-dashboard__meetings .st::before { content: ''; display: inline-block; width: .3125rem; height: .3125rem; margin-right: var(--rb-space-1); border-radius: 50%; background: currentColor; vertical-align: .1em; }
 @media (max-width: 40rem) {
   .rb-dashboard__banner { padding: var(--rb-space-4); }

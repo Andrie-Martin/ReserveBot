@@ -201,7 +201,9 @@
 .rb-booking .btn-noshow:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
 .rb-booking .staff-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: var(--rb-space-2); min-width: 0; }
 .rb-booking .staff-actions form { margin: 0; min-width: 0; }
-.rb-booking .staff-box .staff-actions { justify-content: flex-start; }
+.rb-booking .staff-box .staff-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); max-width: 30rem; justify-content: stretch; }
+.rb-booking .staff-box .staff-actions :is(.btn-approve, .btn-noshow, .return > summary) { width: 100%; box-sizing: border-box; }
+.rb-booking .staff-box .staff-actions .return { grid-column: 1 / -1; }
 .rb-booking .staff-actions .return { flex-basis: 100%; }
 .rb-booking .return > summary { display: inline-flex; padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-action-secondary-border); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-color-maroon); font-size: .8125rem; font-weight: var(--rb-weight-bold); }
 .rb-booking .return > summary::before { display: none; }
@@ -294,7 +296,7 @@
 .rb-booking .booking-actions > h2 + :is(.review-box, .staff-box, .change-actions) { padding-top: 0; border-top: 0; }
 .rb-booking .booking-actions > :is(.review-box, .staff-box, .change-actions) + :is(.review-box, .staff-box, .change-actions) { margin-top: var(--rb-space-4); }
 .rb-booking .change-actions .review-title { margin: 0 0 var(--rb-space-2); }
-.rb-booking .change-bar { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); }
+.rb-booking .change-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--rb-space-2); max-width: 30rem; }
 .rb-booking .change-toggle { min-width: 9rem; }
 .rb-booking .change-toggle[aria-expanded="true"] { border-color: var(--rb-color-maroon); background: var(--rb-surface-active); color: var(--rb-color-deep); }
 .rb-booking .btn-ghost--danger { border-color: var(--rb-danger-text); color: var(--rb-danger-text); }
