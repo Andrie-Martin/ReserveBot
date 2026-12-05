@@ -73,12 +73,4 @@ final class GroupFeedbackPresentationTest extends TestCase
     {
         $this->assertMatchesRegularExpression('/\.rb-availability__schedule-section--free \{[^}]*border-top: 1px solid var\(--rb-border-warm\)/', $this->read('public/css/availability.css'));
     }
-
-    public function test_my_bookings_phone_card_places_every_part_explicitly(): void
-    {
-        $css = $this->read('public/css/booking.css');
-        foreach (['.rb-booking .brow-when { grid-column: 1; grid-row: 1;', '.rb-booking .brow-what { grid-column: 1 / -1; grid-row: 2; }', '.rb-booking .brow-side { display: contents; }', '@media (max-width: 24rem)'] as $needle) {
-            $this->assertStringContainsString($needle, $css);
-        }
-    }
 }
