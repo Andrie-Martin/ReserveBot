@@ -21,6 +21,7 @@
 .rb-booking .btn-reject { border-color: var(--rb-danger-text); background: var(--rb-surface-panel); color: var(--rb-danger-text); }
 .rb-booking .btn-reject:hover { background: var(--rb-danger-bg); }
 .rb-booking button.btn-next { display: flex; margin-left: auto; }
+@media (max-width: 40rem) { .rb-booking button.btn-next { width: 100%; } }
 .rb-booking :is(.btn-next, .btn-book, .btn-approve, .btn-ghost, .btn-reject, summary, .choice, .room-opt, a):focus-visible,
 .rb-booking :is(select, textarea, input):focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
 
@@ -130,10 +131,8 @@
 .rb-booking .mine-head > div { min-width: 0; }
 .rb-booking .blist { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; list-style: none; overflow: visible; }
 .rb-booking .blist.past, .rb-booking .blist .brow { background: transparent; }
-.rb-booking .brow { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; align-items: start; gap: var(--rb-space-1) var(--rb-space-4); margin: 0; padding: .75rem 0; border-top: 1px solid var(--rb-border-warm); }
+.rb-booking .brow { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-2); margin: 0; padding: .75rem 0; border-top: 1px solid var(--rb-border-warm); }
 .rb-booking .brow:first-child { border-top: 0; }
-.rb-booking .brow-when strong, .rb-booking .brow-when span { display: block; font-size: var(--rb-text-small); }
-.rb-booking .brow-when span { color: var(--rb-text-secondary); font-size: .8125rem; }
 .rb-booking .brow-what { min-width: 0; overflow-wrap: anywhere; }
 .rb-booking .brow-what p { margin: 0; }
 .rb-booking .brow-title { font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); }
@@ -141,7 +140,9 @@
 .rb-booking .brow-title a:hover { color: var(--rb-color-maroon); text-decoration: underline; }
 .rb-booking .brow-meta, .rb-booking .brow-items, .rb-booking .brow-reason { margin-top: .125rem; font-size: .8125rem; color: var(--rb-text-secondary); }
 .rb-booking .brow-reason:not(.note) { color: var(--rb-danger-text); }
-.rb-booking .brow-side { min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: flex-end; gap: var(--rb-space-1); }
+.rb-booking .brow-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rb-space-1) var(--rb-space-2); }
+.rb-booking .brow-head strong { font-size: var(--rb-text-small); }
+.rb-booking .brow-cancel { justify-self: start; min-width: 10rem; box-sizing: border-box; }
 .rb-booking .btn-ghost--compact { min-height: 2rem; padding: .25rem var(--rb-space-4); line-height: 1.25; }
 @media (max-width: 40rem), (pointer: coarse) { .rb-booking .btn-ghost--compact { min-height: var(--rb-control-height); } }
 .rb-booking .status-badge { display: inline-flex; align-items: center; gap: var(--rb-space-1); padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-pill); font-size: .75rem; font-weight: var(--rb-weight-bold); max-width: 100%; white-space: normal; }
@@ -182,20 +183,12 @@
 @media (max-width: 40rem) {
   .rb-booking .book-form, .rb-booking__panel { padding: var(--rb-space-4); }
   .rb-booking .history li { grid-template-columns: minmax(0, 1fr); }
-  /* My bookings on a phone: each booking is its own stacked card instead of three squeezed columns.
-       row 1: date + time (left) and the status badge (right)
-       row 2: purpose, room/equipment summary, items, reason
-       row 3: the cancel action, full width (only when cancelling is still possible)
-     Explicit grid placement also cancels the legacy phone rules in style.css that pinned the date and side to other columns. */
+  /* My bookings on a phone: each booking is its own card; the cancel action spans the card. */
   .rb-booking .blist { display: grid; gap: var(--rb-space-2); margin: 0; padding: 0; }
-  .rb-booking .blist .brow, .rb-booking .blist.past .brow { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: none; gap: var(--rb-space-2) var(--rb-space-2); align-items: start; padding: var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
+  .rb-booking .blist .brow, .rb-booking .blist.past .brow { padding: var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
   .rb-booking .blist.past .brow { background: var(--rb-surface-canvas); }
   .rb-booking .blist .brow:first-child { border-top: 1px solid var(--rb-border-warm); }
-  .rb-booking .brow-when { grid-column: 1; grid-row: 1; display: block; min-width: 0; }
-  .rb-booking .brow-what { grid-column: 1 / -1; grid-row: 2; }
-  .rb-booking .brow-side { display: contents; }
-  .rb-booking .brow-side .status-badge { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; max-width: 100%; white-space: normal; }
-  .rb-booking .brow-side .brow-cancel { grid-column: 1 / -1; grid-row: 3; justify-content: center; width: 100%; margin-top: var(--rb-space-1); }
+  .rb-booking .brow .brow-cancel { width: 100%; }
   .rb-booking .facts { grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-1); }
   .rb-booking .facts dd { margin-bottom: var(--rb-space-2); }
 }
@@ -313,7 +306,9 @@
 .rb-booking .change-panel--cancel { border-color: color-mix(in srgb, var(--rb-danger-text) 35%, var(--rb-surface-panel)); border-left: 3px solid var(--rb-danger-text); }
 .rb-booking .change-panel > h3 { margin: 0; font-size: var(--rb-text-h3); }
 .rb-booking .change-panel > * { min-width: 0; margin-block: 0; }
-.rb-booking .change-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: var(--rb-space-4); }
+/* Day and Room take a full row; From and To share one (side by side, as in booking step 1). */
+.rb-booking .change-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rb-space-4); }
+.rb-booking .change-fields > :is(:first-child, :nth-child(4)) { grid-column: 1 / -1; }
 .rb-booking .change-panel .field-label { margin: 0 0 var(--rb-space-1); }
 .rb-booking .change-panel textarea { display: block; box-sizing: border-box; width: 100%; min-height: 5.5rem; padding: var(--rb-space-2) .75rem; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); font: inherit; font-size: var(--rb-text-small); resize: vertical; }
 .rb-booking .change-panel textarea:focus { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); border-color: var(--rb-border-control); }
@@ -321,7 +316,7 @@
 .rb-booking .change-panel > .hint { margin: 0; }
 .rb-booking .change-confirm { display: flex; align-items: flex-start; gap: var(--rb-space-2); min-height: var(--rb-control-height); font-size: var(--rb-text-small); font-weight: var(--rb-weight-medium); cursor: pointer; }
 .rb-booking .change-confirm input { flex: none; width: 1.25rem; height: 1.25rem; margin: .125rem 0 0; accent-color: var(--rb-danger-text); }
-.rb-booking .change-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); padding-top: var(--rb-space-4); border-top: 1px solid var(--rb-border-warm); }
+.rb-booking .change-footer { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 15rem)); gap: var(--rb-space-2); padding-top: var(--rb-space-4); border-top: 1px solid var(--rb-border-warm); }
 .rb-booking .btn-reject--solid { border-color: var(--rb-danger-text); background: var(--rb-danger-text); color: var(--rb-color-white); }
 .rb-booking .btn-reject--solid:hover { background: var(--rb-surface-panel); color: var(--rb-danger-text); }
 .rb-booking .change-footer button:disabled { opacity: .6; cursor: progress; }
@@ -371,14 +366,6 @@
   .rb-booking :is(.action-panel__foot, .cancel-card__form) :is(.btn-approve, .btn-reject) { width: 100%; }
 }
 
-/* Very narrow phones, or text enlarged to 200% (rem-based): the status badge moves under the date instead of squeezing it. */
-@media (max-width: 24rem) {
-  .rb-booking .blist .brow { grid-template-columns: minmax(0, 1fr); }
-  .rb-booking .brow-when { grid-column: 1; grid-row: 1; }
-  .rb-booking .brow-side .status-badge { grid-column: 1; grid-row: 2; justify-self: start; }
-  .rb-booking .brow-what { grid-row: 3; }
-  .rb-booking .brow-side .brow-cancel { grid-row: 4; }
-}
 
 .rb-booking .class-list__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); }
 .rb-booking .class-list__badge { padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-pill); background: var(--rb-neutral-bg); color: var(--rb-text-muted); font-size: .75rem; font-weight: var(--rb-weight-bold); white-space: nowrap; }
