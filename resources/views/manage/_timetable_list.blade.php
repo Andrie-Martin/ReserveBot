@@ -56,15 +56,15 @@
           </td>
           <td class="hide-sm">{{ $row['instructor'] }}</td>
           @if ($editable)
-            <td class="tt-row-actions">
-              <a href="{{ route('manage.timetable.rows.edit', $fix ? ['row' => $row['id'], 'back' => 'fix'] : ['row' => $row['id']]) }}">Edit<span class="sr-only"> {{ TimetableRules::describe($row) }}</span></a>
+            <td class="tt-row-actions"><div>
+              <a class="btn-ghost" href="{{ route('manage.timetable.rows.edit', $fix ? ['row' => $row['id'], 'back' => 'fix'] : ['row' => $row['id']]) }}">Edit<span class="sr-only"> {{ TimetableRules::describe($row) }}</span></a>
               <form method="post" action="{{ route('manage.timetable.rows.destroy', $row['id']) }}">
                 @csrf
                 @method('DELETE')
                 <input type="hidden" name="back" value="{{ $here }}">
-                <button type="submit" class="link tt-delete">Delete<span class="sr-only"> {{ TimetableRules::describe($row) }}</span></button>
+                <button type="submit" class="btn-small btn-danger">Delete<span class="sr-only"> {{ TimetableRules::describe($row) }}</span></button>
               </form>
-            </td>
+            </div></td>
           @endif
         </tr>
       @endforeach

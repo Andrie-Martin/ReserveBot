@@ -8,6 +8,9 @@
 .rb-tt a.btn-main, .rb-tt button.btn-replace { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: var(--rb-control-height); padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-color-maroon); border-radius: var(--rb-radius-control); background: var(--rb-color-maroon); color: var(--rb-color-white); font: inherit; font-size: .8125rem; font-weight: var(--rb-weight-bold); text-decoration: none; cursor: pointer; }
 .rb-tt a.btn-main:hover, .rb-tt button.btn-replace:hover:not(:disabled) { background: var(--rb-color-deep); border-color: var(--rb-color-deep); }
 .rb-tt button.btn-replace:disabled { border-color: var(--rb-border-control); background: var(--rb-neutral-bg); color: var(--rb-neutral-text); cursor: not-allowed; }
+/* Semester save and Replace: same width, full row on a phone. */
+.rb-tt .tt-final :is(button.btn-outline, button.btn-replace) { width: 100%; }
+@media (min-width: 40rem) { .rb-tt .tt-final :is(button.btn-outline, button.btn-replace) { width: 16rem; } }
 .rb-tt button.btn-outline { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: var(--rb-control-height); padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-action-secondary-border); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-color-maroon); font: inherit; font-size: .8125rem; font-weight: var(--rb-weight-bold); cursor: pointer; white-space: normal; }
 .rb-tt button.btn-outline:hover { background: var(--rb-surface-active); }
 .rb-tt .btn-ghost, .rb-tt a.btn-main, .rb-tt button.btn-replace { white-space: normal; text-align: center; }
@@ -16,7 +19,9 @@
 .rb-tt button.link { display: inline-flex; align-items: center; min-height: var(--rb-control-height); padding: 0 var(--rb-space-1); background: none; color: var(--rb-color-maroon); font: inherit; font-size: .8125rem; font-weight: var(--rb-weight-semibold); text-decoration: underline; cursor: pointer; }
 .rb-tt button.link.tt-delete { color: var(--rb-danger-text); }
 .rb-tt :is(a, button, summary, select, input, [role=region][tabindex]):focus-visible { outline: var(--tt-focus); outline-offset: var(--rb-focus-offset); }
-.rb-tt .tt-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); }
+/* Even button groups: equal widths from tablet up; on a phone the primary spans the row and the rest split the next one. */
+.rb-tt .tt-buttons { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--rb-space-2); }
+.rb-tt .tt-buttons > a { flex: 1 1 0; max-width: 14rem; text-align: center; }
 .rb-tt .rb-booking__intro .error { margin: var(--rb-space-4) 0 0; }
 
 /* A field the server refused: marked in red, and when it takes focus the message above it stays in view (scroll margin in rem, so it grows with text size). */
@@ -105,9 +110,11 @@
 .rb-tt .tt-msg { display: block; margin-top: var(--rb-space-1); font-size: .8125rem; }
 .rb-tt .tt-msg-bad { color: var(--rb-danger-text); font-weight: var(--rb-weight-bold); }
 .rb-tt .tt-msg-warn { color: var(--rb-warning-text); }
-.rb-tt .tt-row-actions { white-space: nowrap; text-align: right; }
-.rb-tt .tt-row-actions a { display: inline-flex; align-items: center; min-height: var(--rb-control-height); }
-.rb-tt .tt-row-actions form { display: inline; margin: 0 0 0 var(--rb-space-2); }
+/* Edit and Delete: same fixed width and height, side by side (stacked on a phone, see below). */
+.rb-tt .tt-row-actions { white-space: nowrap; }
+.rb-tt .tt-row-actions > div { display: flex; justify-content: flex-end; gap: var(--rb-space-2); }
+.rb-tt .tt-row-actions form { margin: 0; }
+.rb-tt .tt-row-actions :is(a, button) { box-sizing: border-box; width: 5rem; min-width: 5rem; margin: 0; padding-inline: 0; }
 .rb-tt .tt-add { margin: 0 0 var(--rb-space-4); }
 .rb-tt .table-scroll { overflow-x: auto; }
 .rb-tt .tt-small { font-size: .8125rem; }
@@ -136,6 +143,12 @@
 .rb-tt .tt-form .mgrid, .rb-tt .tt-note { margin: 0; }
 .rb-tt .tt-edit { margin: 0 0 var(--rb-space-4); padding: 0; border: 0; }
 .rb-tt .tt-delete-form, .rb-tt .tt-delete-form button { margin: 0; }
+.rb-tt :is(.tt-delete-form button, .tt-form > button.btn-small) { width: 100%; }
+@media (min-width: 40rem) { .rb-tt :is(.tt-delete-form button, .tt-form > button.btn-small) { width: 10rem; } }
+/* Day, start/end and room: the start/end pair stays side by side; from tablet up all sit on one row. */
+.rb-tt .tt-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rb-space-4); }
+.rb-tt .tt-when { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40rem) { .rb-tt .tt-when { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); } }
 .rb-tt .tt-delete-form { padding-top: var(--rb-space-4); border-top: 1px solid var(--rb-border-warm); }
 
 /* Check and replace. */
@@ -178,11 +191,18 @@
   .rb-tt .tt-weekpick select { flex: 1 1 8rem; }
   .rb-tt .tt-table, .rb-tt .tt-table tbody { display: block; }
   .rb-tt .tt-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .rb-tt .tt-table tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--rb-space-1) var(--rb-space-4); padding: var(--rb-space-2) 0; border-bottom: 1px solid var(--rb-border-warm); }
+  .rb-tt .tt-table tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--rb-space-1) var(--rb-space-4); padding: var(--rb-space-2) 0; border-bottom: 1px solid var(--rb-border-warm); }
   .rb-tt .tt-table tbody td { display: block; padding: 0; border: 0; }
-  .rb-tt .tt-table td.tt-what, .rb-tt .tt-table td.tt-row-actions { grid-column: 1 / -1; }
-  .rb-tt .tt-table td.tt-row-actions { text-align: left; }
-  .rb-tt .tt-table td.tt-day { grid-column: 1 / -1; font-weight: var(--rb-weight-semibold); }
+  .rb-tt .tt-table td.tt-what { grid-column: 1 / 3; }
+  .rb-tt .tt-table td.tt-day { grid-column: 1 / 3; font-weight: var(--rb-weight-semibold); }
+  /* Info left; Edit over Delete on the right edge, centred, 44px tall. */
+  .rb-tt .tt-table td.tt-row-actions { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  .rb-tt .tt-table tr:has(.tt-day) td.tt-row-actions { grid-row: 1 / span 3; }
+  .rb-tt .tt-row-actions > div { flex-direction: column; }
+  .rb-tt .tt-buttons > .btn-main, .rb-tt .tt-buttons > a:only-child { flex-basis: 100%; max-width: none; }
+  .rb-tt .tt-buttons > .btn-main + a:last-child { flex-basis: 100%; max-width: none; }
+  .rb-tt .tt-backup-actions > * { flex: 1 1 0; min-width: 0; }
+  .rb-tt .tt-backup-actions > :is(a, form, details) > :is(a, button, summary) { width: 100%; box-sizing: border-box; justify-content: center; }
   .rb-tt .tt-table td.hide-sm { display: none; }
   .rb-tt .tt-table .show-sm { display: block; }
   .rb-tt .tt-backup-actions { width: 100%; }
