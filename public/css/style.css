@@ -636,10 +636,6 @@ button.btn-quiet:hover { background: #FEF3C7; }
 .acct-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 8px; }
 .acct-head .edit-title { margin: 0 !important; }
 .acct-head p { margin: 2px 0 0; }
-.danger-box { margin-top: 28px; padding: 4px 16px 16px; border: 1px solid #FECACA; border-radius: 12px; background: #FFFBFB; }
-.danger-box h2 { margin-top: 12px; }
-.danger-box .hint { margin: 0 0 10px; }
-.danger-box form { margin: 0; }
 button.btn-danger { width: auto; padding: 8px 16px; background: #B91C1C; font-size: 14px; }
 button.btn-danger:hover { background: #991B1B; }
 .notice code { font-size: 13px; }

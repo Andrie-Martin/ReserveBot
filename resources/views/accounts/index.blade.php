@@ -70,8 +70,8 @@
             @else
               <th><span class="sr-only">No extra details for admins</span></th>
             @endif
-            <th>Status</th>
-            <th><span class="sr-only">Edit</span></th>
+            <th class="col-mid">Status</th>
+            <th class="col-action"><span class="sr-only">Edit</span></th>
           </tr>
         </thead>
         <tbody>
@@ -91,11 +91,11 @@
               @else
                 <td class="acct-block" aria-hidden="true"></td>
               @endif
-              <td class="acct-status">
+              <td class="acct-status col-mid">
                 @if (! $person->is_active)
-                  <span class="status-badge st-cancelled">Off</span>
+                  <span class="status-badge st-cancelled">Inactive</span>
                 @else
-                  <span class="status-badge st-confirmed">On</span>
+                  <span class="status-badge st-confirmed">Active</span>
                 @endif
                 @if ($person->must_change_password)
                   <span class="tag-soft">Hasn’t picked a password</span>
@@ -104,11 +104,11 @@
                   <span class="tag-warn">Email not connected</span>
                 @endif
               </td>
-              <td class="acct-edit">
+              <td class="acct-edit col-action">
                 @if (in_array($person->role, \App\Models\User::MANAGED_ROLES, true))
-                  <a href="{{ route('accounts.edit', $person) }}">Edit<span class="sr-only"> {{ $person->displayName() }}</span></a>
+                  <a class="row-edit" href="{{ route('accounts.edit', $person) }}">Edit<span class="sr-only"> {{ $person->displayName() }}</span></a>
                 @elseif ($person->is($admin))
-                  <a href="{{ route('account') }}">My account</a>
+                  <a class="row-edit" href="{{ route('account') }}">My account</a>
                 @endif
               </td>
             </tr>
