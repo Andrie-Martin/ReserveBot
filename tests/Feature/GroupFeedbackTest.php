@@ -417,8 +417,9 @@ final class GroupFeedbackTest extends TestCase
         $rejected = Reservation::create(['user_id' => $this->rep->id, 'room_id' => $this->room->id, 'purpose' => 'Closed one', 'start_time' => now()->subDays(3)->setTime(9, 0), 'end_time' => now()->subDays(3)->setTime(10, 0), 'status' => 'Rejected', 'status_reason' => 'Room is reserved that day']);
         $html = $this->as($this->rep)->get(route('bookings.mine'))->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<li class="brow">\s*<div class="brow-when">\s*<strong>'.preg_quote($open->start_time->format('D, M j'), '/').'<\/strong>\s*<span>[^<]+<\/span>\s*<\/div>\s*<div class="brow-what">\s*<p class="brow-title"><a href="'.preg_quote(route('bookings.show', $open), '/').'">Very long purpose/', $html);
-        $this->assertMatchesRegularExpression('/<div class="brow-side">\s*<span class="status-badge st-confirmed">[^<]+<\/span>\s*<a class="btn-ghost btn-ghost--danger btn-ghost--compact brow-cancel" href="'.preg_quote(route('bookings.show', $open), '/').'#cancel">Cancel booking/', $html);
+        // One summary line (date · time, then the status), the title link, the details line by line, then Cancel.
+        $this->assertMatchesRegularExpression('/<li class="brow">\s*<div class="brow-head">\s*<strong>'.preg_quote($open->start_time->format('D, M j'), '/').' · [^<]+<\/strong>\s*<span class="status-badge st-confirmed">[^<]+<\/span>\s*<\/div>\s*<div class="brow-what">\s*<p class="brow-title"><a href="'.preg_quote(route('bookings.show', $open), '/').'">Very long purpose/', $html);
+        $this->assertMatchesRegularExpression('/<\/div>\s*<a class="btn-ghost btn-ghost--danger btn-ghost--compact brow-cancel" href="'.preg_quote(route('bookings.show', $open), '/').'#cancel">Cancel booking/', $html);
         $this->assertStringContainsString('Rejected: “Room is reserved that day”', $html);
         $this->assertStringNotContainsString(route('bookings.show', $rejected).'#cancel', $html, 'closed bookings still have no cancel control');
         $this->assertStringContainsString('<h2>Coming up <span class="count">1</span></h2>', $html);
