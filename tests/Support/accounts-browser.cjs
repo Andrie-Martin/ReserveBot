@@ -113,7 +113,7 @@ const sizes = [[1438, 638], [1438, 900], [390, 844], [320, 640]];
     assert.ok(r.path.startsWith('/accounts/101'), 'password path');
     for (const k of ['_method=PUT', 'password=Example-pass2']) assert.ok(r.body.includes(k), 'password carries ' + k);
     await visit('accounts-edit-rep');
-    r = await post('destroy', () => page.locator('.danger-box button[type=submit]').click());
+    r = await post('destroy', () => page.locator('.rb-delete button[type=submit]').click());
     assert.equal(r.path, '/accounts/101');
     assert.ok(r.body.includes('_method=DELETE'), 'delete spoof');
     assert.equal(confirms, 1, 'delete asks for confirmation before sending');

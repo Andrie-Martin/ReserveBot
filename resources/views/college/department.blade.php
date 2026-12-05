@@ -93,11 +93,12 @@
       <p class="empty">None yet. Use “+ Add an admin” above to make this department’s first Admin.</p>
     @else
       <table class="mtable acct-table">
+        <colgroup><col class="c-name"><col class="c-status"><col class="c-edit"></colgroup>
         <thead>
           <tr>
             <th>Name</th>
-            <th>Status</th>
-            <th><span class="sr-only">Edit</span></th>
+            <th class="col-mid">Status</th>
+            <th class="col-action"><span class="sr-only">Edit</span></th>
           </tr>
         </thead>
         <tbody>
@@ -112,11 +113,11 @@
                   </span>
                 </span>
               </td>
-              <td class="acct-status">
+              <td class="acct-status col-mid">
                 @if (! $person->is_active)
-                  <span class="status-badge st-cancelled">Off</span>
+                  <span class="status-badge st-cancelled">Inactive</span>
                 @else
-                  <span class="status-badge st-confirmed">On</span>
+                  <span class="status-badge st-confirmed">Active</span>
                 @endif
                 @if ($person->must_change_password)
                   <span class="tag-soft">Hasn’t picked a password</span>
@@ -125,7 +126,7 @@
                   <span class="tag-warn">Email not connected</span>
                 @endif
               </td>
-              <td class="acct-edit"><a href="{{ route('college.admins.edit', $person) }}">Edit<span class="sr-only"> {{ $person->name }}</span></a></td>
+              <td class="acct-edit col-action"><a class="row-edit" href="{{ route('college.admins.edit', $person) }}">Edit<span class="sr-only"> {{ $person->name }}</span></a></td>
             </tr>
           @endforeach
         </tbody>

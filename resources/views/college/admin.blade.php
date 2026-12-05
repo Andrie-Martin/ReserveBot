@@ -35,7 +35,7 @@
       </p>
       <p class="acct-status">
         @if (! $account->is_active)
-          <span class="status-badge st-cancelled">Off</span>
+          <span class="status-badge st-cancelled">Inactive</span>
         @endif
         @if ($account->must_change_password)
           <span class="tag-soft">Hasn’t picked a password</span>
@@ -119,19 +119,19 @@
   </form>
   </div>
 
-  <div class="danger-box">
-    <h2>Delete account</h2>
+  <div class="rb-booking__panel rb-delete" id="delete">
+    <h2 id="delete-title" class="rb-delete__title">Delete {{ $account->name }}’s account</h2>
     @if ($hasHistory)
-      <p class="hint">{{ $account->name }} has approved, rejected or changed bookings, so deleting turns the account off instead: it can’t log in, and that history stays.</p>
+      <p>{{ $account->name }} has approved, rejected or changed bookings, so deleting turns the account off instead: it can’t log in, and that history stays.</p>
     @else
-      <p class="hint">{{ $account->name }} has no history, so the account is deleted for good.</p>
+      <p>{{ $account->name }} has no history, so the account is deleted for good.</p>
     @endif
     {{-- Js::from writes the question as safe JavaScript, whatever characters the name has --}}
-    <form method="post" action="{{ route('college.admins.destroy', $account) }}"
+    <form method="post" action="{{ route('college.admins.destroy', $account) }}" class="rb-delete__form" aria-labelledby="delete-title"
           onsubmit="return confirm({{ \Illuminate\Support\Js::from(($hasHistory ? 'Turn off ' : 'Delete ').$account->name.'’s account?') }})">
       @csrf
       @method('DELETE')
-      <button type="submit" class="btn-danger">{{ $hasHistory ? 'Delete (turns it off)' : 'Delete account' }}</button>
+      <x-ui.button type="submit" variant="danger">Delete<span class="sr-only"> {{ $account->name }}’s account</span></x-ui.button>
     </form>
   </div>
 </section>
