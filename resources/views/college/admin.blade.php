@@ -35,7 +35,7 @@
       </p>
       <p class="acct-status">
         @if (! $account->is_active)
-          <span class="status-badge st-cancelled">Off</span>
+          <span class="status-badge st-cancelled">Inactive</span>
         @endif
         @if ($account->must_change_password)
           <span class="tag-soft">Hasn’t picked a password</span>
