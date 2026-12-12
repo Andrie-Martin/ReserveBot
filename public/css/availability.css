@@ -1,0 +1,375 @@
+/* Page-owned styles. Server data and URLs remain the source of every state/action. */
+.rb-availability { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-4); align-items: start; min-width: 0; }
+.rb-availability .rb-card { padding: var(--rb-panel-padding); }
+.rb-availability h1 { font-size: var(--rb-text-h1); line-height: var(--rb-leading-heading); margin: 0 0 var(--rb-space-2); }
+.rb-availability h2 { font-size: var(--rb-text-h2); line-height: var(--rb-leading-heading); margin: 0; }
+.rb-availability h3 { font-size: var(--rb-text-h3); margin: 0 0 var(--rb-space-4); }
+.rb-availability p { line-height: var(--rb-leading-body); }
+.rb-availability__muted, .rb-availability__small, .rb-availability__where, .rb-availability__extra { color: var(--rb-text-muted); }
+.rb-availability__small, .rb-availability__extra { font-size: var(--rb-text-small); }
+.rb-availability__cal-intro, .rb-availability__results-section { grid-column: 1 / -1; min-width: 0; }
+.rb-availability__cal-intro p { margin: 0; }
+.rb-availability__cal-bar, .rb-availability__day-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--rb-space-4); margin-bottom: var(--rb-space-6); }
+.rb-availability__cal-nav, .rb-availability__daynav { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); align-items: center; }
+.rb-availability__btn-ghost, .rb-availability__cal-arrow, .rb-availability__btn-book, .rb-availability__agenda-link, .rb-availability__quiet {
+ display: inline-flex; align-items: center; justify-content: center; min-height: var(--rb-control-height); padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-action-secondary-border); border-radius: var(--rb-radius-control); color: var(--rb-color-maroon); background: var(--rb-surface-panel); font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); text-decoration: none; max-width: 100%; overflow-wrap: anywhere;
+}
+.rb-availability__cal-arrow { min-width: var(--rb-control-height); }
+.rb-availability a:hover { background: var(--rb-surface-active); color: var(--rb-color-deep); }
+.rb-availability .rb-button--primary:hover { background: var(--rb-action-primary-hover); color: var(--rb-action-primary-text); }
+.rb-availability a:focus-visible, .rb-availability button:focus-visible, .rb-availability select:focus-visible, .rb-availability summary:focus-visible, .rb-availability__cal-wrap:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-availability__off { color: var(--rb-text-muted); border-style: dashed; }
+button.rb-availability__off { background: var(--rb-neutral-bg); border-color: var(--rb-border-control); cursor: not-allowed; }
+button.rb-availability__off:hover { background: var(--rb-neutral-bg); color: var(--rb-text-muted); }
+.rb-availability__cal-heading { min-width: 0; }
+.rb-availability__cal-hint { margin: var(--rb-space-1) 0 0; color: var(--rb-text-secondary); font-size: var(--rb-text-caption); }
+
+.rb-availability__cal-wrap { position: relative; max-width: 100%; overflow-x: auto; border: 1px solid transparent; border-radius: 0; }
+.rb-availability__calendar { width: 100%; min-width: 28rem; table-layout: fixed; border-collapse: collapse; margin: 0; }
+.rb-availability__calendar th { background: var(--rb-color-canvas); color: var(--rb-text-muted); padding: var(--rb-space-2) var(--rb-space-1); font-size: var(--rb-text-caption); text-align: center; border: 0; }
+.rb-availability__calendar td { padding: 0; border: 1px solid var(--rb-border-warm); vertical-align: top; }
+.rb-availability__short { display: none; }
+.rb-availability__cell { display: flex; flex-direction: column; gap: var(--rb-space-2); padding: var(--rb-space-2); min-height: var(--rb-control-height); height: 100%; color: var(--rb-text-primary); text-decoration: none; overflow-wrap: anywhere; }
+.rb-availability__daynum { font-weight: var(--rb-weight-semibold); }
+/* Two different meanings, two different shapes (never colour alone): TODAY = a filled maroon disc behind the date number;
+   SELECTED = a ring and tint over the whole cell. When today is selected both are drawn. */
+.rb-availability__selected { background: var(--rb-surface-active); box-shadow: inset 0 0 0 2px var(--rb-color-maroon); }
+.rb-availability__selected .rb-availability__daynum { color: var(--rb-color-maroon); }
+.rb-availability__today .rb-availability__daynum { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-width: 1.75rem; height: 1.75rem; padding-inline: var(--rb-space-1); border-radius: var(--rb-radius-pill); background: var(--rb-color-maroon); color: var(--rb-color-white); font-variant-numeric: tabular-nums; }
+.rb-availability__sw-today { width: 1rem; height: 1rem; border-radius: var(--rb-radius-pill); background: var(--rb-color-maroon); border-color: var(--rb-color-maroon); }
+.rb-availability__sw-selected { background: var(--rb-surface-active); box-shadow: inset 0 0 0 2px var(--rb-color-maroon); }
+.rb-availability .st-past, .rb-availability .st-later, .rb-availability .st-closed, .rb-availability__out { background: var(--rb-neutral-bg); color: var(--rb-text-muted); }
+.rb-availability__daynote, .rb-availability__more { font-size: var(--rb-text-caption); }
+.rb-availability__evts { display: grid; gap: var(--rb-space-1); }
+.rb-availability__evt { display: block; background: var(--rb-color-cream); padding: var(--rb-space-1); border-left: 3px solid var(--rb-color-maroon); border-radius: var(--rb-space-1); font-size: var(--rb-text-caption); }
+.rb-availability__evt.k-booking { background: var(--rb-success-bg); border-color: var(--rb-success-text); }
+.rb-availability__evt.rb-availability__pending { background: var(--rb-warning-bg); border-color: var(--rb-warning-text); border-left-style: dashed; }
+.rb-availability__evt.rb-availability__freed { background: var(--rb-neutral-bg); border-left-style: dashed; }
+.rb-availability__t, .rb-availability__w { display: block; }
+.rb-availability__ico { width: 0.8em; height: 0.8em; margin-right: var(--rb-space-1); fill: none; stroke: currentColor; stroke-width: 1.6; }
+.rb-availability__ok { color: var(--rb-success-text); font-weight: var(--rb-weight-bold); }
+.rb-availability__dots { display: none; }
+.rb-availability__legend { display: flex; flex-wrap: wrap; gap: var(--rb-space-2) var(--rb-space-4); padding: 0; margin: var(--rb-space-4) 0 0; list-style: none; font-size: var(--rb-text-small); }
+.rb-availability__legend li { display: flex; align-items: center; gap: var(--rb-space-2); margin: 0; }
+.rb-availability__sw { width: 1rem; height: 0.75rem; flex-shrink: 0; border: 1px solid var(--rb-border-control); border-radius: var(--rb-space-1); }
+.rb-availability__sw-class { background: var(--rb-color-cream); border-left: 3px solid var(--rb-color-maroon); }
+.rb-availability__sw-booking { background: var(--rb-success-bg); border-left: 3px solid var(--rb-success-text); }
+.rb-availability__sw-pending { background: var(--rb-warning-bg); border-style: dashed; }
+.rb-availability__sw-off { background: var(--rb-neutral-bg); }
+.rb-availability__day-card { scroll-margin-top: var(--rb-space-4); }
+.rb-availability__eyebrow { color: var(--rb-color-maroon); font-weight: var(--rb-weight-semibold); margin: 0 0 var(--rb-space-2); }
+.rb-availability__todaytag, .rb-availability__st { display: inline-block; padding: var(--rb-space-1) var(--rb-space-2); border-radius: var(--rb-radius-pill); background: var(--rb-success-bg); color: var(--rb-success-text); font-size: var(--rb-text-caption); white-space: normal; }
+.rb-availability__todaytag { background: var(--rb-surface-active); color: var(--rb-color-maroon); }
+.rb-availability__st-pending { background: var(--rb-warning-bg); color: var(--rb-warning-text); }
+.rb-availability__st-freed { background: var(--rb-neutral-bg); color: var(--rb-neutral-text); }
+.rb-availability__notice, .rb-availability__error, .rb-availability__results { padding: var(--rb-space-4); border-radius: var(--rb-radius-control); background: var(--rb-color-cream); }
+.rb-availability__error { background: var(--rb-danger-bg); color: var(--rb-danger-text); }
+.rb-availability__dayplan { margin-bottom: var(--rb-space-6); }
+.rb-availability__agenda, .rb-availability__roomlist { list-style: none; margin: 0; padding: 0; }
+.rb-availability__agenda li { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); padding: var(--rb-space-4) 0; border-bottom: 1px solid var(--rb-border-warm); margin: 0; }
+.rb-availability__when { font-weight: var(--rb-weight-semibold); font-variant-numeric: tabular-nums; }
+.rb-availability__agenda .rb-availability__when { flex-basis: 100%; }
+.rb-availability__what { min-width: 0; overflow-wrap: anywhere; }
+.rb-availability__finder { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); margin: var(--rb-space-6) 0; padding: var(--rb-panel-padding); background: var(--rb-surface-panel); border-radius: var(--rb-radius-card); box-shadow: inset 0 0 0 1px var(--rb-border-panel); }
+.rb-availability__finder-label { flex-basis: 100%; font-weight: var(--rb-weight-semibold); }
+.rb-availability__finder select { width: auto; min-width: 0; flex: 1 1 7rem; min-height: var(--rb-control-height); margin: 0; padding: var(--rb-space-2); font: inherit; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-color-white); color: var(--rb-text-primary); }
+.rb-availability__btn-small { width: auto; min-height: var(--rb-control-height); padding: var(--rb-space-2) var(--rb-space-4); margin: 0; font: inherit; font-weight: var(--rb-weight-semibold); background: var(--rb-color-maroon); color: var(--rb-color-white); border: 1px solid var(--rb-color-maroon); border-radius: var(--rb-radius-control); }
+.rb-availability__btn-small:hover { background: var(--rb-color-deep); }
+.rb-availability__results { background: var(--rb-success-bg); color: var(--rb-success-text); margin-bottom: var(--rb-space-6); }
+.rb-availability__none-free { background: var(--rb-warning-bg); color: var(--rb-warning-text); }
+.rb-availability__roomlist { display: grid; gap: 0; }
+.rb-availability__room-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--rb-space-4); padding: var(--rb-space-4) 0; border-bottom: 1px solid var(--rb-border-warm); margin: 0; min-width: 0; }
+.rb-availability__room-name { display: flex; align-items: center; gap: var(--rb-space-2); flex-wrap: wrap; align-content: start; margin: 0; }
+.rb-availability__room-name strong { overflow-wrap: anywhere; font-size: var(--rb-text-h3); }
+.rb-availability__room-name > span { color: var(--rb-text-muted); font-size: var(--rb-text-small); }
+.rb-availability__room-name a { margin-left: auto; }
+.rb-availability__is-match { border-color: var(--rb-success-text); }
+.rb-availability__matchline { color: var(--rb-success-text); }
+.rb-availability__clashline { color: var(--rb-warning-text); }
+.rb-availability__room-free { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); }
+.rb-availability__free-chip { background: var(--rb-success-bg); color: var(--rb-success-text); padding: var(--rb-space-1) var(--rb-space-2); border-radius: var(--rb-radius-pill); font-size: var(--rb-text-small); }
+.rb-availability__extra { display: block; }
+.rb-availability__mine .rb-availability__what { font-weight: var(--rb-weight-semibold); }
+@media (max-width: 64rem) { .rb-availability { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) {
+ .rb-availability { gap: var(--rb-space-4); }
+ .rb-availability .rb-card { padding: var(--rb-space-4); }
+ .rb-availability h1 { font-size: var(--rb-text-h2); }
+ /* Seven day columns must fit the card at normal text; only enlarged text falls back to the scroll region. */
+ .rb-availability__calendar { min-width: 15.5rem; }
+ .rb-availability__event-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+ .rb-availability__short { display: inline; }
+ .rb-availability__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ .rb-availability__cell { min-height: var(--rb-control-height); }
+ /* Preview text stays accessible; the selected-day agenda retains all event details. */
+ .rb-availability__evts { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ .rb-availability__dots { display: flex; gap: var(--rb-space-1); flex-wrap: wrap; }
+ .rb-availability__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--rb-color-maroon); }
+ .rb-availability__dots i.k-booking { background: var(--rb-success-text); }
+ .rb-availability__dots i.rb-availability__pending { background: var(--rb-warning-text); }
+ .rb-availability__finder > button { flex-basis: 100%; }
+}
+/* Compact previews match the existing calendar contract; full text remains in the DOM/title and day agenda. */
+.rb-availability__t, .rb-availability__w { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rb-availability__evt, .rb-availability__evts { min-width: 0; }
+.rb-availability__daynote { overflow-wrap: normal; }
+
+/* Compact date indicators retain the original accessible previews. Native details
+   expose every supplied event, including overflow, on keyboard and touch. */
+.rb-availability__evts { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rb-availability__dots { display: flex; gap: var(--rb-space-1); flex-wrap: wrap; }
+.rb-availability__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--rb-color-maroon); }
+.rb-availability__dots i.k-booking { background: var(--rb-success-text); }
+.rb-availability__dots i.rb-availability__pending { background: var(--rb-warning-text); }
+.rb-availability__room-body { min-width: 0; overflow-wrap: anywhere; }
+.rb-availability__room-body > p:first-child { margin-top: 0; }
+.rb-availability__finder { margin-top: 0; }
+@media (max-width: 40rem) {
+ .rb-availability__room-row { grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-2); }
+}
+
+.rb-availability__short { display: inline; }
+.rb-availability__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Availability first; calendar details never participate in table row sizing. */
+.rb-availability__day-head { margin-bottom: 0; }
+.rb-availability__secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rb-space-4); align-items: start; min-width: 0; scroll-margin-top: var(--rb-space-4); }
+.rb-availability__calendar-details { min-width: 0; }
+.rb-availability__agenda-card { grid-column: 1 / -1; }
+.rb-availability__event-count { color: var(--rb-color-maroon); display: block; margin-top: auto; font-size: var(--rb-text-caption); }
+@media (min-width: 64.001rem) {
+ .rb-availability__finder-label { flex-basis: auto; }
+}
+@media (max-width: 64rem) {
+ .rb-availability__secondary { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Progressive contextual panel: fallback event lists remain open and linked. */
+.rb-availability__calendar-details [hidden] { display: none; }
+
+/* One shared horizontal coordinate system; exact interval text remains visible. */
+/* Paint-only surface: no border/padding alters the shared axis or row geometry. The outer border is a
+   non-interactive overlay (a sticky pseudo-element spanning both grid rows) instead of an inset box-shadow:
+   a shadow paints beneath the opaque sticky room-name cells and the scrolling track, which hid and broke the
+   border. The overlay stays above them, pinned to the visible edge while the board scrolls, and takes no space. */
+.rb-availability__board { position: relative; display: grid; max-width: 100%; overflow-x: auto; background: var(--rb-surface-panel); border-radius: var(--rb-radius-card); }
+.rb-availability__boardwrap { container-type: inline-size; min-width: 0; max-width: 100%; }
+.rb-availability__board > .rb-availability__axis { grid-area: 1 / 1; }
+.rb-availability__board > .rb-availability__roomlist { grid-area: 2 / 1; }
+.rb-availability__board::after { content: ''; grid-area: 1 / 1 / 3 / 2; position: sticky; left: 0; z-index: 2; box-sizing: border-box; width: 100cqi; border: 1px solid var(--rb-border-panel); border-radius: var(--rb-radius-card); pointer-events: none; }
+.rb-availability__board:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+/* One column system for the axis and every room row: name | time track | Book | Schedule. The two action columns are fixed width and
+   their buttons fill them, so a longer room name, a different event count or a missing Book button never shifts another column. */
+.rb-availability__board { --tt-name: 10rem; --tt-track: minmax(25rem, 1fr); --tt-book: 5rem; --tt-schedule: 8.5rem; --tt-gap: var(--rb-space-4); --tt-pad: var(--rb-space-4); }
+.rb-availability__axis, .rb-availability__board .rb-availability__room-row { display: grid; grid-template-columns: var(--tt-name) var(--tt-track) var(--tt-book) var(--tt-schedule); column-gap: var(--tt-gap); min-width: 54rem; align-items: center; box-sizing: border-box; }
+.rb-availability__axis { padding: var(--rb-space-1) var(--tt-pad) var(--rb-space-1) 0; font-size: var(--rb-text-small); }
+.rb-availability__ticks { position: relative; height: 1.125rem; margin-top: var(--rb-space-1); }
+.rb-availability__ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: var(--rb-text-caption); }
+.rb-availability__ticks span:first-child { transform: none; }
+.rb-availability__ticks span:last-child { transform: translateX(-100%); }
+.rb-availability__board .rb-availability__room-row { padding: var(--rb-space-1) var(--tt-pad) var(--rb-space-1) 0; }
+.rb-availability__board .rb-availability__room-name { display: grid; gap: 0; position: sticky; left: 0; z-index: 1; background: var(--rb-surface-panel); padding-right: var(--rb-space-2); }
+.rb-availability__board .rb-availability__room-name strong { font-size: var(--rb-text-body); }
+.rb-availability__board .rb-availability__room-name > span { font-size: var(--rb-text-caption); }
+.rb-availability-track { position: relative; height: .625rem; background: var(--rb-neutral-bg); outline: 1px solid var(--rb-border-control); }
+.rb-availability-track__free { position: absolute; top: 0; height: 100%; background: var(--rb-success-text); }
+.rb-availability__board .rb-availability__room-free { gap: 0 var(--rb-space-2); margin-top: var(--rb-space-1); }
+.rb-availability__board .rb-availability__free-chip { padding: 0; background: none; border-radius: 0; }
+.rb-availability__room-actions { display: contents; }
+.rb-availability__board .rb-availability__room-body p { margin: 0 0 var(--rb-space-1); }
+.rb-availability__timeline-legend { font-size: var(--rb-text-small); color: var(--rb-text-muted); margin: 0; }
+.rb-availability__timeline-legend p { margin: var(--rb-space-1) 0 0; }
+/* Availability colours: green = reported free, neutral = not reported as free, yellow = blocked or unavailable for the whole day.
+   Yellow is only used for a genuine all-day block, and is also written out ("Unavailable all day"), so colour is never the only cue. */
+.rb-availability__keys { display: flex; flex-wrap: wrap; gap: var(--rb-space-1) var(--rb-space-4); margin: 0; padding: 0; list-style: none; }
+.rb-availability__keys li { display: inline-flex; align-items: center; gap: var(--rb-space-2); margin: 0; }
+.rb-availability__key { flex: none; width: 1.5rem; height: .625rem; border-radius: 2px; outline: 1px solid var(--rb-border-control); }
+.rb-availability__key--free { background: var(--rb-success-text); }
+.rb-availability__key--none { background: var(--rb-neutral-bg); }
+.rb-availability__key--blocked, .rb-availability-track--blocked { background: repeating-linear-gradient(135deg, var(--rb-color-gold) 0 .375rem, var(--rb-warning-bg) .375rem .75rem); }
+.rb-availability-track--blocked { outline-color: var(--rb-warning-text); }
+.rb-availability__blocked { padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-pill); background: var(--rb-warning-bg); color: var(--rb-warning-text); font-weight: var(--rb-weight-semibold); }
+/* Phone / narrow board (< 50rem of board width): one card per room instead of a table that scrolls sideways. The bar keeps the same
+   percentage scale as the desktop track; a start / middle / end scale sits under it and the free times stay written out as chips. */
+.rb-availability__state, .rb-availability__scale { display: none; }
+.rb-availability-track__tick { position: absolute; top: -.1875rem; bottom: -.1875rem; width: 1px; background: var(--rb-border-control); opacity: .55; }
+.rb-availability-track--blocked .rb-availability-track__tick { display: none; }
+@container (max-width: 50rem) {
+ .rb-availability__axis { display: none; }
+ .rb-availability__board { display: block; overflow: visible; background: transparent; border-radius: 0; }
+ .rb-availability__board::after { display: none; }
+ .rb-availability__roomlist { display: grid; gap: var(--rb-space-4); }
+ .rb-availability__boardwrap .rb-availability__board .rb-availability__room-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-2); min-width: 0; padding: var(--rb-space-4); border: 1px solid var(--rb-border-panel); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
+ .rb-availability__boardwrap .rb-availability__board .rb-availability__room-name { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-1) var(--rb-space-2); padding: 0; background: none; }
+ .rb-availability__board .rb-availability__room-name strong { font-size: var(--rb-text-h3); }
+ .rb-availability__board .rb-availability__room-name > span { font-size: var(--rb-text-small); }
+ .rb-availability__board .rb-availability__room-name > .rb-availability__state { display: inline-block; margin-left: auto; padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-pill); font-size: var(--rb-text-caption); font-weight: var(--rb-weight-semibold); }
+ .rb-availability__state--free { background: var(--rb-success-bg); color: var(--rb-success-text); }
+ .rb-availability__state--none { background: var(--rb-neutral-bg); color: var(--rb-neutral-text); }
+ .rb-availability__state--blocked { background: var(--rb-warning-bg); color: var(--rb-warning-text); }
+ .rb-availability__scale { display: flex; justify-content: space-between; margin-top: var(--rb-space-1); color: var(--rb-text-secondary); font-size: var(--rb-text-caption); font-variant-numeric: tabular-nums; }
+ .rb-availability__board .rb-availability__room-free { margin-top: var(--rb-space-2); gap: var(--rb-space-1) var(--rb-space-2); }
+ .rb-availability__board .rb-availability__free-chip { padding: .125rem var(--rb-space-2); background: var(--rb-success-bg); border-radius: var(--rb-radius-pill); }
+ .rb-availability__board .rb-availability__room-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--rb-space-2); margin-top: var(--rb-space-1); }
+ .rb-availability__board .rb-availability__room-book:not(:has(*)) { display: none; }
+}
+
+/* Phase 03B: prototype hierarchy. Presentation only; server data, URLs, forms and the shared timeline
+   coordinate system are unchanged. Indents use padding inside boxes so no pinned box edge moves. */
+.rb-availability__kicker { margin: 0 0 var(--rb-space-1); line-height: 1.2; font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; color: var(--rb-color-maroon); }
+.rb-availability h1 { letter-spacing: -.03em; }
+.rb-availability__cal-intro .rb-availability__muted { margin-top: var(--rb-space-1); }
+.rb-availability .rb-availability__eyebrow { margin: 0 0 var(--rb-space-1); font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; }
+.rb-availability__day-card h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); font-size: 1.3125rem; letter-spacing: -.02em; text-wrap: balance; }
+.rb-availability__finder-label { font-size: var(--rb-text-small); }
+.rb-availability__results, .rb-availability__error, .rb-availability__notice { padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid currentColor; font-size: var(--rb-text-small); }
+.rb-availability__notice { border-color: var(--rb-border-warm); }
+.rb-availability__results p, .rb-availability__error, .rb-availability__notice { margin: var(--rb-space-1) 0; }
+.rb-availability__results p { margin: var(--rb-space-1) 0; }
+.rb-availability .rb-availability__list-title { letter-spacing: -.02em; }
+.rb-availability__axis > strong:first-child, .rb-availability__board .rb-availability__room-name { padding-left: var(--rb-space-4); }
+.rb-availability__cal-bar { margin-bottom: var(--rb-space-4); padding-bottom: var(--rb-space-4); border-bottom: 1px solid var(--rb-border-warm); }
+.rb-availability .rb-availability__cal-title, .rb-availability__calendar-details > h2, .rb-availability__dayplan > h3 { font-size: var(--rb-text-h3); letter-spacing: -.02em; }
+.rb-availability__calendar-details > h2, .rb-availability__dayplan > h3 { margin: 0 0 var(--rb-space-4); padding-bottom: var(--rb-space-4); border-bottom: 1px solid var(--rb-border-warm); }
+.rb-availability__event-prompt { margin: 0; padding: var(--rb-space-6) var(--rb-space-2); text-align: center; color: var(--rb-text-muted); }
+
+/* Phase 03D: visual fidelity pass against the approved prototype (measured type scale, grouped finder,
+   section header, tiled calendar, empty state, one-line agenda rows). Presentation only: 44px targets,
+   control-border contrast, the shared timeline coordinate system and sticky room labels are unchanged. */
+.rb-availability__cal-intro .rb-availability__muted { font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
+@media (min-width: 40.001rem) { .rb-availability h1 { font-size: var(--rb-text-title); } }
+.rb-availability .rb-availability__day-card { padding: var(--rb-space-4) 1.25rem; }
+.rb-availability a.rb-button, .rb-availability__off { font-size: .8125rem; font-weight: var(--rb-weight-bold); }
+/* Finder: grouped fields with their captions above, compact primary action at the end. */
+.rb-availability .rb-availability__finder { align-items: flex-end; gap: var(--rb-space-2) var(--rb-space-4); padding: .75rem var(--rb-space-4); border-radius: var(--rb-radius-card); }
+.rb-availability__finder-field { display: grid; flex: 1 1 min(11rem, 100%); gap: .375rem; min-width: 0; }
+.rb-availability__finder .rb-availability__finder-label { flex-basis: auto; font-size: .6875rem; font-weight: var(--rb-weight-bold); line-height: 1.2; color: var(--rb-text-primary); }
+.rb-availability__finder-field select { width: 100%; flex: none; font-size: var(--rb-text-small); }
+.rb-availability__finder-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); margin-left: auto; }
+.rb-availability__btn-small { font-size: .8125rem; font-weight: var(--rb-weight-bold); }
+/* Timeline section header: title with its legend, then the board. */
+.rb-availability__section-head { display: grid; gap: .125rem; margin: var(--rb-space-1) 0 var(--rb-space-2); }
+.rb-availability .rb-availability__list-title { margin: 0; }
+.rb-availability__section-head p { margin: 0; font-size: var(--rb-text-caption); color: var(--rb-text-secondary); }
+.rb-availability__axis > strong:first-child, .rb-availability__axis > div > strong { font-size: var(--rb-text-caption); }
+.rb-availability__board .rb-availability__room-name strong { font-size: var(--rb-text-small); }
+.rb-availability__board .rb-availability__free-chip { font-size: .8125rem; color: var(--rb-success-text); }
+.rb-availability__board .rb-availability__room-row { min-height: 3.25rem; }
+.rb-availability__board .rb-availability__none, .rb-availability__board .rb-availability__matchline, .rb-availability__board .rb-availability__clashline { font-size: .8125rem; }
+/* Calendar: separated rounded day tiles, compact header. The event-count link keeps its 44px target. */
+.rb-availability .rb-availability__cal-title { font-size: 1rem; }
+.rb-availability__calendar { border-collapse: separate; border-spacing: 3px; }
+.rb-availability__calendar td { border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
+.rb-availability .st-past, .rb-availability .st-later, .rb-availability .st-closed, .rb-availability td.rb-availability__out { background: var(--rb-neutral-bg); }
+.rb-availability td.rb-availability__selected { background: var(--rb-surface-active); }
+.rb-availability__calendar th { font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .04em; color: var(--rb-text-secondary); border-radius: var(--rb-radius-control); }
+.rb-availability__cell { min-height: var(--rb-control-height); gap: .125rem; padding: .375rem var(--rb-space-2); }
+.rb-availability__daynum { font-size: .8125rem; font-weight: var(--rb-weight-bold); }
+.rb-availability__event-count { font-size: .6875rem; }
+/* Event details: centred empty state. */
+.rb-availability__event-prompt { border: 1px dashed var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); padding: var(--rb-space-6) var(--rb-space-4); font-size: var(--rb-text-small); }
+/* Agenda: one line per entry on wide screens (time, title, status, action), wrapping below. */
+.rb-availability__agenda li { align-items: center; gap: var(--rb-space-2) var(--rb-space-4); padding: .75rem 0; }
+.rb-availability__agenda .rb-availability__when { flex: 0 0 auto; min-width: min(9.5rem, 100%); font-size: var(--rb-text-small); white-space: nowrap; }
+.rb-availability__agenda .rb-availability__what { flex: 1 1 14rem; font-size: var(--rb-text-small); }
+@media (max-width: 40rem) {
+  .rb-availability__finder-field { flex-basis: 100%; }
+  .rb-availability__agenda .rb-availability__when { flex-basis: 100%; white-space: normal; }
+}
+
+}
+
+/* Phase 03D-3: the page-intro rule zeroed every paragraph margin, including the kicker's own spacing; restore it so the
+   title block matches /rep exactly. */
+.rb-availability__cal-intro .rb-availability__kicker { margin: 0 0 var(--rb-space-1); }
+
+/* QA F-02: narrow calendar. Placed last so it wins over the tiled-calendar paddings above. Day numbers never
+   split mid-number; a month prefix (e.g. "Dec") sits on its own line; the count link shows the number only
+   (the word stays in the accessible name). */
+@media (max-width: 40rem) {
+  .rb-availability__calendar { border-spacing: 2px; }
+  .rb-availability__cell { padding-inline: var(--rb-space-1); }
+  .rb-availability__calendar th { padding-inline: 0; letter-spacing: 0; white-space: nowrap; }
+  .rb-availability__daynum { white-space: nowrap; }
+  .rb-availability__daynote { font-size: .6875rem; overflow-wrap: normal; }
+  .rb-availability__mon { display: block; font-size: .6875rem; }
+}
+
+/* QA follow-up: the seven day columns share about 256px at 320px, so a 44px-wide target per column is impossible. Give the
+   calendar the whole card width on the narrowest phones (smaller card padding, 1px gaps) so each column, and the event-count
+   link that fills it, is as wide as it can be while all seven columns stay visible. */
+@media (max-width: 22.5rem) {
+  .rb-availability .rb-availability__cal-card { padding-inline: var(--rb-space-2); }
+  .rb-availability__calendar { border-spacing: 1px; }
+  .rb-availability__cell { padding-inline: 2px; }
+}
+
+/* Room schedule drawer (replaces the in-row "What's on" disclosure): the row stays one line; the day's entries open in a
+   right-hand drawer on wide screens and a full-screen panel on phones. Rows read as time | subject | section/instructor. */
+.rb-availability__room-book, .rb-availability__room-actions { min-width: 0; }
+.rb-availability__room-book .rb-button, .rb-availability .rb-availability__btn-schedule { width: 100%; white-space: nowrap; gap: var(--rb-space-2); }
+.rb-availability__btn-schedule .rb-availability__ico { margin: 0; width: 1em; height: 1em; }
+.rb-availability__count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.375rem; padding: 0 .375rem; border-radius: var(--rb-radius-pill); background: var(--rb-surface-active); color: var(--rb-color-maroon); font-size: var(--rb-text-caption); font-variant-numeric: tabular-nums; }
+.rb-availability__schedule-list { margin: 0; padding: 0; list-style: none; }
+.rb-availability__schedule-list > li { display: grid; gap: .125rem; margin: 0; padding: var(--rb-space-4) 0; border-top: 1px solid var(--rb-border-warm); }
+.rb-availability__schedule-list > li:first-child { border-top: 0; padding-top: 0; }
+.rb-availability__schedule-list > li.rb-availability__mine { border-left: 3px solid var(--rb-color-maroon); padding-left: var(--rb-space-2); }
+.rb-availability__schedule-list p { margin: 0; overflow-wrap: anywhere; }
+.rb-availability__schedule-list .rb-availability__when { font-size: var(--rb-text-small); color: var(--rb-color-deep); }
+.rb-availability__schedule-list .rb-availability__what { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem var(--rb-space-2); font-weight: var(--rb-weight-semibold); }
+.rb-availability__schedule-list .rb-availability__extra { display: block; font-size: var(--rb-text-small); }
+.rb-availability__schedule-sub { display: flex; align-items: center; gap: var(--rb-space-2); margin: 0 0 var(--rb-space-2); font-size: var(--rb-text-body); font-weight: var(--rb-weight-bold); }
+.rb-availability__schedule-section--free { margin-top: var(--rb-space-4); padding-top: var(--rb-space-4); border-top: 1px solid var(--rb-border-warm); }
+.rb-availability__schedule-free { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); margin: 0; }
+.rb-availability__schedule-actions { margin: var(--rb-space-4) 0 0; padding-top: var(--rb-space-4); border-top: 1px solid var(--rb-border-warm); }
+/* Free rooms finder: the pickers fill their field. */
+.rb-availability__finder-field .rb-picker { width: 100%; }
+.rb-availability__board .rb-availability__room-row { padding-right: var(--rb-space-2); }
+.rb-availability__axis { padding-right: var(--rb-space-2); }
+
+/* Unknown reason / unknown capacity read as quiet secondary text, never as an alarm. */
+.rb-availability__unspecified { color: var(--rb-text-secondary); }
+.rb-availability__room-name > .rb-availability__unspecified { font-style: normal; }
+
+/* Calendar and event details: equal-height cards side by side on wide screens (the calendar sets the height, the event list
+   scrolls inside its card); a natural stack on phones and narrow windows. */
+.rb-availability__events-scroll { min-width: 0; }
+.rb-availability__events-scroll:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-availability__event-empty { margin: 0; padding: var(--rb-space-6) var(--rb-space-4); border: 1px dashed var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); color: var(--rb-text-secondary); font-size: var(--rb-text-small); text-align: center; }
+@media (min-width: 64.001rem) {
+  .rb-availability__secondary { align-items: stretch; }
+  .rb-availability__calendar-details { display: flex; flex-direction: column; height: 0; min-height: 100%; }
+  .rb-availability__calendar-details > h2 { flex: none; }
+  .rb-availability__events-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: var(--rb-space-1); }
+}
+@media (min-width: 64.001rem) {
+  /* Nothing selected (or nothing to show): the message fills the card instead of leaving a blank slab beneath it. */
+  .rb-availability__events-scroll:has(> :is(.rb-availability__event-prompt:not([hidden]), .rb-availability__event-empty)) { display: flex; flex-direction: column; }
+  .rb-availability__events-scroll > :is(.rb-availability__event-prompt:not([hidden]), .rb-availability__event-empty) { flex: 1 1 auto; display: grid; place-content: center; max-width: 100%; margin: 0; }
+}
+
+/* Event details: one section per date (heading + count), then structured event cards. */
+.rb-availability__calendar-events { font-size: var(--rb-text-body); scroll-margin-top: var(--rb-space-4); }
+.rb-availability__calendar-events + .rb-availability__calendar-events { margin-top: var(--rb-space-6); }
+.rb-availability__events-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--rb-space-4); margin: 0 0 var(--rb-space-2); }
+.rb-availability__events-head h3 { margin: 0; font-size: var(--rb-text-h3); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.rb-availability__events-head h3:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-availability__events-count { margin: 0; color: var(--rb-text-secondary); font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); }
+.rb-availability__event-list { display: grid; gap: var(--rb-space-2); list-style: none; margin: 0; padding: 0; }
+.rb-availability__event-card, .rb-availability__event-list li.rb-availability__event-card { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--rb-space-1) var(--rb-space-4); align-items: start; margin: 0; padding: .75rem var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-left: 3px solid var(--rb-color-maroon); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); overflow-wrap: anywhere; }
+.rb-availability__event-card.k-booking { border-left-color: var(--rb-color-gold); }
+.rb-availability__event-card.rb-availability__pending { border-left-color: var(--rb-warning-text); background: color-mix(in srgb, var(--rb-warning-bg) 35%, var(--rb-surface-panel)); }
+.rb-availability__event-card p { margin: 0; }
+.rb-availability__event-time { font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); font-variant-numeric: tabular-nums; color: var(--rb-color-deep); }
+.rb-availability__event-title { font-weight: var(--rb-weight-semibold); }
+.rb-availability__event-room, .rb-availability__event-tip { color: var(--rb-text-secondary); font-size: var(--rb-text-small); }
+.rb-availability__event-tags { display: flex; flex-wrap: wrap; gap: var(--rb-space-1) var(--rb-space-2); margin-top: var(--rb-space-1) !important; }
+.rb-availability__event-tag { padding: 0 var(--rb-space-2); border-radius: var(--rb-radius-pill); background: var(--rb-neutral-bg); color: var(--rb-neutral-text); font-size: var(--rb-text-caption); font-weight: var(--rb-weight-semibold); line-height: 1.5rem; }
+@media (max-width: 40rem) { .rb-availability__event-card, .rb-availability__event-list li.rb-availability__event-card { grid-template-columns: minmax(0, 1fr); } }
+
+/* One link fills each pickable day, so hover, focus and selection paint the whole cell: no separate top and bottom regions. */
+.rb-availability__calendar td.rb-availability__pick { height: 1px; }
+.rb-availability__pick > .rb-availability__cell { height: 100%; box-sizing: border-box; border-radius: inherit; }
+.rb-availability__calendar td.rb-availability__pick:hover:not(.rb-availability__selected) { background: var(--rb-surface-active); }
+.rb-availability__pick > .rb-availability__cell:focus-visible { outline: 2px solid var(--rb-color-maroon); outline-offset: -2px; }
+.rb-availability__hidden-note { margin-top: var(--rb-space-2); }

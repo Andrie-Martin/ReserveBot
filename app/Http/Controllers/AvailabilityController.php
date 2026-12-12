@@ -146,6 +146,9 @@ class AvailabilityController extends Controller
             'weeks' => $weeks,
             'prevUrl' => $this->monthUrl($this->today->max($previous), $previous->endOfMonth()),
             'nextUrl' => $this->monthUrl($next, $next->endOfMonth()),
+            // Display only: names the month each arrow leads to (which days are pickable is decided by monthUrl above).
+            'prevTitle' => $previous->format('F Y'),
+            'nextTitle' => $next->format('F Y'),
         ];
     }
 
@@ -193,7 +196,7 @@ class AvailabilityController extends Controller
     {
         foreach ($items as $item) {
             if ($item['kind'] === 'blocked' && $item['start'] <= $opens && $item['end'] >= $closes) {
-                return $item['label'];
+                return $item['reason'] ?? $item['label'];
             }
         }
 

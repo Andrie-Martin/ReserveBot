@@ -13,6 +13,7 @@ use App\Support\StaffRules;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 /**
@@ -24,6 +25,9 @@ class TodayController extends Controller
 {
     /** How far back the day picker goes (for checking what happened) */
     private const DAYS_BACK = 7;
+
+    /** Classes shown per page in the Classes table */
+    private const CLASSES_PER_PAGE = 15;
 
     public function __construct(private StaffDesk $desk, private Bookings $bookings, private ClassChecks $checks) {}
 
@@ -50,6 +54,15 @@ class TodayController extends Controller
             ->orderBy('start_time')
             ->get();
 
+        // The day's classes, worked out in full (counts cover all of them), then shown a page at a time.
+        $classes = collect($this->checks->forDepartment($user->department_id, $date))->values();
+        $lastClassPage = max(1, (int) ceil($classes->count() / self::CLASSES_PER_PAGE));
+        $classPage = min(max(1, (int) $request->query('classes_page', 1)), $lastClassPage);
+        $classPager = new LengthAwarePaginator(
+            $classes->forPage($classPage, self::CLASSES_PER_PAGE)->values(), $classes->count(), self::CLASSES_PER_PAGE, $classPage,
+            ['path' => $request->url(), 'query' => $request->query(), 'pageName' => 'classes_page', 'fragment' => 'classes'],
+        );
+
         return view('today.index', [
             'department' => $user->department,
             'date' => $date,
@@ -61,11 +74,12 @@ class TodayController extends Controller
             'waiting' => $all->where('status', 'Pending')->values(),
             'done' => $all->whereIn('status', ['Completed', 'NoShow', 'Cancelled', 'Rejected'])->values(),
             // Phase 10: the department's classes this day: face-to-face or online?
-            'classes' => $this->checks->forDepartment($user->department_id, $date),
+            'classes' => $classes,
+            'classPager' => $classPager,
         ]);
     }
 
-    /** The rep came: the key and items are handed out (Approved → In use) */
+    /** The rep came: the key and items are handed out (Approved → In use). Works on any day. */
     public function handOut(Request $request, Reservation $reservation): RedirectResponse
     {
         [$user, $staff] = $this->context($request, $reservation);
@@ -74,7 +88,8 @@ class TodayController extends Controller
         }
 
         return $this->result($this->desk->setStatus($reservation, 'Confirmed', 'InUse', $user, 'Key and items handed out'),
-            $reservation, 'Handed out booking #'.$reservation->id.' to '.$reservation->user->name.'.');
+            $reservation, 'Handed out booking #'.$reservation->id.' to '.$reservation->user->displayName()
+                .($reservation->hasBorrower() ? ' (borrower: '.$reservation->borrower_name.')' : '').'.');
     }
 
     /** Everything came back (In use → Completed), with an optional note about missing or damaged items */
@@ -94,7 +109,7 @@ class TodayController extends Controller
             $reservation, 'Booking #'.$reservation->id.' is completed. The room and items are free again.');
     }
 
-    /** Nobody came (Approved → No-show); frees the room and items */
+    /** Nobody came (Approved → No-show); frees the room and items. Works on any day. */
     public function noShow(Request $request, Reservation $reservation): RedirectResponse
     {
         [$user, $staff] = $this->context($request, $reservation);
@@ -102,8 +117,7 @@ class TodayController extends Controller
             return back()->with('problem', 'Booking #'.$reservation->id.' is '.strtolower($reservation->statusLabel()).', so it can’t be a no-show.');
         }
 
-        return $this->result($this->desk->setStatus($reservation, 'Confirmed', 'NoShow', $user,
-            'Nobody came for the key and items'),
+        return $this->result($this->desk->setStatus($reservation, 'Confirmed', 'NoShow', $user, 'Nobody came for the key and items'),
             $reservation, 'Booking #'.$reservation->id.' is marked a no-show. The room and items are free again.');
     }
 
@@ -187,11 +201,14 @@ class TodayController extends Controller
         return [$user, new StaffRules($config->no_show_grace_minutes, CarbonImmutable::now())];
     }
 
+    /** When the change didn't happen, someone else changed the booking first: say what it is now, from the latest row */
     private function result(bool $changed, Reservation $reservation, string $message): RedirectResponse
     {
-        return $changed
-            ? back()->with('status', $message)
-            : back()->with('problem', 'Booking #'.$reservation->id.' just changed: it’s now '
-                .strtolower($reservation->fresh()->statusLabel()).'.');
+        if ($changed) {
+            return back()->with('status', $message);
+        }
+
+        return back()->with('problem', 'Booking #'.$reservation->id.' just changed: it’s now '
+            .strtolower($reservation->fresh()?->statusLabel() ?? 'gone').'.');
     }
 }

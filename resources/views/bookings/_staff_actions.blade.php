@@ -1,5 +1,5 @@
 {{-- Lab staff buttons for one booking: hand out, mark returned (with an optional note), no-show.
-     They show at any time, so lab staff can handle any situation. Needs $r (a Reservation) and $staff (StaffRules). --}}
+     They show at any time, on any day, so lab staff and admins can step in by hand. Needs $r (a Reservation) and $staff (StaffRules). --}}
 @php $returnBag = $errors->getBag('return'.$r->id); @endphp
 <div class="staff-actions">
   @if ($staff->canHandOut($r->status))

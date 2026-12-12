@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Reservation;
+use App\Services\DepartmentSetup;
+use App\Services\DeskStats;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -12,17 +13,13 @@ class StaffController extends Controller
     {
         $user = $request->user()->load('department', 'section');
 
-        // Reservations happening today in this department
-        $today = Reservation::whereIn('status', ['Confirmed', 'InUse'])
-            ->whereDate('start_time', today())
-            ->whereRelation('user', 'department_id', $user->department_id)
-            ->count();
-
         return view('home', [
             'title' => 'Lab staff',
             'user' => $user,
-            'intro' => "This is where you will review requests and run the day's room schedule.",
-            'stat' => ['value' => $today, 'label' => $today === 1 ? 'reservation today' : 'reservations today'],
+            'intro' => 'Review requests and run the day’s room schedule.',
+            'stats' => DeskStats::for($user),
+            // A new department starts empty: what it still has to add before its blocks can book
+            'setup' => DepartmentSetup::for($user->department, $user),
             'classes' => null,
             'ready' => [
                 ['label' => "Today's schedule", 'url' => route('today')],

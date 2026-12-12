@@ -12,7 +12,8 @@ use Carbon\CarbonInterface;
  *   Approved --no-show--> No-show
  *   Approved --cancel or move (with a reason)--> Cancelled, or still Approved at a new room/time
  *
- * Hand out, no-show and returned work at any time, so lab staff can handle any situation.
+ * Hand out, no-show and returned work at any time, on any day, so lab staff and admins can step in by hand
+ * whenever something goes wrong (an early pick-up, a booking made for the wrong day, a missed one).
  * The time only decides the warnings: Late (not picked up after the grace period) and Overdue.
  */
 class StaffRules

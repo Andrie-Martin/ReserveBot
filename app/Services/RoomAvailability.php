@@ -8,6 +8,7 @@ use App\Models\DepartmentConfig;
 use App\Models\Reservation;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\BlockedReason;
 use App\Support\ClassCheckRules;
 use App\Support\TimeSlots;
 use Carbon\CarbonImmutable;
@@ -81,9 +82,11 @@ class RoomAvailability
             $end = DepartmentConfig::minutes($entry->end_time);
 
             if ($entry->entry_type === 'Blocked') {
-                $note = $entry->note ?: 'Not available';
+                // Wording only (see BlockedReason): the stored note, the block and its times are unchanged.
+                $reason = BlockedReason::text($entry->note);
+                $label = 'Unavailable — '.$reason;
                 $busy[$entry->room_id][] = ['kind' => 'blocked', 'start' => $start, 'end' => $end,
-                    'status' => null, 'mine' => false, 'label' => $note, 'detail' => [$note],
+                    'status' => null, 'mine' => false, 'label' => $label, 'reason' => $reason, 'detail' => [$label],
                     'schedule_id' => $entry->id, 'reservation_id' => null];
 
                 continue;
@@ -104,7 +107,7 @@ class RoomAvailability
                 $detail[] = 'Instructor: '.$entry->instructor;
             }
             if ($session && $staffView) {
-                $detail[] = 'Room booked by '.$session->user->name;
+                $detail[] = 'Room booked by '.$session->bookedBy();
             }
 
             $busy[$entry->room_id][] = [
@@ -126,7 +129,7 @@ class RoomAvailability
             $mine = ! $staffView && $booking->user_id === $viewer->id;
 
             if ($staffView) {
-                $who = $booker->name.($block ? ' ('.$block.')' : '');
+                $who = $booking->bookedBy();     // "BSCPE 4-5 (Rep: Bea Prieto)"
                 $label = 'Booked by '.$who;
                 $detail = ['Purpose: '.($booking->purpose ?: 'scheduled class')];
             } else {
@@ -237,11 +240,11 @@ class RoomAvailability
                 $end = $booking->end_time->isSameDay($booking->start_time) ? $booking->end_time->hour * 60 + $booking->end_time->minute : 24 * 60;
                 $what = $booking->purpose ?: ($booking->classSchedule?->course?->code ?? 'Booking');
                 $booker = $booking->user;
-                $who = $booker->name.($booker->section ? ' ('.$booker->section->name.')' : '');
+                $who = $booking->bookedBy();
                 $where = $booking->room?->name;   // empty for an equipment-only booking
                 $items[] = [
                     'kind' => 'booking', 'start' => $start, 'end' => $end, 'room' => $where ?? 'Equipment only', 'noRoom' => $where === null,
-                    'text' => $staffView ? ($booker->section?->name ?? $booker->name) : $what,
+                    'text' => $staffView ? $booker->displayName() : $what,
                     'title' => $staffView ? $who.': '.$what : 'Your booking: '.$what,
                     'status' => $booking->status,
                     'tag' => self::tag($booking),

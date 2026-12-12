@@ -7,6 +7,7 @@ use App\Models\Equipment;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\Bookings;
+use App\Support\AccountRules;
 use App\Support\BookingRules;
 use App\Support\StaffRules;
 use Carbon\CarbonImmutable;
@@ -20,20 +21,32 @@ use Illuminate\View\View;
  * Phase 5: booking a room, equipment, or both, always with a reason.
  *
  * Step 1 (GET /book): what it's for (one of your classes, or something else) and when.
- * Step 2 (the same page, once "when" checks out): what you need, the room, the equipment and the reason.
+ * Step 2 (the same page, once "when" checks out): what you need, the room, the equipment, who will borrow the
+ * equipment (a name and an ID number, whenever the booking includes equipment) and the reason.
  * Sending step 2 (POST /book) checks everything again and saves the booking.
  */
 class BookingController extends Controller
 {
+    /** Past and closed bookings shown per page on My bookings */
+    private const PAST_PER_PAGE = 10;
+
     /** The three kinds of booking */
     public const NEEDS = ['both' => 'Room and equipment', 'room' => 'Room only', 'equipment' => 'Equipment only'];
 
     public function __construct(private Bookings $bookings) {}
 
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
         [$user, $rules] = $this->context($request);
         $for = $this->forOf($request, $user);
+
+        // The address keeps only what counts for the choice. A class booking's day and times come from the class,
+        // so a date= or from= in its address looked editable but changed nothing (QA BOOK-05); "Something else"
+        // ignores a class. Those are dropped, so what's in the address is what's used.
+        $ignored = $for === 'class' ? ['date', 'from', 'to'] : ['session'];
+        if ($request->hasAny($ignored)) {
+            return redirect()->route('book', $request->except($ignored));
+        }
         [$when, $whenError] = $this->when($request, $for, $user, $rules);
         if ($request->boolean('change')) {
             $when = null;          // "Change" goes back to step 1 with the same choices
@@ -91,6 +104,7 @@ class BookingController extends Controller
         $room = null;
         $items = [];        // [equipment id => how many]
         $otherItems = null;
+        $borrower = null;   // ['name' => ..., 'id' => ...]: who picks up the equipment (none for a room-only booking)
         $validator = Validator::make($request->all(), [
             'need' => ['required', Rule::in(array_keys(self::NEEDS))],
             'room' => ['nullable', 'integer'],
@@ -98,15 +112,19 @@ class BookingController extends Controller
             'qty.*' => ['nullable', 'integer', 'min:0', 'max:99'],
             'other_items' => ['nullable', 'string', 'max:200'],
             'purpose' => ['required', 'string', 'max:150'],
+            'borrower_name' => ['nullable', 'string', 'max:100'],
+            'borrower_id' => ['nullable', 'string', 'max:30'],
         ], [
             'need.*' => 'Choose what you need: room and equipment, room only, or equipment only.',
             'qty.*.*' => 'Pick how many of each item from the lists.',
             'purpose.required' => 'Please give a reason for the booking.',
             'purpose.max' => 'Keep the reason under 150 characters.',
             'other_items.max' => 'Keep the other items under 200 characters.',
+            'borrower_name.*' => 'Keep the borrower’s name under 100 characters.',
+            'borrower_id.*' => 'An ID number looks like 2021-00123-MN-0.',
         ]);
 
-        $validator->after(function ($validator) use ($request, $when, $user, &$room, &$items, &$otherItems) {
+        $validator->after(function ($validator) use ($request, $when, $user, &$room, &$items, &$otherItems, &$borrower) {
             $need = $request->input('need');
             if (! array_key_exists((string) $need, self::NEEDS)) {
                 return;     // the 'need' rule above already says what's wrong
@@ -142,6 +160,19 @@ class BookingController extends Controller
                 if (! $items && ! $otherItems) {
                     $validator->errors()->add('qty', $need === 'both' ? 'Pick at least one item, or choose Room only.' : 'Pick at least one item.');
                 }
+
+                // Who borrows the items: a name and a PUP ID number, on every booking that includes equipment
+                $name = (string) preg_replace('/\s+/u', ' ', trim((string) $request->input('borrower_name')));
+                $idNumber = AccountRules::schoolId($request->input('borrower_id'));
+                if ($name === '') {
+                    $validator->errors()->add('borrower_name', 'Type the name of the person who will borrow the equipment.');
+                }
+                if ($idNumber === '') {
+                    $validator->errors()->add('borrower_id', 'Type the borrower’s ID number, e.g. 2021-00123-MN-0.');
+                } elseif (! AccountRules::isSchoolId($idNumber) && ! $validator->errors()->has('borrower_id')) {
+                    $validator->errors()->add('borrower_id', 'An ID number looks like 2021-00123-MN-0.');
+                }
+                $borrower = ['name' => $name, 'id' => $idNumber];
             }
         });
 
@@ -156,6 +187,7 @@ class BookingController extends Controller
             'room' => $room,
             'items' => $items,
             'other_items' => $otherItems,
+            'borrower' => $borrower,
             'purpose' => trim($data['purpose']),
             'rules' => $rules,
         ]);
@@ -203,19 +235,25 @@ class BookingController extends Controller
         [$user, $rules] = $this->context($request);
         $now = CarbonImmutable::now();
 
-        $bookings = Reservation::with(['room', 'equipment', 'classSchedule.course'])
-            ->where('user_id', $user->id)
-            ->orderBy('start_time')
-            ->get();
+        $mine = fn () => Reservation::with(['room', 'equipment', 'classSchedule.course'])->where('user_id', $user->id);
 
         // Coming up: still holding its room or items, and not over yet
-        [$upcoming, $past] = $bookings->partition(
-            fn ($booking) => in_array($booking->status, Reservation::BLOCKING_STATUSES, true) && $booking->end_time->gte($now)
-        );
+        $upcoming = $mine()
+            ->whereIn('status', Reservation::BLOCKING_STATUSES)->where('end_time', '>=', $now)
+            ->orderBy('start_time')->get();
+
+        // Past and closed: everything else, newest first, one page at a time (a page past the end shows the last page)
+        $pastQuery = fn () => $mine()
+            ->where(fn ($query) => $query->whereNotIn('status', Reservation::BLOCKING_STATUSES)->orWhere('end_time', '<', $now))
+            ->orderByDesc('start_time')->orderBy('id');
+        $lastPage = max(1, (int) ceil($pastQuery()->count() / self::PAST_PER_PAGE));
+        $past = $pastQuery()
+            ->paginate(self::PAST_PER_PAGE, ['*'], 'past_page', min(max(1, (int) $request->query('past_page', 1)), $lastPage))
+            ->fragment('past')->withQueryString();
 
         return view('bookings.mine', [
-            'upcoming' => $upcoming->values(),
-            'past' => $past->sortByDesc('start_time')->take(30)->values(),
+            'upcoming' => $upcoming,
+            'past' => $past,
             'rules' => $rules,
         ]);
     }

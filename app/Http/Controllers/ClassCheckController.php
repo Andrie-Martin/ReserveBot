@@ -35,7 +35,7 @@ class ClassCheckController extends Controller
 
         if ($request->isMethod('post')) {
             if (! $isRep) {
-                return back()->with('problem', 'This link isn’t for '.$user->name.' anymore. Answer on your home page instead.');
+                return back()->with('problem', 'This link isn’t for '.$user->displayName().' anymore. Answer on your home page instead.');
             }
             $answer = (string) $request->input('answer');
             abort_unless(in_array($answer, self::ANSWERS, true), 422);
@@ -77,7 +77,8 @@ class ClassCheckController extends Controller
         $staff = $request->user();
         abort_unless($class->department_id === $staff->department_id, 404);
 
-        return $this->save($request, $class, $date, $staff, 'staff');
+        // Back to the class list on Today (same page of it), where the result is shown, not the top of the page
+        return $this->save($request, $class, $date, $staff, 'staff')->withFragment('classes')->with('class_marked', true);
     }
 
     private function save(Request $request, ClassSchedule $class, string $date, User $by, string $via): RedirectResponse

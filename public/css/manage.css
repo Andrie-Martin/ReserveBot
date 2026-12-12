@@ -1,0 +1,375 @@
+/* Phase 06: management screens (accounts now; rooms, equipment, rules and timetable reuse it). Used together with
+   booking.css, whose intro, buttons, messages, panels and badges these pages share. Page-scoped on .rb-manage;
+   presentation only. The role-based .for-rep / .for-staff switching lives in style.css and is not redefined here. */
+.rb-manage .back { margin: var(--rb-space-1) 0 0; font-size: var(--rb-text-small); }
+.rb-manage .back a, .rb-manage .mtable a, .rb-manage .mlist a { color: var(--rb-color-maroon); font-weight: var(--rb-weight-semibold); }
+.rb-manage .manage-card > h2, .rb-manage .rb-booking__panel > h2 { margin-top: 0; }
+.rb-manage .rb-booking__panel > h2 + * { margin-top: 0; }
+.rb-manage .muted.small { margin: var(--rb-space-1) 0 0; font-size: .8125rem; color: var(--rb-text-secondary); }
+
+.rb-manage { min-width: 0; max-width: 100%; }
+.rb-manage :is(p, h2, li, label, legend) { overflow-wrap: anywhere; }
+.rb-manage .rb-booking__panel, .rb-manage .danger-box { min-width: 0; }
+.rb-manage .acct-head { max-width: 100%; }
+.rb-manage .acct-head > div { flex: 1 1 12rem; }
+.rb-manage .acct-head .muted.small { overflow-wrap: anywhere; }
+.rb-manage .mform label.check input[type=radio], .rb-manage .mform .role-pick input[type=radio] { accent-color: var(--rb-color-maroon); }
+
+/* Forms. */
+.rb-manage .mform { display: grid; gap: var(--rb-space-4); margin: 0; min-width: 0; }
+.rb-manage .mform > * { margin: 0; min-width: 0; }
+.rb-manage .mform :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea) { display: block; width: 100%; min-height: var(--rb-control-height); margin: 0; padding: var(--rb-space-2) .75rem; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-text-primary); font: inherit; font-size: var(--rb-text-small); }
+.rb-manage .mform :is(input, select, textarea):is(:focus, :focus-within) { border-color: var(--rb-border-control); outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-manage .mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--rb-space-4); margin: 0; }
+.rb-manage .mgrid.one { grid-template-columns: minmax(0, 24rem); }
+.rb-manage .mgrid > div { min-width: 0; }
+.rb-manage label.check { display: flex; align-items: center; gap: var(--rb-space-2); margin: 0; font-size: var(--rb-text-small); font-weight: var(--rb-weight-medium); }
+.rb-manage label.check input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--rb-color-maroon); }
+.rb-manage .role-pick { display: flex; flex-wrap: wrap; gap: var(--rb-space-2) var(--rb-space-6); margin: 0; padding: 0; border: 0; }
+.rb-manage .role-pick legend { width: 100%; }
+.rb-manage .inline-form { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); margin: 0; }
+.rb-manage .mform .inline-form input { flex: 1 1 16rem; width: auto; min-width: 0; max-width: 100%; }
+.rb-manage button.btn-small, .rb-manage button.btn-danger { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: var(--rb-control-height); margin: 0; padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-color-maroon); border-radius: var(--rb-radius-control); background: var(--rb-color-maroon); color: var(--rb-color-white); font: inherit; font-size: .8125rem; font-weight: var(--rb-weight-bold); cursor: pointer; white-space: nowrap; }
+.rb-manage button.btn-small:hover { background: var(--rb-color-deep); border-color: var(--rb-color-deep); }
+.rb-manage .mform button.btn-small { justify-self: start; }
+.rb-manage button.btn-danger { border-color: var(--rb-danger-text); background: var(--rb-danger-text); }
+.rb-manage button.btn-danger:hover { filter: brightness(.9); }
+.rb-manage :is(button.btn-small, button.btn-danger, .add-box > summary):focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-manage .nowrap { white-space: nowrap; }
+@media (max-width: 40rem) { .rb-manage .nowrap { white-space: normal; overflow-wrap: anywhere; } }
+
+/* "+ Add" disclosure. */
+.rb-manage .add-box { margin: 0; }
+.rb-manage .add-box > summary, .rb-manage .add-box[open] > summary { display: inline-flex; width: fit-content; max-width: 100%; padding: var(--rb-space-2) var(--rb-space-4); border: 1px dashed var(--rb-color-maroon); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-color-maroon); font-size: .8125rem; font-weight: var(--rb-weight-bold); }
+.rb-manage .add-box[open] > summary { border-style: solid; background: var(--rb-surface-active); }
+.rb-manage .add-box > summary::before { display: none; }
+.rb-manage .add-box form { margin-top: var(--rb-space-2); padding: 1.25rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
+
+/* Tables and chips. */
+.rb-manage .mtable { display: table; width: 100%; margin: 0; border: 0; border-radius: 0; border-collapse: collapse; }
+.rb-manage .mtable th { padding: var(--rb-space-2); border-bottom: 1px solid var(--rb-border-warm); background: var(--rb-surface-canvas); font-size: .75rem; font-weight: var(--rb-weight-bold); text-align: left; color: var(--rb-text-secondary); }
+.rb-manage .mtable td { padding: var(--rb-space-2); border-bottom: 1px solid var(--rb-border-warm); vertical-align: middle; font-size: var(--rb-text-small); }
+.rb-manage .mtable tbody tr:last-child td { border-bottom: 0; }
+.rb-manage .mtable tr.off td { background: transparent; color: var(--rb-text-secondary); }
+.rb-manage .acct-name { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.rb-manage .acct-name > span { min-width: 0; }
+.rb-manage .acct-name strong { font-weight: var(--rb-weight-semibold); overflow-wrap: anywhere; }
+.rb-manage .acct-email { display: block; font-size: .8125rem; color: var(--rb-text-secondary); overflow-wrap: anywhere; }
+.rb-manage .acct-table .acct-block, .rb-manage .acct-table td.hide-sm { white-space: nowrap; }
+.rb-manage .acct-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-1); }
+.rb-manage td.acct-status { display: table-cell; }
+.rb-manage td.acct-status > * { margin: 0 var(--rb-space-1) var(--rb-space-1) 0; }
+.rb-manage .acct-edit { white-space: nowrap; text-align: right; }
+/* The account list is a table while its panel is wide and one card per person when it is narrow (phones, or large text on a
+   wide screen): name and Edit, then the labelled block or section, then status. The table element and its cells are kept. */
+.rb-manage .rb-booking__panel:has(> .acct-table) { container: acct / inline-size; }
+@container acct (max-width: 38rem) {
+  .rb-manage .acct-table { table-layout: fixed; }
+  .rb-manage .acct-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rb-manage .acct-table tbody { display: block; }
+  .rb-manage .acct-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .75rem 0; border-bottom: 1px solid var(--rb-border-warm); }
+  .rb-manage .acct-table tbody tr:last-child { border-bottom: 0; }
+  .rb-manage .acct-table tbody td, .rb-manage .acct-table thead th { padding: 0; border: 0; }
+  .rb-manage .acct-table td.hide-sm { display: none; }
+  .rb-manage .acct-table td:first-child { flex: 1 1 12rem; min-width: 0; }
+  .rb-manage .acct-table td.acct-edit { order: 1; flex: 0 0 auto; }
+  .rb-manage .acct-table td.acct-block, .rb-manage .acct-table td.acct-status { order: 2; flex: 1 1 100%; padding-left: calc(28px + .75rem); white-space: normal; }
+  .rb-manage .acct-table td.acct-block { font-size: .8125rem; }
+  .rb-manage .acct-table td.acct-block::before { content: attr(data-label) ': '; font-weight: var(--rb-weight-semibold); color: var(--rb-text-secondary); }
+  .rb-manage .acct-table td.acct-edit a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--rb-control-height); min-height: var(--rb-control-height); }
+}
+/* A field the server refused: marked in red, and when it takes focus the error summary just above it stays in view. */
+.rb-manage [aria-invalid="true"] { scroll-margin-block: 8rem 3rem; }
+.rb-manage .mform :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--rb-danger-text); }
+/* The line under an account's name wraps in whole units (role and section, School ID, bookings), never inside the ID. */
+.rb-manage .acct-meta .meta-unit { display: inline-block; overflow-wrap: anywhere; }
+.rb-manage .acct-meta .meta-unit:not(:last-child)::after { content: ' ·'; content: ' ·' / ''; }
+@media (max-width: 40rem) { .rb-manage .hint .nowrap { display: inline-block; } }
+/* Account edit page: the heading names the person (long names wrap at word breaks); the card repeats it as a plain title. */
+.rb-manage .rb-booking__intro h1 { overflow-wrap: break-word; }
+.rb-manage .acct-head p.edit-title { font-weight: var(--rb-weight-bold); line-height: 1.3; }
+/* Touch layouts: the text links of the management screens (back link, bookings "Open") get the 44px control height. */
+@media (max-width: 40rem), (pointer: coarse) {
+  .rb-manage .back a, .rb-manage .mlist a { display: inline-flex; align-items: center; min-width: var(--rb-control-height); min-height: var(--rb-control-height); }
+}
+.rb-manage :is(.tag-ok, .tag-soft, .tag-warn, .tag-shared) { display: inline-flex; align-items: center; margin: 0; padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-pill); font-size: .75rem; font-weight: var(--rb-weight-bold); }
+.rb-manage .tag-ok { background: var(--rb-success-bg); color: var(--rb-success-text); }
+.rb-manage .tag-soft { background: var(--rb-neutral-bg); color: var(--rb-neutral-text); }
+.rb-manage .tag-shared { background: var(--rb-surface-active); color: var(--rb-color-maroon); }
+.rb-manage .avatar { flex: none; border-radius: var(--rb-radius-control); background: var(--rb-surface-active); }
+.rb-manage .avatar-none { color: var(--rb-color-maroon); }
+
+/* Account detail. */
+.rb-manage .acct-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-4); margin: 0; }
+.rb-manage .acct-head > div { min-width: 0; }
+.rb-manage .acct-head .edit-title { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.rb-manage .acct-head .acct-status { margin-top: var(--rb-space-2); }
+.rb-manage .mlist { margin: 0; padding: 0; border: 0; border-radius: 0; list-style: none; overflow: visible; }
+.rb-manage .mlist li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-1) var(--rb-space-4); margin: 0; padding: var(--rb-space-2) 0; border-top: 1px solid var(--rb-border-warm); font-size: var(--rb-text-small); }
+.rb-manage .mlist li:first-child { border-top: 0; }
+.rb-manage .mlist-when { min-width: 0; font-weight: var(--rb-weight-semibold); }
+.rb-manage .mlist-what { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.rb-manage .danger-box { margin: 0; padding: var(--rb-space-4) 1.25rem; border: 1px solid color-mix(in srgb, var(--rb-danger-text) 35%, var(--rb-surface-panel)); border-radius: var(--rb-radius-card); background: color-mix(in srgb, var(--rb-danger-bg) 40%, var(--rb-surface-panel)); }
+.rb-manage .danger-box h2 { margin: 0 0 var(--rb-space-2); font-size: 1rem; letter-spacing: -.02em; }
+.rb-manage .danger-box .hint { margin: 0 0 var(--rb-space-4); }
+.rb-manage .danger-box form { display: block; margin: 0; }
+.rb-manage .notice code { font-size: .8125rem; overflow-wrap: anywhere; }
+
+@media (max-width: 40rem) {
+  .rb-manage .add-box form { padding: var(--rb-space-4); }
+  .rb-manage td.hide-sm, .rb-manage th.hide-sm { display: none; }
+  .rb-manage .mtable th, .rb-manage .mtable td { padding: var(--rb-space-2) var(--rb-space-1); }
+  .rb-manage .mform .inline-form input { flex-basis: 100%; }
+  .rb-manage button.btn-small, .rb-manage button.btn-danger { max-width: 100%; white-space: normal; }
+}
+
+/* Phase 07: Manage pages (rooms, equipment, booking rules). */
+.rb-manage .rb-booking__intro > .success { margin: 0 0 var(--rb-space-4); }
+.rb-manage .rb-booking__panel > .notice { margin: 0 0 var(--rb-space-4); }
+.rb-manage .mtable td.note { color: var(--rb-text-secondary); font-size: .8125rem; }
+.rb-manage .mtable td { overflow-wrap: anywhere; }
+.rb-manage .mtable .tag-shared { margin-left: var(--rb-space-1); }
+.rb-manage .mcat-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rb-space-2) var(--rb-space-4); margin: 0 0 var(--rb-space-2); }
+.rb-manage .mcat-head h2 { margin: 0; }
+.rb-manage .mcat > .mtable, .rb-manage .mcat > .empty { margin-top: var(--rb-space-2); }
+.rb-manage .add-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--rb-space-4); }
+.rb-manage .add-row .add-box { flex: 1 1 18rem; min-width: 0; }
+.rb-manage .mlist li.over { background: var(--rb-danger-bg); }
+.rb-manage .mlist li.over { margin: 0 calc(-1 * var(--rb-space-2)); padding-left: var(--rb-space-2); padding-right: var(--rb-space-2); border-radius: var(--rb-radius-control); }
+.rb-manage .rules-form { gap: var(--rb-space-4); }
+.rb-manage .rules-form fieldset { min-width: 0; margin: 0; padding: var(--rb-space-4) 1.25rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-canvas); }
+.rb-manage .rules-form legend { padding: 0 var(--rb-space-2); font-size: var(--rb-text-small); font-weight: var(--rb-weight-bold); color: var(--rb-text-primary); }
+.rb-manage .rules-form fieldset > * + * { margin-top: var(--rb-space-2); }
+.rb-manage .rules-form fieldset .hint { margin: var(--rb-space-1) 0 0; }
+.rb-manage .rules-form .mgrid { align-items: end; }
+.rb-manage .day-checks { display: flex; flex-wrap: wrap; gap: var(--rb-space-2) var(--rb-space-6); }
+.rb-manage .day-checks label.check { margin: 0; min-height: var(--rb-control-height); }
+.rb-manage .term-form { margin: var(--rb-space-4) 0 0; padding: var(--rb-space-4) 1.25rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-canvas); }
+.rb-manage .term-name { margin: 0; font-size: var(--rb-text-small); font-weight: var(--rb-weight-bold); }
+.rb-manage .rb-booking__panel > h2 + .muted { margin-bottom: 0; }
+/* Scoped to a panel's own title: the Accounts card title (.acct-head .edit-title) keeps Phase 06's tight spacing. */
+.rb-manage .rb-booking__panel > .edit-title { margin: 0 0 var(--rb-space-4) !important; font-size: 1.25rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.rb-manage .rb-booking__panel .mform + h2, .rb-manage .rb-booking__panel ul.mlist, .rb-manage .rb-booking__panel > .error { margin-top: var(--rb-space-2); }
+@media (max-width: 40rem) {
+  .rb-manage .mcat-head > * { min-width: 0; max-width: 100%; }
+  .rb-manage .mcat .mtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rb-manage .mcat .mtable, .rb-manage .mcat .mtable tbody { display: block; }
+  .rb-manage .mcat .mtable tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rb-space-1) var(--rb-space-4); padding: var(--rb-space-2) 0; border-bottom: 1px solid var(--rb-border-warm); }
+  .rb-manage .mcat .mtable tbody tr:last-child { border-bottom: 0; }
+  .rb-manage .mcat .mtable td { display: block; min-width: 0; padding: 0; border: 0; }
+  .rb-manage .mcat .mtable td:first-child { grid-column: 1 / -1; font-weight: var(--rb-weight-semibold); }
+  .rb-manage .mcat .mtable td:nth-child(2)::before { content: "Stock "; color: var(--rb-text-secondary); }
+  .rb-manage .mcat .mtable td:nth-child(3)::before { content: "Most per booking "; color: var(--rb-text-secondary); }
+  .rb-manage .mcat .mtable td.col-action:empty { display: none; }
+  .rb-manage .rules-form fieldset, .rb-manage .term-form { padding: var(--rb-space-4); }
+  }
+
+/* Rooms: a table while its panel is wide; one card per room when it is narrow (phones, or large text on a wide screen).
+   Notes and building names wrap inside their cells; the table element, header cells and data are unchanged. */
+.rb-manage .rb-booking__panel:has(> .rooms-table) { container: rooms / inline-size; }
+.rb-manage .rooms-table td:first-child { min-width: 7rem; }
+.rb-manage .rooms-table td.note { min-width: 12rem; }
+.rb-manage .rooms-table td:nth-child(n+3):not(.note) { white-space: nowrap; }
+@container rooms (max-width: 56rem) {
+  .rb-manage .rooms-table td:first-child, .rb-manage .rooms-table td.note { min-width: 0; }
+  .rb-manage .rooms-table td:nth-child(n+3):not(.note) { white-space: normal; }
+  .rb-manage .rooms-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rb-manage .rooms-table, .rb-manage .rooms-table tbody { display: block; }
+  .rb-manage .rooms-table tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); gap: var(--rb-space-1) var(--rb-space-4); padding: var(--rb-space-2) 0; border-bottom: 1px solid var(--rb-border-warm); }
+  .rb-manage .rooms-table tbody tr:last-child { border-bottom: 0; }
+  .rb-manage .rooms-table td { display: block; min-width: 0; padding: 0; border: 0; }
+  .rb-manage .rooms-table td:first-child { grid-column: 1 / -1; }
+  .rb-manage .rooms-table td:nth-child(3)::before { content: "Seats "; color: var(--rb-text-secondary); }
+  .rb-manage .rooms-table td.col-action:empty { display: none; }
+  .rb-manage .rooms-table td.note { grid-column: 1 / -1; }
+  .rb-manage .rooms-table td.note:empty { display: none; }
+}
+
+/* A field the server refused: marked in red, and when it takes focus the error summary just above it stays in view. */
+.rb-manage [aria-invalid="true"] { scroll-margin-block: 8rem 3rem; }
+.rb-manage .mform :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--rb-danger-text); }
+
+/* Touch: the row "Edit" links of the Rooms and Equipment lists are 44px targets in their card layouts and on coarse pointers
+   (the compact desktop table keeps its small links). Scoped to these two lists so the Accounts list is unchanged. */
+@container rooms (max-width: 56rem) {
+  .rb-manage .rooms-table td.col-action a { display: inline-flex; align-items: center; min-width: var(--rb-control-height); min-height: var(--rb-control-height); }
+}
+@media (max-width: 40rem), (pointer: coarse) {
+  .rb-manage .rooms-table td.col-action a, .rb-manage .mcat .mtable td.col-action a { display: inline-flex; align-items: center; min-width: var(--rb-control-height); min-height: var(--rb-control-height); }
+}
+.rb-manage [id$="-errors"][tabindex="-1"]:focus { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); border-radius: var(--rb-radius-control); }
+
+/* Headings name the page ("Manage rooms", "Edit CEA300"); long names wrap at word breaks. The panel's repeated name is a plain title. */
+.rb-manage .rb-booking__intro h1 { overflow-wrap: break-word; }
+.rb-manage .rb-booking__panel > p.edit-title { font-weight: var(--rb-weight-bold); line-height: 1.3; }
+
+/* ---- Equipment: add actions on top, search, standard table, inline rename ---- */
+.rb-manage .add-row.rb-booking__panel { padding-block: var(--rb-space-4); }
+.rb-manage .add-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--rb-space-2) var(--rb-space-4); }
+.rb-manage .add-row .add-box { flex: 0 1 auto; min-width: 0; }
+.rb-manage .add-row .add-box[open] { flex: 1 1 100%; }
+.rb-manage .add-box > summary { min-height: var(--rb-control-height); align-items: center; cursor: pointer; }
+.rb-manage .eq-search[hidden] { display: none; }
+.rb-manage [data-eq-section][hidden], .rb-manage [data-eq-row][hidden], .rb-manage [data-eq-none][hidden] { display: none; }
+.rb-manage .eq-table { table-layout: fixed; }
+.rb-manage .eq-table .c-item { width: 32%; }
+.rb-manage .eq-table .c-stock { width: 12%; }
+.rb-manage .eq-table .c-max { width: 16%; }
+.rb-manage .eq-table .c-status { width: 12%; }
+.rb-manage .eq-table .c-edit, .rb-manage .eq-table .c-delete { width: 14%; }
+.rb-manage .eq-table :is(th, td):is(:nth-child(2), :nth-child(3)) { text-align: right; padding-right: var(--rb-space-4); font-variant-numeric: tabular-nums; }
+.rb-manage a.row-edit { display: inline-flex; align-items: center; justify-content: center; min-width: 4rem; min-height: 2.25rem; padding: 0 var(--rb-space-4); border: 1px solid var(--rb-action-secondary-border); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); text-decoration: none; }
+.rb-manage a.row-edit:hover { background: var(--rb-surface-active); color: var(--rb-color-deep); }
+/* Edit and Delete sit side by side with one size, one radius, one border weight; Delete is the outlined destructive variant. */
+.rb-manage .row-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--rb-space-2); }
+.rb-manage a.row-delete { display: inline-flex; align-items: center; justify-content: center; min-width: 4rem; min-height: 2.25rem; padding: 0 var(--rb-space-4); border: 1px solid var(--rb-danger-text); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-danger-text); font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); text-decoration: none; }
+.rb-manage a.row-delete:hover { background: var(--rb-danger-bg); color: var(--rb-danger-text); }
+.rb-manage a.row-delete:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+@media (max-width: 40rem), (pointer: coarse) { .rb-manage a.row-edit, .rb-manage a.row-delete { min-height: var(--rb-control-height); } }
+/* The delete section on an edit page: a quiet panel with a danger-coloured edge, so it is findable but never in the way of Save. */
+.rb-manage .rb-delete { border-color: color-mix(in srgb, var(--rb-danger-text) 35%, var(--rb-border-warm)); scroll-margin-top: var(--rb-space-4); }
+.rb-manage .rb-delete__title { color: var(--rb-danger-text); }
+.rb-manage .rb-delete p { margin: var(--rb-space-2) 0; overflow-wrap: anywhere; }
+.rb-manage .rb-delete__reasons { margin: var(--rb-space-2) 0; padding-left: var(--rb-space-6); }
+.rb-manage .rb-delete__form { display: grid; gap: var(--rb-space-4); justify-items: start; margin-top: var(--rb-space-4); }
+.rb-manage .rb-delete:target { outline: var(--rb-focus-width) solid var(--rb-danger-text); outline-offset: var(--rb-focus-offset); }
+.rb-manage a.row-edit:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-manage .mcat-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2) var(--rb-space-4); justify-content: flex-start; }
+.rb-manage .mcat-rename { flex: 1 1 100%; align-items: center; flex-wrap: wrap; gap: var(--rb-space-2); margin: 0; }
+.rb-manage .mcat-rename.is-open, .rb-manage .mcat-rename:target { display: flex; }
+.rb-manage .mcat-rename input:focus { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-manage .mcat-rename input[aria-invalid="true"] { border-color: var(--rb-danger-text); }
+.rb-manage .mcat-rename button.btn-small { margin: 0; }
+.rb-manage .mcat-rename .field-error { flex: 1 1 100%; margin: 0; }
+.rb-manage .mcat-rename .field-error[hidden] { display: none; }
+.rb-manage .btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: var(--rb-control-height); padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-action-secondary-border); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-color-maroon); font-size: .8125rem; font-weight: var(--rb-weight-bold); text-decoration: none; }
+.rb-manage .btn-ghost:hover { background: var(--rb-surface-active); color: var(--rb-color-deep); }
+.rb-manage .btn-ghost:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+@media (max-width: 40rem) {
+  .rb-manage .eq-table .c-item, .rb-manage .eq-table .c-stock, .rb-manage .eq-table .c-max, .rb-manage .eq-table .c-status, .rb-manage .eq-table .c-edit, .rb-manage .eq-table .c-delete { width: auto; }
+  .rb-manage .mcat .mtable td:nth-child(2), .rb-manage .mcat .mtable td:nth-child(3) { text-align: left; padding-right: 0; }
+  .rb-manage .mcat-rename > * { max-width: 100%; }
+  .rb-manage .add-row .add-box { flex: 1 1 100%; }
+  .rb-manage .add-row .add-box > summary { width: 100%; box-sizing: border-box; justify-content: center; }
+}
+
+/* ---- Rooms: add action above the list, fixed column proportions, aligned Edit buttons ---- */
+.rb-manage .rooms-table { table-layout: fixed; }
+.rb-manage .rooms-table .c-room { width: 17%; }
+.rb-manage .rooms-table .c-building { width: 15%; }
+.rb-manage .rooms-table .c-seats { width: 9%; }
+.rb-manage .rooms-table .c-note { width: 25%; }
+.rb-manage .rooms-table .c-status { width: 10%; }
+.rb-manage .rooms-table .c-edit, .rb-manage .rooms-table .c-delete { width: 12%; }
+.rb-manage .rooms-table td:first-child, .rb-manage .rooms-table td.note { min-width: 0; }
+.rb-manage .rooms-table td.room-edit { white-space: nowrap; }
+
+/* ---- Equipment: the category name is the rename target ---- */
+.rb-manage .mcat-title { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.rb-manage .mcat-name-link { display: inline-flex; align-items: center; gap: .375rem; max-width: 100%; margin: -.125rem -.375rem; padding: .125rem .375rem; border-radius: var(--rb-radius-control); color: inherit; text-decoration: none; cursor: text; }
+.rb-manage .mcat-name-link:hover { background: var(--rb-surface-active); }
+.rb-manage .mcat-name-link:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-manage .mcat-pencil { flex: none; width: .875rem; height: .875rem; fill: none; stroke: var(--rb-text-secondary); stroke-width: 1.5; stroke-linejoin: round; opacity: .65; }
+.rb-manage .mcat-name-link:is(:hover, :focus-visible, .is-hinting) .mcat-pencil { stroke: var(--rb-color-maroon); opacity: 1; }
+.rb-manage .mcat-hint { font-size: var(--rb-text-caption); color: var(--rb-text-secondary); opacity: 0; transition: opacity .12s ease; }
+.rb-manage .mcat-hint__coarse { display: none; }
+.rb-manage .mcat-head:has(.mcat-name-link:is(:hover, :focus-visible, .is-hinting)) .mcat-hint { opacity: 1; }
+@media (pointer: coarse) {
+  .rb-manage .mcat-hint { opacity: 1; }
+  .rb-manage .mcat-hint__fine { display: none; }
+  .rb-manage .mcat-hint__coarse { display: inline; }
+  .rb-manage .mcat-name-link { min-height: var(--rb-control-height); }
+}
+.rb-manage .mcat-head:has(.mcat-rename.is-open) > :is(.mcat-title, .mcat-hint), .rb-manage .mcat-head:has(.mcat-rename:target) > :is(.mcat-title, .mcat-hint) { display: none; }
+/* Rename field: full width on its own line on phones (percentage width has no minimum content size, so it can never widen the page);
+   inline with Save and Cancel on wider screens. */
+.rb-manage .mcat-rename { min-width: 0; }
+.rb-manage .mcat-rename input[name="name"] { flex: 1 1 100%; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: var(--rb-control-height); padding: var(--rb-space-2) .75rem; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); font: inherit; font-size: var(--rb-text-body); font-weight: var(--rb-weight-bold); }
+@media (min-width: 40rem) { .rb-manage .mcat-rename input[name="name"] { flex: 1 1 18rem; width: auto; } }
+
+/* ---- Search box (shared markup: input + application-styled clear control) ---- */
+.rb-manage .eq-search { padding-block: var(--rb-space-4); }
+.rb-manage .eq-search .field-label { margin-bottom: var(--rb-space-2); }
+.rb-manage .eq-search .hint { margin: var(--rb-space-2) 0 0; }
+.rb-manage .eq-search .hint:empty { margin: 0; }
+
+/* ---- Booking rules and semester dates: one white card each; Save lives in the card's own footer ---- */
+.rb-manage .rb-booking__panel:has(> .rules-form), .rb-manage .rb-booking__panel:has(> .term-form) { padding: 0; border: 0; background: none; }
+.rb-manage .rb-booking__panel:has(> .term-form) > h2 { margin: var(--rb-space-2) 0 var(--rb-space-1); font-size: var(--rb-text-h2); }
+.rb-manage .rules-form, .rb-manage .term-form { box-sizing: border-box; display: grid; gap: 0; min-width: 0; margin: 0; padding: 0; border: var(--rb-border-width) solid var(--rb-border-panel); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
+.rb-manage .term-form { margin-top: var(--rb-space-4); }
+.rb-manage .rules-form > #rules-errors, .rb-manage .term-form > [id$="-errors"] { margin: var(--rb-space-4) var(--rb-space-6) 0; }
+.rb-manage .rules-form fieldset { box-sizing: border-box; min-width: 0; margin: 0; padding: var(--rb-space-4) var(--rb-space-6) var(--rb-space-6); border: 0; border-top: var(--rb-border-width) solid var(--rb-border-warm); border-radius: 0; background: none; }
+.rb-manage .rules-form > fieldset:first-of-type, .rb-manage .rules-form > #rules-errors + fieldset { border-top: 0; }
+.rb-manage .rules-form legend, .rb-manage .term-form .term-name { float: left; box-sizing: border-box; width: 100%; margin: 0 0 var(--rb-space-4); padding: 0; font-size: var(--rb-text-h3); font-weight: var(--rb-weight-bold); line-height: var(--rb-leading-heading); color: var(--rb-text-primary); }
+.rb-manage .rules-form legend .optional { display: block; margin-top: .125rem; font-size: var(--rb-text-small); font-weight: var(--rb-weight-regular); color: var(--rb-text-secondary); }
+.rb-manage .rules-form legend + * { clear: both; }
+.rb-manage .term-form > .term-name { float: none; width: auto; margin: var(--rb-space-4) var(--rb-space-6) var(--rb-space-4); }
+.rb-manage .term-form > .mgrid { margin: 0 var(--rb-space-6) var(--rb-space-6); }
+.rb-manage .rules-form .field-label, .rb-manage .term-form .field-label { display: block; margin: 0 0 var(--rb-space-1); font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); color: var(--rb-text-primary); }
+.rb-manage .rules-form .field-label .optional, .rb-manage .term-form .field-label .optional { font-weight: var(--rb-weight-regular); color: var(--rb-text-secondary); }
+.rb-manage .rules-form .mgrid, .rb-manage .term-form .mgrid { align-items: start; gap: var(--rb-space-4) var(--rb-space-6); }
+.rb-manage .mform-footer { display: flex; justify-content: flex-end; align-items: center; gap: var(--rb-space-2); margin: 0; padding: var(--rb-space-4) var(--rb-space-6); border-top: var(--rb-border-width) solid var(--rb-border-warm); border-radius: 0 0 var(--rb-radius-card) var(--rb-radius-card); background: var(--rb-surface-canvas); }
+.rb-manage .mform .mform-footer button.btn-small { justify-self: auto; margin: 0; }
+@media (max-width: 40rem) {
+  .rb-manage .rules-form fieldset { padding: var(--rb-space-4); }
+  .rb-manage .rules-form > #rules-errors, .rb-manage .term-form > [id$="-errors"] { margin-inline: var(--rb-space-4); }
+  .rb-manage .term-form > .term-name { margin-inline: var(--rb-space-4); }
+  .rb-manage .term-form > .mgrid { margin-inline: var(--rb-space-4); }
+  .rb-manage .mform-footer { padding: var(--rb-space-4); }
+  .rb-manage .mform-footer button.btn-small { width: 100%; }
+}
+.rb-manage .rules-form .mgrid { align-items: end; }
+
+/* College admin: one panel per department (its name and "Admin accounts" link on one line, then the counts). */
+.rb-manage .college-dept__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rb-space-2) var(--rb-space-4); margin: 0 0 var(--rb-space-4); }
+.rb-manage .college-dept__head h2 { margin: 0; overflow-wrap: anywhere; }
+.rb-manage .college-dept .bfacts { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
+.rb-manage .college-dept .bfact dd { font-size: 1.25rem; font-weight: var(--rb-weight-bold); }
+.rb-manage .college-dept .bfact dd .muted { font-size: var(--rb-text-small); font-weight: var(--rb-weight-regular); }
+/* College admin: a list to pick from beside its button (moving an Admin), like the "Set a new password" row. */
+.rb-manage .mform .inline-form select { flex: 1 1 16rem; width: auto; min-width: 0; max-width: 100%; }
+@media (max-width: 40rem) { .rb-manage .mform .inline-form select { flex-basis: 100%; } }
+.rb-manage .college-dept__setup { margin: 0 0 var(--rb-space-4); }
+
+/* ---- Edit and Delete: two fixed columns. Every Edit button lines up with every other Edit, every Delete with every other
+   Delete; a row that can't be deleted leaves its Delete cell empty, so Edit never moves. ---- */
+.rb-manage .mtable :is(th, td).col-action { text-align: center; padding-inline: var(--rb-space-1); }
+.rb-manage .mtable td.col-action > a { display: flex; box-sizing: border-box; width: 100%; max-width: 5.5rem; min-width: 0; margin-inline: auto; padding-inline: var(--rb-space-2); font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); }
+@media (max-width: 40rem) {
+  .rb-manage .mcat .mtable td.col-action { text-align: left; }
+  .rb-manage .mcat .mtable td.col-action > a { margin-inline: 0; }
+}
+@container rooms (max-width: 56rem) {
+  .rb-manage .rooms-table td.col-action { text-align: left; }
+  .rb-manage .rooms-table td.col-action > a { margin-inline: 0; }
+}
+
+/* ---- Equipment search (a real GET form: works without a script and pages with the results) ---- */
+.rb-manage .eq-search__row { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--rb-space-2); }
+.rb-manage .eq-search__row .rb-search { flex: 1 1 14rem; min-width: 0; }
+.rb-manage .eq-search__row .rb-search__input { box-sizing: border-box; height: var(--rb-control-height); }
+.rb-manage .eq-search__row button.btn-small { box-sizing: border-box; height: var(--rb-control-height); }
+
+/* ---- Category rename: the field, Save and Cancel share one height and one baseline ---- */
+.rb-manage .mcat-rename { align-items: stretch; }
+.rb-manage .mcat-rename :is(input[name="name"], button.btn-small, .btn-ghost) { box-sizing: border-box; height: var(--rb-control-height); min-height: var(--rb-control-height); margin: 0; line-height: 1.2; }
+.rb-manage .mcat-rename :is(button.btn-small, .btn-ghost) { flex: 0 0 auto; padding-block: 0; }
+.rb-manage .mcat-rename input[name="name"] { padding-block: 0; }
+@media (max-width: 40rem) { .rb-manage .mcat-rename :is(button.btn-small, .btn-ghost) { flex: 1 1 0; } }
+
+/* ---- Accounts: the three groups share one column grid (name, context, status, action) so they line up when read down the page.
+   Admins have no context, so that column stays empty rather than letting the others shift. ---- */
+.rb-manage .acct-table { table-layout: fixed; }
+.rb-manage .acct-table .c-name { width: 36%; }
+.rb-manage .acct-table .c-context { width: 20%; }
+.rb-manage .acct-table .c-status { width: 32%; }
+.rb-manage .acct-table .c-edit { width: 12%; }
+.rb-manage .acct-table :is(th, td) { padding-inline: var(--rb-space-2); text-align: left; vertical-align: middle; }
+.rb-manage .acct-table :is(th, td):last-child { text-align: right; }
+.rb-manage .acct-table td.acct-block { white-space: normal; overflow-wrap: anywhere; }
+@container acct (max-width: 38rem) {
+  .rb-manage .acct-table td.acct-block:empty { display: none; }
+  .rb-manage .acct-table tbody td { padding-inline: 0; }
+  .rb-manage .acct-table td:last-child { text-align: left; }
+}

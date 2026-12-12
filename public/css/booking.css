@@ -1,0 +1,377 @@
+/* Phase 04: booking workflows (book, my bookings, booking detail). Page-scoped on .rb-booking; presentation only.
+   The CSS-only show/hide of the Room and Equipment sections (:has) stays in style.css and is not redefined here. */
+.card.rb-booking { display: grid; gap: var(--rb-space-4); min-width: 0; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.rb-booking p { line-height: var(--rb-leading-body); }
+
+/* Intro block: same kicker / title / sub-line rhythm as /rep and /rooms. */
+.rb-booking__intro { min-width: 0; }
+.rb-booking__kicker, .rb-booking .eyebrow { margin: 0 0 var(--rb-space-1); font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; color: var(--rb-color-maroon); }
+.rb-booking h1 { margin: 0 0 var(--rb-space-2); font-size: var(--rb-text-h2); line-height: var(--rb-leading-heading); letter-spacing: -.03em; overflow-wrap: anywhere; }
+@media (min-width: 40.001rem) { .rb-booking__intro h1, .rb-booking .mine-head h1 { font-size: var(--rb-text-title); } }
+.rb-booking__intro .muted, .rb-booking .mine-head .muted { margin: var(--rb-space-1) 0 0; font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
+
+/* Buttons shared by the three screens. */
+.rb-booking .btn-next, .rb-booking .btn-book, .rb-booking .btn-approve, .rb-booking .btn-ghost, .rb-booking .btn-reject {
+  display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 0; min-height: var(--rb-control-height); padding: var(--rb-space-2) var(--rb-space-4);
+  border: 1px solid var(--rb-color-maroon); border-radius: var(--rb-radius-control); background: var(--rb-color-maroon); color: var(--rb-color-white);
+  font: inherit; font-size: .8125rem; font-weight: var(--rb-weight-bold); text-decoration: none; cursor: pointer; }
+.rb-booking .btn-next:hover, .rb-booking .btn-book:hover, .rb-booking .btn-approve:hover { background: var(--rb-color-deep); border-color: var(--rb-color-deep); color: var(--rb-color-white); }
+.rb-booking .btn-ghost { border-color: var(--rb-action-secondary-border); background: var(--rb-surface-panel); color: var(--rb-color-maroon); }
+.rb-booking .btn-ghost:hover { background: var(--rb-surface-active); color: var(--rb-color-deep); }
+.rb-booking .btn-reject { border-color: var(--rb-danger-text); background: var(--rb-surface-panel); color: var(--rb-danger-text); }
+.rb-booking .btn-reject:hover { background: var(--rb-danger-bg); }
+.rb-booking button.btn-next { display: flex; margin-left: auto; }
+.rb-booking :is(.btn-next, .btn-book, .btn-approve, .btn-ghost, .btn-reject, summary, .choice, .room-opt, a):focus-visible,
+.rb-booking :is(select, textarea, input):focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+
+/* Messages. */
+.rb-booking .error, .rb-booking .field-error { padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid currentColor; border-radius: var(--rb-radius-control); background: var(--rb-danger-bg); color: var(--rb-danger-text); font-size: var(--rb-text-small); }
+.rb-booking .error ul { margin: var(--rb-space-1) 0 0; padding-left: 1.25rem; }
+.rb-booking .field-error { margin: var(--rb-space-2) 0 0; }
+.rb-booking .success { padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid currentColor; border-radius: var(--rb-radius-control); background: var(--rb-success-bg); color: var(--rb-success-text); font-size: var(--rb-text-small); }
+.rb-booking .notice { margin: 0; padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid currentColor; border-radius: var(--rb-radius-control); background: var(--rb-warning-bg); color: var(--rb-warning-text); font-size: var(--rb-text-small); }
+.rb-booking .hint { margin: var(--rb-space-2) 0 0; font-size: .8125rem; color: var(--rb-text-secondary); }
+.rb-booking .empty { margin: 0; padding: var(--rb-space-4); border: 1px dashed var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
+
+/* Panels (the My bookings groups, booking detail blocks). */
+.rb-booking__panel, .rb-booking .review-box, .rb-booking .staff-box, .rb-booking .change-box { min-width: 0; padding: var(--rb-space-4) 1.25rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
+.rb-booking__panel > h2 { display: flex; align-items: center; gap: var(--rb-space-2); margin: 0 0 var(--rb-space-2); padding-bottom: var(--rb-space-4); border-bottom: 1px solid var(--rb-border-warm); font-size: 1rem; letter-spacing: -.02em; }
+.rb-booking .count { padding: 0 var(--rb-space-2); border-radius: var(--rb-radius-pill); background: var(--rb-surface-active); color: var(--rb-color-maroon); font-size: .75rem; font-weight: var(--rb-weight-bold); }
+.rb-booking summary { display: flex; align-items: center; min-height: var(--rb-control-height); cursor: pointer; color: var(--rb-color-maroon); font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); }
+.rb-booking summary { list-style: none; }
+.rb-booking summary::-webkit-details-marker { display: none; }
+.rb-booking details:not(.eq-cat) > summary::before { content: '▸'; margin-right: var(--rb-space-2); color: var(--rb-text-secondary); }
+.rb-booking details[open]:not(.eq-cat) > summary::before { content: '▾'; }
+.rb-booking .review-title, .rb-booking .change-box h3, .rb-booking .staff-box h3 { margin: 0 0 var(--rb-space-2); font-size: 1rem; font-weight: var(--rb-weight-bold); color: var(--rb-text-primary); }
+.rb-booking .staff-box .review-title { color: var(--rb-text-primary); }
+
+/* Book: stepper. */
+.rb-booking .steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2) var(--rb-space-4); margin: 0; padding: 0; list-style: none; font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); color: var(--rb-text-secondary); }
+.rb-booking .steps li { display: flex; align-items: center; gap: var(--rb-space-2); margin: 0; padding: 0; border: 0; border-radius: 0; color: var(--rb-text-secondary); font-weight: var(--rb-weight-semibold); }
+.rb-booking .steps li + li::before { content: ''; width: 3rem; height: 1px; margin-right: var(--rb-space-2); background: var(--rb-border-warm); }
+.rb-booking .steps li span { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--rb-surface-active); color: var(--rb-color-maroon); font-size: .75rem; font-weight: var(--rb-weight-bold); }
+.rb-booking .steps li.on { color: var(--rb-text-primary); }
+.rb-booking .steps li.on span { background: var(--rb-color-maroon); color: var(--rb-color-white); }
+.rb-booking .steps li.done span { background: var(--rb-success-bg); color: var(--rb-success-text); }
+
+/* Book: the form is the card. */
+.rb-booking .book-form { display: grid; gap: var(--rb-space-6); min-width: 0; padding: 1.5rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
+.rb-booking .book-form > * { margin: 0; min-width: 0; }
+.rb-booking .book-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.rb-booking .book-form legend, .rb-booking .field-label { display: block; margin: 0 0 var(--rb-space-2); padding: 0; font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); color: var(--rb-text-primary); }
+.rb-booking .optional { font-weight: var(--rb-weight-regular); color: var(--rb-text-secondary); }
+.rb-booking .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: var(--rb-space-4); }
+.rb-booking .book-form :is(select, textarea, input:not([type=radio], [type=checkbox], [type=hidden])) { display: block; width: 100%; min-height: var(--rb-control-height); padding: var(--rb-space-2) .75rem; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-text-primary); font: inherit; font-size: var(--rb-text-small); }
+.rb-booking .book-form textarea { min-height: 5rem; resize: vertical; }
+.rb-booking .book-form :is(select, textarea, input):focus { border-color: var(--rb-border-control); outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-booking .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--rb-space-2) var(--rb-space-4); }
+.rb-booking :is(.choice, .room-opt) { min-width: 0; padding: .75rem var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
+.rb-booking :is(.choice, .room-opt):hover { border-color: var(--rb-color-accent); }
+.rb-booking :is(.choice, .room-opt):has(input:checked) { border-color: var(--rb-color-maroon); background: var(--rb-surface-active); box-shadow: inset 0 0 0 1px var(--rb-color-maroon); }
+.rb-booking :is(.choice, .room-opt):has(input:focus-visible) { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-booking :is(.choice, .room-opt) input { accent-color: var(--rb-color-maroon); }
+.rb-booking .choice strong { font-size: var(--rb-text-small); color: var(--rb-text-primary); }
+.rb-booking .choice span, .rb-booking .room-opt-name { font-size: .8125rem; color: var(--rb-text-secondary); }
+.rb-booking .room-opt-name strong { font-size: var(--rb-text-small); }
+.rb-booking .room-opt-name, .rb-booking .room-opt-name strong, .rb-booking .unavail__row > * { min-width: 0; overflow-wrap: anywhere; }
+.rb-booking .room-opt-state.free { color: var(--rb-success-text); font-size: .8125rem; }
+.rb-booking .room-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--rb-space-2) var(--rb-space-4); margin-top: var(--rb-space-2); }
+/* Unavailable rooms: an always-visible, compact table-like list (room | reason | time); it wraps to stacked lines on narrow screens. */
+.rb-booking .unavail { margin-top: var(--rb-space-4); padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
+.rb-booking .unavail__title { display: flex; align-items: center; gap: var(--rb-space-2); margin: 0; font-size: var(--rb-text-small); font-weight: var(--rb-weight-bold); color: var(--rb-text-primary); }
+.rb-booking .unavail__hint { margin: var(--rb-space-1) 0 var(--rb-space-2); font-size: .8125rem; color: var(--rb-text-secondary); }
+.rb-booking .unavail__list { margin: 0; padding: 0; list-style: none; }
+.rb-booking .unavail__row { display: grid; grid-template-columns: minmax(4.5rem, 6.5rem) minmax(0, 1fr) auto; align-items: baseline; gap: var(--rb-space-1) var(--rb-space-4); margin: 0; padding: var(--rb-space-2) 0; border-top: 1px solid var(--rb-border-warm); font-size: .8125rem; }
+.rb-booking .unavail__room { font-size: var(--rb-text-small); color: var(--rb-text-primary); }
+.rb-booking .unavail__reason { color: var(--rb-text-secondary); }
+.rb-booking .unavail__time { color: var(--rb-text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 40rem) {
+  .rb-booking .unavail { padding-inline: var(--rb-space-3, .75rem); }
+  .rb-booking .unavail__row { grid-template-columns: auto minmax(0, 1fr); }
+  .rb-booking .unavail__reason { grid-column: 1 / -1; grid-row: 2; }
+  .rb-booking .unavail__time { grid-column: 2; grid-row: 1; justify-self: end; white-space: normal; text-align: right; }
+}
+
+.rb-booking .part-equipment > .field-label { margin-top: var(--rb-space-4); }
+
+/* Book: who borrows the equipment (name and ID number side by side; one under the other on phones). */
+.rb-booking .borrower-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rb-space-2) var(--rb-space-4); align-items: start; }
+.rb-booking .borrower-grid .hint { margin: var(--rb-space-1) 0 0; }
+@media (max-width: 40rem) { .rb-booking .borrower-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Book: the chosen time. */
+.rb-booking .when-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rb-space-2) var(--rb-space-4); padding: .75rem var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
+.rb-booking .when-summary > div { min-width: 0; }
+.rb-booking .when-main { margin: 0; font-size: 1rem; font-weight: var(--rb-weight-bold); }
+.rb-booking .when-sub { margin: 0; font-size: .8125rem; color: var(--rb-text-secondary); overflow-wrap: anywhere; }
+
+/* Book: sections and equipment. */
+.rb-booking .part > h2 { margin: 0 0 var(--rb-space-2); padding-bottom: var(--rb-space-2); border-bottom: 1px solid var(--rb-border-warm); font-size: 1rem; letter-spacing: -.02em; }
+.rb-booking .class-room { padding: .75rem var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); font-size: var(--rb-text-small); overflow-wrap: anywhere; }
+.rb-booking .class-room .error { margin: var(--rb-space-2) 0 0; }
+.rb-booking .eq-cat { margin: var(--rb-space-2) 0 0; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
+.rb-booking .eq-cat summary { flex-wrap: wrap; gap: var(--rb-space-1) var(--rb-space-2); min-height: var(--rb-control-height); padding: var(--rb-space-1) var(--rb-space-4); font-size: var(--rb-text-small); }
+.rb-booking .eq-count { color: var(--rb-text-secondary); font-size: .75rem; font-weight: var(--rb-weight-regular); }
+.rb-booking .eq-picked { margin-left: auto; padding: 0 var(--rb-space-2); border-radius: var(--rb-radius-pill); background: var(--rb-color-maroon); color: var(--rb-color-white); font-size: .75rem; }
+.rb-booking .eq-grid { grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); border-top: 1px solid var(--rb-border-warm); }
+.rb-booking .eq-item { grid-template-columns: minmax(0, 1fr) auto 5rem; border-bottom-color: var(--rb-border-warm); }
+.rb-booking .eq-item label { font-size: var(--rb-text-small); overflow-wrap: anywhere; }
+.rb-booking .eq-free { color: var(--rb-success-text); font-size: .75rem; }
+.rb-booking .eq-item.none-free label, .rb-booking .eq-item.none-free .eq-free { color: var(--rb-text-secondary); }
+.rb-booking .book-form .eq-item select { min-height: var(--rb-control-height); padding: var(--rb-space-1) var(--rb-space-2); }
+
+/* My bookings. */
+.rb-booking .mine-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--rb-space-4); }
+.rb-booking .mine-head > div { min-width: 0; }
+.rb-booking .blist { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; list-style: none; overflow: visible; }
+.rb-booking .blist.past, .rb-booking .blist .brow { background: transparent; }
+.rb-booking .brow { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; align-items: start; gap: var(--rb-space-1) var(--rb-space-4); margin: 0; padding: .75rem 0; border-top: 1px solid var(--rb-border-warm); }
+.rb-booking .brow:first-child { border-top: 0; }
+.rb-booking .brow-when strong, .rb-booking .brow-when span { display: block; font-size: var(--rb-text-small); }
+.rb-booking .brow-when span { color: var(--rb-text-secondary); font-size: .8125rem; }
+.rb-booking .brow-what { min-width: 0; overflow-wrap: anywhere; }
+.rb-booking .brow-what p { margin: 0; }
+.rb-booking .brow-title { font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); }
+.rb-booking .brow-title a { color: var(--rb-text-primary); text-decoration: none; }
+.rb-booking .brow-title a:hover { color: var(--rb-color-maroon); text-decoration: underline; }
+.rb-booking .brow-meta, .rb-booking .brow-items, .rb-booking .brow-reason { margin-top: .125rem; font-size: .8125rem; color: var(--rb-text-secondary); }
+.rb-booking .brow-reason:not(.note) { color: var(--rb-danger-text); }
+.rb-booking .brow-side { min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: flex-end; gap: var(--rb-space-1); }
+.rb-booking .btn-ghost--compact { min-height: 2rem; padding: .25rem var(--rb-space-4); line-height: 1.25; }
+@media (max-width: 40rem), (pointer: coarse) { .rb-booking .btn-ghost--compact { min-height: var(--rb-control-height); } }
+.rb-booking .status-badge { display: inline-flex; align-items: center; gap: var(--rb-space-1); padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-pill); font-size: .75rem; font-weight: var(--rb-weight-bold); max-width: 100%; white-space: normal; }
+.rb-booking .status-badge::before { content: ''; width: .3125rem; height: .3125rem; border-radius: 50%; background: currentColor; }
+
+/* Booking detail. */
+.rb-booking .booking-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--rb-space-2) var(--rb-space-4); margin: 0 0 var(--rb-space-4); padding-bottom: var(--rb-space-4); border-bottom: 1px solid var(--rb-border-warm); }
+.rb-booking .booking-head > div { min-width: 0; }
+.rb-booking .booking-head h1 { margin: 0; font-size: 1.375rem; overflow-wrap: break-word; }
+.rb-booking .facts { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: var(--rb-space-2) var(--rb-space-4); margin: 0; padding: 0; border: 0; }
+.rb-booking .facts dt { font-size: .8125rem; font-weight: var(--rb-weight-bold); color: var(--rb-text-secondary); }
+.rb-booking .facts dd { margin: 0; font-size: var(--rb-text-small); overflow-wrap: anywhere; }
+.rb-booking .facts .item-list { margin: 0; padding-left: 1.25rem; }
+.rb-booking .facts .who-cell { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--rb-space-2); }
+.rb-booking .who-text { display: grid; min-width: 0; gap: 0; line-height: var(--rb-leading-body); }
+.rb-booking .who-name { min-width: 0; overflow-wrap: break-word; }
+.rb-booking .who-id { font-size: .75rem; color: var(--rb-text-secondary); overflow-wrap: anywhere; }
+/* An unbreakable unit: it drops to its own line before it ever splits, and only splits when even a whole line is too narrow. */
+.rb-booking .who-id-inline { display: inline-block; overflow-wrap: anywhere; }
+.rb-booking .change-grid { display: grid; gap: var(--rb-space-4); }
+.rb-booking .change-grid { grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+.rb-booking .change-grid form { display: grid; gap: var(--rb-space-2); min-width: 0; }
+.rb-booking .change-box :is(select, textarea) { display: block; width: 100%; min-height: var(--rb-control-height); padding: var(--rb-space-2) .75rem; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); font: inherit; font-size: var(--rb-text-small); }
+.rb-booking .change-box textarea { min-height: 5rem; }
+.rb-booking .history { margin: 0; padding: 0; list-style: none; }
+.rb-booking .history li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--rb-space-1) var(--rb-space-4); margin: 0; padding: var(--rb-space-2) 0; border-top: 1px solid var(--rb-border-warm); font-size: var(--rb-text-small); }
+.rb-booking .history li:first-child { border-top: 0; }
+.rb-booking .history-when { color: var(--rb-text-secondary); font-size: .8125rem; }
+.rb-booking .history-why { color: var(--rb-text-secondary); }
+.rb-booking p.actions { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); margin: 0; }
+
+@media (max-width: 30rem) {
+  /* Narrow phones: item name and free count on one line, the quantity select full width beneath. */
+  .rb-booking .eq-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .rb-booking .eq-item select, .rb-booking .book-form .eq-item select { grid-column: 1 / -1; width: 100%; }
+}
+
+@media (max-width: 40rem) {
+  .rb-booking .book-form, .rb-booking__panel { padding: var(--rb-space-4); }
+  .rb-booking .history li { grid-template-columns: minmax(0, 1fr); }
+  /* My bookings on a phone: each booking is its own stacked card instead of three squeezed columns.
+       row 1: date + time (left) and the status badge (right)
+       row 2: purpose, room/equipment summary, items, reason
+       row 3: the cancel action, full width (only when cancelling is still possible)
+     Explicit grid placement also cancels the legacy phone rules in style.css that pinned the date and side to other columns. */
+  .rb-booking .blist { display: grid; gap: var(--rb-space-2); margin: 0; padding: 0; }
+  .rb-booking .blist .brow, .rb-booking .blist.past .brow { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: none; gap: var(--rb-space-2) var(--rb-space-2); align-items: start; padding: var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
+  .rb-booking .blist.past .brow { background: var(--rb-surface-canvas); }
+  .rb-booking .blist .brow:first-child { border-top: 1px solid var(--rb-border-warm); }
+  .rb-booking .brow-when { grid-column: 1; grid-row: 1; display: block; min-width: 0; }
+  .rb-booking .brow-what { grid-column: 1 / -1; grid-row: 2; }
+  .rb-booking .brow-side { display: contents; }
+  .rb-booking .brow-side .status-badge { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; max-width: 100%; white-space: normal; }
+  .rb-booking .brow-side .brow-cancel { grid-column: 1 / -1; grid-row: 3; justify-content: center; width: 100%; margin-top: var(--rb-space-1); }
+  .rb-booking .facts { grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-1); }
+  .rb-booking .facts dd { margin-bottom: var(--rb-space-2); }
+}
+
+/* Phase 05: staff actions shared by booking detail, Today and Requests. */
+.rb-booking .btn-noshow { display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 0; min-height: var(--rb-control-height); padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-danger-text); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-danger-text); font: inherit; font-size: .8125rem; font-weight: var(--rb-weight-bold); cursor: pointer; }
+.rb-booking .btn-noshow:hover { background: var(--rb-danger-bg); }
+.rb-booking .btn-noshow:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-booking .staff-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: var(--rb-space-2); min-width: 0; }
+.rb-booking .staff-actions form { margin: 0; min-width: 0; }
+.rb-booking .staff-box .staff-actions { justify-content: flex-start; }
+.rb-booking .staff-actions .return { flex-basis: 100%; }
+.rb-booking .return > summary { display: inline-flex; padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-action-secondary-border); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-color-maroon); font-size: .8125rem; font-weight: var(--rb-weight-bold); }
+.rb-booking .return > summary::before { display: none; }
+.rb-booking details.return > summary, .rb-booking details.return[open] > summary { background: var(--rb-surface-panel); color: var(--rb-color-maroon); }
+.rb-booking details.return[open] > summary { background: var(--rb-surface-active); }
+.rb-booking .return form { display: grid; gap: var(--rb-space-2); margin-top: var(--rb-space-2); }
+.rb-booking .return textarea { display: block; width: 100%; min-height: 5rem; padding: var(--rb-space-2) .75rem; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); font: inherit; font-size: var(--rb-text-small); }
+.rb-booking .req-link { display: inline-flex; align-items: center; min-height: var(--rb-control-height); color: var(--rb-color-maroon); font-size: .8125rem; font-weight: var(--rb-weight-semibold); }
+.rb-booking :is(.tag-warn, .tag-today) { display: inline-flex; align-items: center; padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-pill); font-size: .75rem; font-weight: var(--rb-weight-bold); }
+.rb-booking .tag-warn { background: var(--rb-danger-bg); color: var(--rb-danger-text); }
+.rb-booking .tag-today { background: var(--rb-surface-active); color: var(--rb-color-maroon); }
+
+/* Phase 05: the Change box disclosure summary (the Reject and Cancel disclosures were replaced by always-visible panels). */
+.rb-booking .change-box > summary, .rb-booking .change-box[open] > summary { display: inline-flex; width: fit-content; max-width: 100%; padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-action-secondary-border); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-color-maroon); font-size: .8125rem; font-weight: var(--rb-weight-bold); }
+.rb-booking .change-box[open] > summary { background: var(--rb-surface-active); }
+.rb-booking .change-grid { align-items: start; }
+.rb-booking .change-grid form { align-content: start; }
+.rb-booking .change-box > .change-grid { margin-top: var(--rb-space-4); }
+
+/* Phase 10: plain inline links and detail links on booking-system pages use the maroon system, not the legacy violet.
+   Row titles (.brow-title, dark text with a maroon hover) and timetable week-day names (.tt-dayname, bold) keep their own link styling. The exclusions sit in :where() so the rule keeps its original specificity (0,2,1). */
+.rb-booking a:not([class]):not(:where(.brow-title a, .tt-dayname a)), .rb-booking .req-link { color: var(--rb-color-maroon); font-weight: var(--rb-weight-semibold); }
+
+
+/* ---- Book: When card, equipment list (two columns on desktop, one on phones), steppers, summary ---- */
+.rb-booking .when-summary { background: var(--rb-surface-panel); border-color: var(--rb-border-warm); border-radius: var(--rb-radius-card); padding: var(--rb-space-4) var(--rb-space-6); }
+.rb-booking .when-summary .btn-ghost { align-self: center; }
+@media (max-width: 40rem) { .rb-booking .when-summary { padding: var(--rb-space-4); } }
+.rb-booking .eq-tools[hidden], .rb-booking .eq-summary[hidden], .rb-booking [data-eq-none][hidden], .rb-booking [data-eq-item][hidden], .rb-booking .eq-cat[hidden], .rb-booking .eq-summary__empty[hidden] { display: none; }
+.rb-booking .eq-tools { margin: var(--rb-space-4) 0 0; }
+.rb-booking .book-form .rb-search input.rb-search__input { width: 100%; padding: var(--rb-space-2) 2.75rem var(--rb-space-2) var(--rb-space-4); }
+.rb-booking .eq-tools .hint { min-height: 1.25rem; margin: var(--rb-space-1) 0 0; }
+.rb-booking .eq-summary { margin: var(--rb-space-4) 0 0; padding: var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
+.rb-booking .eq-summary h3 { margin: 0 0 var(--rb-space-2); font-size: var(--rb-text-small); }
+.rb-booking .eq-summary__empty { margin: 0; color: var(--rb-text-secondary); font-size: var(--rb-text-small); }
+.rb-booking .eq-summary__list { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); margin: 0; padding: 0; list-style: none; }
+.rb-booking .eq-summary__list > li { display: inline-flex; align-items: center; gap: var(--rb-space-2); margin: 0; padding: .25rem var(--rb-space-2) .25rem .75rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-pill); background: var(--rb-surface-panel); font-size: var(--rb-text-small); }
+.rb-booking .eq-summary__list strong { color: var(--rb-color-maroon); font-variant-numeric: tabular-nums; }
+.rb-booking .eq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rb-space-2) var(--rb-space-6); padding: var(--rb-space-2) var(--rb-space-4) var(--rb-space-4); }
+.rb-booking .eq-item { display: flex; align-items: center; justify-content: space-between; gap: var(--rb-space-4); padding: var(--rb-space-2) 0; border-bottom: 1px solid var(--rb-border-warm); }
+.rb-booking .eq-item.is-picked label { color: var(--rb-color-deep); font-weight: var(--rb-weight-bold); }
+.rb-booking .eq-item__info { display: grid; gap: .125rem; min-width: 0; }
+.rb-booking .eq-item__info label { margin: 0; font-weight: var(--rb-weight-semibold); }
+.rb-booking .eq-free { margin: 0; }
+.rb-booking .rb-stepper { display: inline-flex; align-items: center; flex: none; gap: var(--rb-space-1); }
+.rb-booking .rb-stepper .rb-stepper__btn { display: inline-grid; place-items: center; box-sizing: border-box; width: var(--rb-control-height); min-width: var(--rb-control-height); height: var(--rb-control-height); margin: 0; padding: 0; border: 1px solid var(--rb-action-secondary-border); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-color-maroon); font: inherit; font-size: 1.25rem; font-weight: var(--rb-weight-bold); line-height: 1; cursor: pointer; }
+.rb-booking .rb-stepper .rb-stepper__btn[hidden] { display: none; }
+.rb-booking .rb-stepper .rb-stepper__btn:hover:not(:disabled) { background: var(--rb-surface-active); color: var(--rb-color-deep); border-color: var(--rb-color-maroon); }
+.rb-booking .rb-stepper .rb-stepper__btn:disabled { border-style: dashed; border-color: var(--rb-border-subtle); background: var(--rb-neutral-bg); color: var(--rb-text-muted); cursor: not-allowed; }
+.rb-booking .rb-stepper .rb-stepper__btn:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
+.rb-booking .book-form .eq-item input.rb-stepper__input { box-sizing: border-box; width: 3.5rem; min-width: 0; padding: var(--rb-space-2) var(--rb-space-1); text-align: center; font-variant-numeric: tabular-nums; font-weight: var(--rb-weight-bold); }
+.rb-booking .rb-stepper--js .rb-stepper__input { -moz-appearance: textfield; appearance: textfield; }
+.rb-booking .rb-stepper--js .rb-stepper__input::-webkit-outer-spin-button, .rb-booking .rb-stepper--js .rb-stepper__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+@media (max-width: 52rem) { .rb-booking .eq-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Class picker. */
+.rb-booking .when-class .rb-picker { max-width: 40rem; }
+.rb-booking .when-class .rb-picker__option-title { font-weight: var(--rb-weight-semibold); }
+
+/* Large text on a phone: the item name and its stepper wrap onto two lines instead of widening the page. */
+.rb-booking .eq-item { flex-wrap: wrap; }
+.rb-booking .eq-item__info { flex: 1 1 9rem; }
+/* Stepper targets stay 44px even when text is enlarged, so the control still fits a phone's width. */
+.rb-booking .rb-stepper .rb-stepper__btn { width: min(var(--rb-control-height), 44px); min-width: min(var(--rb-control-height), 44px); height: min(var(--rb-control-height), 44px); }
+.rb-booking .book-form .eq-item input.rb-stepper__input { width: min(3.5rem, 56px); min-height: min(var(--rb-control-height), 44px); }
+/* Long category names (one unbroken word) wrap inside the accordion header instead of widening the page. */
+.rb-booking .eq-cat > summary { min-width: 0; overflow-wrap: anywhere; }
+.rb-booking .eq-cat > summary > * { min-width: 0; }
+
+/* ================= Booking details: compact summary, grouped staff actions, Move / Cancel panels ================= */
+.rb-booking .booking-summary .booking-head { align-items: flex-start; margin-bottom: var(--rb-space-4); padding-bottom: var(--rb-space-4); border-bottom: 1px solid var(--rb-border-warm); }
+.rb-booking .booking-summary .booking-head h1 { font-size: 1.375rem; line-height: var(--rb-leading-heading); overflow-wrap: anywhere; }
+.rb-booking .bfacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rb-space-4) var(--rb-space-6); margin: 0; padding: 0; border: 0; }
+.rb-booking .bfact { min-width: 0; }
+.rb-booking .bfact--note { grid-column: 1 / -1; padding: var(--rb-space-2) var(--rb-space-4); border-left: 3px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
+.rb-booking .bfact dt { margin: 0 0 .125rem; font-size: var(--rb-text-caption); font-weight: var(--rb-weight-bold); letter-spacing: .04em; text-transform: uppercase; color: var(--rb-text-secondary); }
+.rb-booking .bfact dd { margin: 0; font-size: var(--rb-text-small); overflow-wrap: anywhere; }
+.rb-booking .bfact .who-cell { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--rb-space-2); }
+.rb-booking .bequip { margin-top: var(--rb-space-4); padding-top: var(--rb-space-4); border-top: 1px solid var(--rb-border-warm); }
+.rb-booking .bequip > h2 { margin: 0 0 var(--rb-space-2); padding: 0; border: 0; font-size: var(--rb-text-caption); font-weight: var(--rb-weight-bold); letter-spacing: .04em; text-transform: uppercase; color: var(--rb-text-secondary); }
+.rb-booking .chips { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); margin: 0; padding: 0; list-style: none; }
+.rb-booking .chip { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .125rem var(--rb-space-2); max-width: 100%; margin: 0; padding: .25rem .75rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-pill); background: var(--rb-surface-canvas); font-size: var(--rb-text-small); }
+.rb-booking .chip__name { min-width: 0; overflow-wrap: anywhere; }
+.rb-booking .chip__qty { color: var(--rb-color-maroon); font-weight: var(--rb-weight-bold); font-variant-numeric: tabular-nums; }
+.rb-booking .chip__note { color: var(--rb-text-secondary); font-size: var(--rb-text-caption); }
+.rb-booking .chip--other { border-style: dashed; background: var(--rb-surface-panel); }
+
+/* Staff actions: one card, each block a titled section divided by a rule. */
+.rb-booking .booking-actions > h2 { margin: 0 0 var(--rb-space-4); padding: 0; border: 0; font-size: var(--rb-text-h3); }
+.rb-booking .booking-actions > :is(.review-box, .staff-box, .change-actions) { margin: 0; padding: var(--rb-space-4) 0 0; border: 0; border-top: 1px solid var(--rb-border-warm); border-radius: 0; background: none; }
+.rb-booking .booking-actions > h2 + :is(.review-box, .staff-box, .change-actions) { padding-top: 0; border-top: 0; }
+.rb-booking .booking-actions > :is(.review-box, .staff-box, .change-actions) + :is(.review-box, .staff-box, .change-actions) { margin-top: var(--rb-space-4); }
+.rb-booking .change-actions .review-title { margin: 0 0 var(--rb-space-2); }
+.rb-booking .change-bar { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); }
+.rb-booking .change-toggle { min-width: 9rem; }
+.rb-booking .change-toggle[aria-expanded="true"] { border-color: var(--rb-color-maroon); background: var(--rb-surface-active); color: var(--rb-color-deep); }
+.rb-booking .btn-ghost--danger { border-color: var(--rb-danger-text); color: var(--rb-danger-text); }
+.rb-booking .btn-ghost--danger:hover { background: var(--rb-danger-bg); color: var(--rb-danger-text); }
+.rb-booking .btn-ghost--danger[aria-expanded="true"] { border-color: var(--rb-danger-text); background: var(--rb-danger-bg); color: var(--rb-danger-text); }
+
+.rb-booking .change-panel.rb-reveal { display: none; box-sizing: border-box; gap: var(--rb-space-4); width: 100%; max-width: 52rem; margin: var(--rb-space-4) 0 0; padding: var(--rb-space-4) var(--rb-space-6) var(--rb-space-6); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
+.rb-booking .change-panel.rb-reveal.is-open, .rb-booking .change-panel.rb-reveal:target { display: grid; }
+.rb-booking .change-panel--cancel { border-color: color-mix(in srgb, var(--rb-danger-text) 35%, var(--rb-surface-panel)); border-left: 3px solid var(--rb-danger-text); }
+.rb-booking .change-panel > h3 { margin: 0; font-size: var(--rb-text-h3); }
+.rb-booking .change-panel > * { min-width: 0; margin-block: 0; }
+.rb-booking .change-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: var(--rb-space-4); }
+.rb-booking .change-panel .field-label { margin: 0 0 var(--rb-space-1); }
+.rb-booking .change-panel textarea { display: block; box-sizing: border-box; width: 100%; min-height: 5.5rem; padding: var(--rb-space-2) .75rem; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); font: inherit; font-size: var(--rb-text-small); resize: vertical; }
+.rb-booking .change-panel textarea:focus { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); border-color: var(--rb-border-control); }
+.rb-booking .change-panel .hint { margin: var(--rb-space-1) 0 0; font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
+.rb-booking .change-panel > .hint { margin: 0; }
+.rb-booking .change-confirm { display: flex; align-items: flex-start; gap: var(--rb-space-2); min-height: var(--rb-control-height); font-size: var(--rb-text-small); font-weight: var(--rb-weight-medium); cursor: pointer; }
+.rb-booking .change-confirm input { flex: none; width: 1.25rem; height: 1.25rem; margin: .125rem 0 0; accent-color: var(--rb-danger-text); }
+.rb-booking .change-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); padding-top: var(--rb-space-4); border-top: 1px solid var(--rb-border-warm); }
+.rb-booking .btn-reject--solid { border-color: var(--rb-danger-text); background: var(--rb-danger-text); color: var(--rb-color-white); }
+.rb-booking .btn-reject--solid:hover { background: var(--rb-surface-panel); color: var(--rb-danger-text); }
+.rb-booking .change-footer button:disabled { opacity: .6; cursor: progress; }
+
+@media (max-width: 56rem) {
+  .rb-booking .bfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .rb-booking .bfacts { grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-2) 0; }
+  .rb-booking .bfact { padding-bottom: var(--rb-space-2); border-bottom: 1px solid var(--rb-border-warm); }
+  .rb-booking .bfact:last-child { border-bottom: 0; }
+  .rb-booking .bfact--note { border-bottom: 0; }
+  .rb-booking .change-panel.rb-reveal { padding: var(--rb-space-4); }
+  .rb-booking .change-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+  .rb-booking .change-toggle, .rb-booking .change-footer > * { width: 100%; box-sizing: border-box; }
+}
+
+/* 320px with enlarged text: the two action toggles share the row or stack, never wider than the screen. */
+.rb-booking .change-toggle { min-width: min(9rem, 100%); max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; text-align: center; }
+
+/* Booking detail actions: approve/reject (staff) and cancel (rep) are always-visible panels, not disclosures. */
+.rb-booking .review-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--rb-space-4); align-items: stretch; }
+.rb-booking .action-panel { display: flex; flex-direction: column; gap: var(--rb-space-2); box-sizing: border-box; min-width: 0; margin: 0; padding: var(--rb-space-4) 1.25rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
+.rb-booking .action-panel > h3 { margin: 0; font-size: var(--rb-text-h3); line-height: var(--rb-leading-heading); }
+.rb-booking .action-panel .hint { margin: 0; }
+.rb-booking .action-panel--reject { border-color: color-mix(in srgb, var(--rb-danger-text) 35%, var(--rb-surface-panel)); }
+.rb-booking :is(.action-panel__field, .cancel-card__form > div:first-child) { display: grid; gap: var(--rb-space-1); min-width: 0; }
+.rb-booking .action-panel .field-label, .rb-booking .cancel-card .field-label { margin: 0; }
+.rb-booking .action-panel textarea, .rb-booking .cancel-card textarea { display: block; box-sizing: border-box; width: 100%; min-height: 4.5rem; padding: var(--rb-space-2) .75rem; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); font: inherit; font-size: var(--rb-text-small); resize: vertical; }
+.rb-booking .action-panel textarea:focus, .rb-booking .cancel-card textarea:focus { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); border-color: var(--rb-border-control); }
+.rb-booking :is(.action-panel, .cancel-card) textarea[aria-invalid="true"] { border-color: var(--rb-danger-text); }
+.rb-booking :is(.action-panel, .cancel-card) .field-error { margin: 0; }
+/* The action sits at the foot of its panel, so Approve and Reject line up whatever the panels contain. */
+.rb-booking .action-panel__foot { margin-top: auto; padding-top: var(--rb-space-2); }
+.rb-booking .cancel-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: var(--rb-space-4) var(--rb-space-6); }
+.rb-booking .cancel-card__info { display: grid; gap: var(--rb-space-2); align-content: start; min-width: 0; }
+.rb-booking .cancel-card__info > * { margin: 0; }
+.rb-booking .cancel-card__info h2 { font-size: var(--rb-text-h3); line-height: var(--rb-leading-heading); }
+.rb-booking .cancel-card__deadline { font-size: var(--rb-text-small); color: var(--rb-text-primary); }
+.rb-booking .cancel-card__form { display: grid; gap: var(--rb-space-2); min-width: 0; max-width: 36rem; padding-left: var(--rb-space-6); border-left: 1px solid var(--rb-border-warm); }
+@media (max-width: 56rem) {
+  .rb-booking .review-panels, .rb-booking .cancel-card { grid-template-columns: minmax(0, 1fr); }
+  .rb-booking .cancel-card__form { max-width: none; padding-left: 0; border-left: 0; }
+}
+@media (max-width: 40rem) {
+  .rb-booking .action-panel { padding: var(--rb-space-4); }
+  .rb-booking :is(.action-panel__foot, .cancel-card__form) :is(.btn-approve, .btn-reject) { width: 100%; }
+}
+
+/* Very narrow phones, or text enlarged to 200% (rem-based): the status badge moves under the date instead of squeezing it. */
+@media (max-width: 24rem) {
+  .rb-booking .blist .brow { grid-template-columns: minmax(0, 1fr); }
+  .rb-booking .brow-when { grid-column: 1; grid-row: 1; }
+  .rb-booking .brow-side .status-badge { grid-column: 1; grid-row: 2; justify-self: start; }
+  .rb-booking .brow-what { grid-row: 3; }
+  .rb-booking .brow-side .brow-cancel { grid-row: 4; }
+}
+
+.rb-booking .class-list__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); }
+.rb-booking .class-list__badge { padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-pill); background: var(--rb-neutral-bg); color: var(--rb-text-muted); font-size: .75rem; font-weight: var(--rb-weight-bold); white-space: nowrap; }

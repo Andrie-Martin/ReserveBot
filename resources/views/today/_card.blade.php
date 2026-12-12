@@ -17,8 +17,9 @@
     @endif
   </div>
   <div class="tcard-main">
-    <p class="tcard-title">{{ $r->room?->name ?? 'Equipment only' }} · {{ $r->user->name }}@if ($r->user->section) <span class="muted">({{ $r->user->section->name }})</span>@endif</p>
-    <p class="tcard-who"><x-avatar :user="$r->user" size="md" /> <span>{{ $r->user->school_id ? 'School ID '.$r->user->school_id : 'No School ID yet' }}</span></p>
+    <p class="tcard-title">{{ $r->room?->name ?? 'Equipment only' }} · {{ $r->user->displayName() }}@if ($r->representativeName()) <span class="muted">(Rep: {{ $r->representativeName() }})</span>@endif</p>
+    {{-- Who to expect: for equipment, the borrower typed on the booking (check their ID); otherwise only the room's key --}}
+    <p class="tcard-who"><x-avatar :user="$r->user" size="md" /> <span>@if (! $r->hasEquipment())Room key only @elseif ($r->hasBorrower())Borrower: <strong>{{ $r->borrower_name }}</strong> · ID <span class="who-id-inline">{{ $r->borrower_id_number }}</span>@else Borrower not recorded @endif</span></p>
     <p class="tcard-reason">{{ $r->purpose }}@if ($r->classSchedule) <span class="muted">· {{ $r->classSchedule->course?->code ?? 'Class' }} class</span>@endif</p>
     @if ($r->hasEquipment())
       <p class="tcard-items">{{ $r->itemsText() }}</p>
@@ -30,12 +31,13 @@
   <div class="tcard-side">
     <span class="status-badge st-{{ strtolower($r->status) }}">{{ $r->statusLabel() }}</span>
     @include('bookings._staff_actions', ['r' => $r, 'staff' => $staff])
+    {{-- Navigation only (an anchor styled as the shared outlined secondary button); nothing is approved or rejected from here. --}}
     @if ($staff->canChange($r->status, $end))
-      <a class="req-link" href="{{ route('bookings.show', $r) }}#change">Cancel or move…</a>
+      <x-ui.link-button variant="secondary" size="compact" class="tcard-link" :href="route('bookings.show', [$r, 'from' => 'today']).'#change'">Cancel or move<span class="sr-only"> booking #{{ $r->id }}</span></x-ui.link-button>
     @elseif ($r->status === 'Pending')
-      <a class="req-link" href="{{ route('bookings.show', $r) }}">Approve or reject…</a>
+      <x-ui.link-button variant="secondary" size="compact" class="tcard-link" :href="route('bookings.show', [$r, 'from' => 'today'])">Review request<span class="sr-only"> for booking #{{ $r->id }}</span></x-ui.link-button>
     @else
-      <a class="req-link" href="{{ route('bookings.show', $r) }}">Details</a>
+      <x-ui.link-button variant="secondary" size="compact" class="tcard-link" :href="route('bookings.show', [$r, 'from' => 'today'])">Details<span class="sr-only"> for booking #{{ $r->id }}</span></x-ui.link-button>
     @endif
   </div>
 </article>
