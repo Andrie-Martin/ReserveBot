@@ -1,4 +1,4 @@
-{{-- The College admin: one department's Admin accounts --}}
+{{-- Departments (every Admin): one department's Admin accounts, adding one, asking an Admin to move here, and its details --}}
 @extends('layouts.app')
 @use('App\Support\AccountFields')
 @use('App\Services\DepartmentSetup')
@@ -13,9 +13,9 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-    <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
+    <p class="rb-booking__kicker">{{ $user->roleLabel() }}</p>
     <h1>Admins of {{ $department->name }}</h1>
-    <p class="back"><a href="{{ route('college.home') }}">‹ All departments</a></p>
+    <p class="back"><a href="{{ route('departments.index') }}">‹ All departments</a></p>
     <p class="muted">The people who run this department in ReserveBot. An Admin makes the department’s lab staff and block accounts, manages its rooms, equipment and timetable, and approves bookings.</p>
   </header>
 
@@ -26,7 +26,7 @@
     <p class="error" role="alert">{{ session('problem') }}</p>
   @endif
   @if ($setupLeft)
-    <p class="notice">This department isn’t set up yet. Still to add: {{ DepartmentSetup::leftInWords($setupLeft) }}. Its Admin is shown these steps on their home page; blocks can’t book until they’re done.</p>
+    <p class="notice">This department isn’t set up yet. Still to add: {{ DepartmentSetup::leftInWords($setupLeft) }}. Its Admins are shown these steps on their home page; blocks can’t book until they’re done.</p>
   @endif
   @unless ($emailSends)
     <p class="notice" role="note">{{ \App\Support\EmailSetup::logOnlyNotice() }}</p>
@@ -35,7 +35,7 @@
   <div class="rb-booking__panel">
   <details class="add-box" @if ($errors->getBag('add')->any()) open @endif>
     <summary>+ Add an admin</summary>
-    <form method="post" action="{{ route('college.admins.store', $department) }}" class="mform acct-form">
+    <form method="post" action="{{ route('departments.admins.store', $department) }}" class="mform acct-form">
       @csrf
       @php
         $addBag = $errors->getBag('add');
@@ -65,24 +65,24 @@
   </div>
 
   @if ($otherAdmins->isNotEmpty())
-    {{-- Assign an Admin of another department to this one. The same can be done from that Admin's own page. --}}
+    {{-- Ask an Admin of another department to move to this one. The same can be asked from that Admin's own page. --}}
     <div class="rb-booking__panel" id="move">
-    <h2>Move an existing Admin here</h2>
-    <form method="post" action="{{ route('college.admins.move-here', $department) }}" class="mform">
+    <h2>Ask an Admin to move here</h2>
+    <form method="post" action="{{ route('departments.admins.move-here', $department) }}" class="mform">
       @csrf
       @php $moveBag = $errors->getBag('move'); @endphp
       @if ($moveBag->any())<div id="move-errors">@include('manage._errors', ['bag' => $moveBag])</div>@endif
       <div class="inline-form">
-        <label for="move-account" class="sr-only">Admin to move here</label>
+        <label for="move-account" class="sr-only">Admin to ask</label>
         <select id="move-account" name="account_id" required @if ($moveBag->any()) autofocus aria-invalid="true" aria-describedby="move-errors" @endif>
           <option value="">Pick an Admin…</option>
           @foreach ($otherAdmins as $person)
             <option value="{{ $person->id }}" @selected((int) old('account_id') === $person->id)>{{ $person->name }} · now in {{ $person->department->name }}@unless ($person->is_active) (turned off)@endunless</option>
           @endforeach
         </select>
-        <button type="submit" class="btn-small">Move here</button>
+        <button type="submit" class="btn-small">Ask to move here</button>
       </div>
-      <p class="hint">The Admin keeps the same account, email and password. From their next click they run {{ $department->name }} and no longer see their old department. We email them about it.</p>
+      <p class="hint">Nothing changes until they approve, on their home page or with the button we email them. Then they keep the same account, email and password, run {{ $department->name }} and no longer see their old department.</p>
     </form>
     </div>
   @endif
@@ -108,7 +108,7 @@
                 <span class="acct-name">
                   <x-avatar :user="$person" />
                   <span>
-                    <strong>{{ $person->name }}</strong>
+                    <strong>{{ $person->name }}</strong>@if ($person->is($user)) <span class="tag-shared">you</span>@endif
                     <span class="acct-email">{{ $person->email }}</span>
                   </span>
                 </span>
@@ -126,17 +126,24 @@
                   <span class="tag-warn">Email not connected</span>
                 @endif
               </td>
-              <td class="acct-edit col-action"><a class="row-edit" href="{{ route('college.admins.edit', $person) }}">Edit<span class="sr-only"> {{ $person->name }}</span></a></td>
+              <td class="acct-edit col-action">
+                @if ($person->is($user))
+                  <a class="row-edit" href="{{ route('account') }}">My account</a>
+                @else
+                  <a class="row-edit" href="{{ route('admins.show', $person) }}">Edit<span class="sr-only"> {{ $person->name }}</span></a>
+                @endif
+              </td>
             </tr>
           @endforeach
         </tbody>
       </table>
+      <p class="hint">Changing another Admin’s account is a request: nothing changes until they approve it.</p>
     @endif
   </div>
 
   <div class="rb-booking__panel" id="details">
   <h2>Department details</h2>
-  <form method="post" action="{{ route('college.departments.update', $department) }}" class="mform acct-form">
+  <form method="post" action="{{ route('departments.update', $department) }}" class="mform acct-form">
     @csrf
     @method('PUT')
     @php

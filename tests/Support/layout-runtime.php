@@ -85,7 +85,7 @@ function layoutContracts(): int
         foundationsCheck($condition, $message);
         $checks++;
     };
-    foreach (['guest' => 0, 'rep' => 4, 'lab_staff' => 6, 'admin' => 7] as $role => $links) {
+    foreach (['guest' => 0, 'rep' => 4, 'lab_staff' => 7, 'admin' => 9] as $role => $links) {
         foreach ([0, 12] as $waiting) {
             $html = layoutRender($role, ['waiting' => $waiting, 'name' => '<script>unsafe</script>']);
             $x = foundationsDocument($html);

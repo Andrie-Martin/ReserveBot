@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * What a department still has to add before its blocks can book.
  *
- * A department the College admin just added is empty: no rooms, timetable, equipment or accounts. Its Admin's (and
- * lab staff's) home page lists the steps below and links to the page for each, until the three that are needed
- * are done. The College admin sees the same thing as one line per department.
+ * A department an Admin just added (Departments) is empty: no rooms, timetable, equipment or accounts. Its Admin's
+ * (and lab staff's) home page lists the steps below and links to the page for each, until the three that are needed
+ * are done. Departments shows the same thing as one line per department.
  *
  *   Needed:   rooms, the class timetable, block accounts   (without them nothing can be booked)
  *   Optional: equipment, lab staff accounts                (a department can run without them)

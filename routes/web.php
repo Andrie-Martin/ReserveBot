@@ -1,13 +1,15 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountRequestsController;
 use App\Http\Controllers\AccountsController;
+use App\Http\Controllers\AdminAccountsController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ClassCheckController;
-use App\Http\Controllers\CollegeController;
+use App\Http\Controllers\DepartmentsController;
 use App\Http\Controllers\EmailLinkController;
 use App\Http\Controllers\ManageEquipmentController;
 use App\Http\Controllers\ManageRoomsController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\ManageTimetableController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PhotoController;
+use App\Http\Controllers\RecordsController;
 use App\Http\Controllers\RepController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\StaffController;
@@ -49,6 +52,11 @@ Route::match(['get', 'post'], '/class-check/{class}/{date}/{user}', [ClassCheckC
     ->where('date', '\d{4}-\d{2}-\d{2}')
     ->middleware(['signed', 'throttle:email-links'])->name('class-check');
 
+// The Approve and Decline buttons in the email asking an Admin to agree to a change to their account. A page that
+// works without logging in (a turned-off Admin can answer too) until the request ends; only its buttons answer.
+Route::match(['get', 'post'], '/account-requests/{accountRequest}/answer', [AccountRequestsController::class, 'email'])
+    ->middleware(['signed', 'throttle:email-links'])->name('account-requests.email');
+
 // ---- Pages for logged-in users ('auth' sends everyone else to /login) ----
 // 'auth.session' logs a session out when the account's password changes (on another device, or by an admin).
 // 'account' logs out turned-off accounts and asks for a new password after an admin set one.
@@ -70,7 +78,7 @@ Route::middleware(['auth', 'auth.session', 'account'])->group(function () {
     Route::put('/account/password', [PasswordController::class, 'update'])->name('password.change');
     Route::get('/photos/{user}', [PhotoController::class, 'show'])->name('photos.show');
 
-    // Phase 4: which rooms are free (every role of a department; the College admin has no department)
+    // Phase 4: which rooms are free (every role)
     Route::get('/rooms', [AvailabilityController::class, 'index'])->middleware('role:rep,lab_staff,admin')->name('rooms');
 
     // Phase 5: booking a room, equipment, or both (block accounts; the role key is still 'rep')
@@ -106,6 +114,13 @@ Route::middleware(['auth', 'auth.session', 'account'])->group(function () {
         Route::post('/bookings/{reservation}/no-show', [TodayController::class, 'noShow'])->name('bookings.no-show');
         Route::post('/bookings/{reservation}/staff-cancel', [TodayController::class, 'cancel'])->name('bookings.staff-cancel');
         Route::post('/bookings/{reservation}/move', [TodayController::class, 'move'])->name('bookings.move');
+
+        // Records: the department's activity log, every room booking and every item booked, with a CSV download
+        Route::get('/records', [RecordsController::class, 'activity'])->name('records');
+        Route::get('/records/rooms', [RecordsController::class, 'rooms'])->name('records.rooms');
+        Route::get('/records/equipment', [RecordsController::class, 'equipment'])->name('records.equipment');
+        Route::get('/records/{kind}/download', [RecordsController::class, 'download'])
+            ->whereIn('kind', ['activity', 'rooms', 'equipment'])->name('records.download');
 
         // Phase 10: lab staff and admins mark a class face-to-face or online (Today page)
         Route::post('/classes/{class}/{date}/mark', [ClassCheckController::class, 'asStaff'])
@@ -168,22 +183,28 @@ Route::middleware(['auth', 'auth.session', 'account'])->group(function () {
         Route::get('/', [AdminController::class, 'home'])->name('home');
     });
 
-    // The College admin (sandbox issue 8): every department at a glance, adding a department, and each department's
-    // Admin accounts. Nothing inside a department: it can't approve bookings, manage rooms or make block and lab staff accounts.
-    Route::prefix('college')->name('college.')->middleware('role:college_admin')->group(function () {
-        Route::get('/', [CollegeController::class, 'home'])->name('home');
-        Route::post('/departments', [CollegeController::class, 'storeDepartment'])->name('departments.store');
-        Route::get('/departments/{department}', [CollegeController::class, 'department'])->name('departments.show');
-        Route::put('/departments/{department}', [CollegeController::class, 'updateDepartment'])->name('departments.update');
-        Route::post('/departments/{department}/admins', [CollegeController::class, 'store'])->name('admins.store');
-        // Assigning an existing Admin to another department: from the department's page (pick the Admin) ...
-        Route::post('/departments/{department}/admins/move', [CollegeController::class, 'moveHere'])->name('admins.move-here');
-        Route::get('/admins/{account}', [CollegeController::class, 'edit'])->name('admins.edit');
-        Route::put('/admins/{account}', [CollegeController::class, 'update'])->name('admins.update');
-        Route::put('/admins/{account}/password', [CollegeController::class, 'password'])->name('admins.password');
-        // ... or from the Admin's own page (pick the department)
-        Route::put('/admins/{account}/department', [CollegeController::class, 'move'])->name('admins.move');
-        Route::delete('/admins/{account}', [CollegeController::class, 'destroy'])->name('admins.destroy');
+    // Every Admin: the departments, adding one, and each department's Admin accounts (until December 2026 this was
+    // the College admin's). A new Admin is made at once; changing, moving or deleting an existing Admin is a request
+    // that Admin approves on their home page or by email. Nothing inside another department: no bookings or rooms.
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/departments', [DepartmentsController::class, 'index'])->name('departments.index');
+        Route::post('/departments', [DepartmentsController::class, 'store'])->name('departments.store');
+        Route::get('/departments/{department}', [DepartmentsController::class, 'show'])->name('departments.show');
+        Route::put('/departments/{department}', [DepartmentsController::class, 'update'])->name('departments.update');
+        Route::post('/departments/{department}/admins', [DepartmentsController::class, 'storeAdmin'])->name('departments.admins.store');
+        // Asking an Admin of another department to move here (from the department's page) ...
+        Route::post('/departments/{department}/admins/move', [DepartmentsController::class, 'moveHere'])->name('departments.admins.move-here');
+
+        // ... or from the Admin's own page: new details, another department, or deleting the account
+        Route::get('/admins/{account}', [AdminAccountsController::class, 'show'])->name('admins.show');
+        Route::put('/admins/{account}', [AdminAccountsController::class, 'update'])->name('admins.update');
+        Route::put('/admins/{account}/department', [AdminAccountsController::class, 'move'])->name('admins.move');
+        Route::delete('/admins/{account}', [AdminAccountsController::class, 'destroy'])->name('admins.destroy');
+
+        // Answering a request about your own account (home page), or cancelling one you sent
+        Route::post('/account-requests/{accountRequest}/approve', [AccountRequestsController::class, 'approve'])->name('account-requests.approve');
+        Route::post('/account-requests/{accountRequest}/decline', [AccountRequestsController::class, 'decline'])->name('account-requests.decline');
+        Route::delete('/account-requests/{accountRequest}', [AccountRequestsController::class, 'cancel'])->name('account-requests.cancel');
     });
 
     // Phase 9 (admins only): the department's block accounts and lab staff accounts

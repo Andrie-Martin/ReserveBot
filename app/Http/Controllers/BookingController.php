@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DepartmentConfig;
 use App\Models\Equipment;
+use App\Models\OverrideLog;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\Bookings;
@@ -14,6 +15,7 @@ use App\Support\TimeSlots;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -215,7 +217,7 @@ class BookingController extends Controller
 
         return view('bookings.show', [
             'reservation' => $reservation,
-            'history' => $reservation->overrideLogs()->with('changedBy')->orderBy('created_at')->orderBy('id')->get(),
+            'history' => $reservation->overrideLogs()->with('changedBy.section')->orderBy('created_at')->orderBy('id')->get(),
             'isStaff' => $isStaff,
             'staff' => $staff,
             'canChange' => $isStaff && $staff->canChange($reservation->status, $reservation->end_time),
@@ -281,10 +283,29 @@ class BookingController extends Controller
                 .BookingRules::duration($rules->cancelMinutes).' before they start. Please tell the lab staff.');
         }
 
-        // Only if it's still Pending or Confirmed (lab staff might have just changed it)
-        $changed = Reservation::whereKey($reservation->id)
-            ->whereIn('status', Reservation::CANCELLABLE_STATUSES)
-            ->update(['status' => 'Cancelled', 'status_reason' => trim($data['reason']), 'updated_at' => now()]);
+        // Only if it's still Pending or Confirmed (lab staff might have just changed it). Written to the booking's
+        // history too, so Records shows who cancelled it and why.
+        $changed = DB::transaction(function () use ($reservation, $user, $data) {
+            $fresh = Reservation::whereKey($reservation->id)->lockForUpdate()->first();
+            if (! $fresh || ! in_array($fresh->status, Reservation::CANCELLABLE_STATUSES, true)) {
+                return 0;
+            }
+            $changed = Reservation::whereKey($reservation->id)
+                ->whereIn('status', Reservation::CANCELLABLE_STATUSES)
+                ->update(['status' => 'Cancelled', 'status_reason' => trim($data['reason']), 'updated_at' => now()]);
+            if ($changed) {
+                OverrideLog::create([
+                    'reservation_id' => $reservation->id,
+                    'changed_by' => $user->id,
+                    'action' => 'Cancelled',
+                    'old_value' => ['status' => $fresh->status],
+                    'new_value' => ['status' => 'Cancelled'],
+                    'reason' => trim($data['reason']),
+                ]);
+            }
+
+            return $changed;
+        });
 
         return $changed
             ? redirect()->route('bookings.show', $reservation)->with('status', 'Booking cancelled. The room and items are free again.')

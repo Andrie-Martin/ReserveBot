@@ -33,6 +33,8 @@ class OverrideLog extends Model
             'Rescheduled' => 'moved it from '.self::place($this->old_value).' to '.self::place($new),
             'Cancelled' => 'cancelled it',
             'StatusChanged' => match ($new['status'] ?? '') {
+                'Confirmed' => 'approved it',
+                'Rejected' => 'rejected it',
                 'InUse' => 'handed out the key and items',
                 'Completed' => 'marked everything returned',
                 'NoShow' => 'marked it a no-show',
@@ -47,6 +49,7 @@ class OverrideLog extends Model
     public function hasOwnReason(): bool
     {
         return in_array($this->action, ['Rescheduled', 'Cancelled'], true)
+            || ($this->new_value['status'] ?? null) === 'Rejected'
             || (($this->new_value['status'] ?? null) === 'Completed' && $this->reason !== 'Everything returned');
     }
 
@@ -63,7 +66,7 @@ class OverrideLog extends Model
             .TimeSlots::span($start->hour * 60 + $start->minute, $end->hour * 60 + $end->minute);
     }
 
-    /** The lab staff member or admin who made the change */
+    /** Who made the change: lab staff or an admin, or the block account that cancelled its own booking */
     public function changedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'changed_by');

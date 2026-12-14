@@ -19,6 +19,18 @@
     </p>
   </header>
   @include('home._login-notice')
+  @if (empty($meetings))
+    {{-- The answer to a request about this Admin's account (Approve or Decline below) --}}
+    @if (session('status'))
+      <p class="success" role="status">{{ session('status') }}</p>
+    @endif
+    @if (session('problem'))
+      <p class="error" role="alert">{{ session('problem') }}</p>
+    @endif
+  @endif
+  @if (! empty($accountRequests) && $accountRequests->isNotEmpty())
+    @include('home._account-requests')
+  @endif
   <div class="rb-dashboard__banner">
     <p class="rb-dashboard__banner-kicker">Your workspace</p>
     <p class="rb-dashboard__banner-text">{{ $intro }}</p>
@@ -91,6 +103,8 @@
             $link['url'] === route('requests') => 'requests',
             $link['url'] === route('manage.rooms'), $link['url'] === route('manage.timetable') => 'manage',
             $link['url'] === route('accounts.index') => 'accounts',
+            $link['url'] === route('records') => 'records',
+            $link['url'] === route('departments.index') => 'departments',
             default => 'rooms',
           };
         @endphp

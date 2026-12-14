@@ -1,0 +1,51 @@
+/* Records (lab staff and admins): the filters, and the three tables (activity, room bookings, items booked).
+   Built on the Manage page styles (manage.css: .mtable, panels, buttons); this file only adds what Records needs. */
+
+/* ---- Filters: dates, one list, search, then Show / Clear / Download ---- */
+.rb-records .records-filter { padding-block: var(--rb-space-4); }
+.rb-records .records-filter__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: var(--rb-space-2) var(--rb-space-4); align-items: end; }
+.rb-records .records-filter__grid > div { min-width: 0; }
+.rb-records .records-filter__search { grid-column: span 2; }
+.rb-records .records-filter .field-label { display: block; margin-bottom: var(--rb-space-1); }
+/* The fields take the Manage form look (.mform); they only need to shrink inside the grid. */
+.rb-records .records-filter :is(input, select) { box-sizing: border-box; min-width: 0; }
+.rb-records .records-filter__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); }
+.rb-records .records-filter__actions .btn-small, .rb-records .records-filter__actions .btn-ghost { box-sizing: border-box; min-height: var(--rb-control-height); }
+.rb-records .records-download { display: inline-flex; align-items: center; gap: var(--rb-space-1); margin-left: auto; }
+.rb-records .records-filter .hint { margin: calc(var(--rb-space-2) - var(--rb-space-4)) 0 0; }
+@media (max-width: 40rem) {
+  .rb-records .records-filter__search { grid-column: auto; }
+  .rb-records .records-download { margin-left: 0; }
+}
+
+/* ---- The tables ---- */
+.rb-records .records-table th { white-space: nowrap; }
+.rb-records .records-table td { vertical-align: top; overflow-wrap: anywhere; }
+.rb-records .records-table strong { font-weight: var(--rb-weight-semibold); }
+.rb-records .records-sub { display: block; margin-top: .125rem; font-size: .8125rem; color: var(--rb-text-secondary); }
+.rb-records .records-when, .rb-records .records-id { white-space: nowrap; }
+.rb-records .records-when .records-date { font-weight: var(--rb-weight-semibold); }
+.rb-records .records-kind { display: inline-block; margin: 0 var(--rb-space-1) var(--rb-space-1) 0; padding: .0625rem var(--rb-space-2); border-radius: 999px; background: var(--rb-neutral-bg); color: var(--rb-neutral-text); font-size: var(--rb-text-caption); font-weight: var(--rb-weight-semibold); white-space: nowrap; }
+.rb-records .records-kind--confirmed, .rb-records .records-kind--completed { background: var(--rb-success-bg); color: var(--rb-success-text); }
+.rb-records .records-kind--rejected, .rb-records .records-kind--cancelled, .rb-records .records-kind--noshow { background: var(--rb-danger-bg); color: var(--rb-danger-text); }
+.rb-records .records-kind--booked, .rb-records .records-kind--inuse, .rb-records .records-kind--moved, .rb-records .records-kind--items { background: var(--rb-surface-active); color: var(--rb-color-maroon); }
+.rb-records .records-text { display: block; }
+.rb-records .records-why { display: block; margin-top: .125rem; font-style: italic; color: var(--rb-text-secondary); }
+.rb-records .records-item .tag-soft { margin-left: var(--rb-space-1); }
+.rb-records .records-status .status-badge { white-space: nowrap; }
+
+/* Wide tables become one card per row when their panel is narrow (phones, or large text): each cell on its own line with
+   its column name in front, the first cell (the date or booking number) as the card's title. The table markup is kept. */
+.rb-records .records-panel { container: records / inline-size; }
+@container records (max-width: 46rem) {
+  .rb-records .records-table { display: block; }
+  .rb-records .records-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rb-records .records-table tbody { display: block; }
+  .rb-records .records-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: .25rem; padding: .75rem 0; border-bottom: 1px solid var(--rb-border-warm); }
+  .rb-records .records-table tbody tr:last-child { border-bottom: 0; }
+  .rb-records .records-table tbody td { display: block; padding: 0; border: 0; white-space: normal; text-align: left; }
+  .rb-records .records-table tbody td:not(:first-child)::before { content: attr(data-label) ': '; font-weight: var(--rb-weight-semibold); color: var(--rb-text-secondary); }
+  .rb-records .records-table tbody td:first-child { font-size: var(--rb-text-body); }
+  .rb-records .records-table tbody td .records-sub { display: inline; margin: 0 0 0 var(--rb-space-1); }
+  .rb-records .records-table tbody td .records-text, .rb-records .records-table tbody td .records-why { display: inline; }
+}

@@ -11,6 +11,8 @@
     'manage' => 'M4 21V3h12v6M2 21h10m0-9v9m-4-6h8m2-3 3 3-6 6h-3v-3z',
     'equipment' => 'm3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10M7.5 5l9 4',
     'accounts' => 'M15 21v-2a5 5 0 0 0-10 0v2m12-7a4 4 0 0 1 4 4v3M14 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm3-3a4 4 0 0 1 0 8',
+    'records' => 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7m-7-8h2',
+    'departments' => 'M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5M9 12h.01M15 12h.01',
   ];
 @endphp
 <svg {{ $attributes }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{{ $paths[$name] ?? $paths['rooms'] }}" /></svg>

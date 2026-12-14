@@ -161,3 +161,27 @@
   .rb-setup__link { justify-self: start; }
   .rb-setup__who { text-align: left; }
 }
+
+/* An Admin's home: requests from other Admins to change this Admin's account (home/_account-requests.blade.php),
+   and the answer after Approve or Decline. */
+.rb-dashboard > .success, .rb-dashboard > .error { margin: 0; padding: var(--rb-space-4); border: 1px solid currentColor; border-radius: var(--rb-radius-control); font-size: var(--rb-text-small); overflow-wrap: anywhere; }
+.rb-dashboard > .success { background: var(--rb-success-bg); color: var(--rb-success-text); }
+.rb-dashboard > .error { background: var(--rb-danger-bg); color: var(--rb-danger-text); }
+.rb-dashboard__requests { background: var(--rb-surface-panel); border-left: 4px solid var(--rb-color-gold); }
+.rb-dashboard__requests h2 { margin-bottom: var(--rb-space-2); }
+.rb-dashboard__requests .count { font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); color: var(--rb-text-secondary); }
+.rb-requests__intro { margin: 0 0 var(--rb-space-4); color: var(--rb-text-secondary); font-size: var(--rb-text-small); }
+.rb-requests { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rb-border-warm); }
+.rb-requests__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--rb-space-1) var(--rb-space-4); padding: var(--rb-space-4) 0; border-bottom: 1px solid var(--rb-border-warm); }
+.rb-requests__item > :not(.rb-requests__actions) { grid-column: 1; min-width: 0; overflow-wrap: anywhere; }
+.rb-requests__who { margin: 0; color: var(--rb-text-primary); }
+.rb-requests__who .muted { color: var(--rb-text-secondary); font-size: var(--rb-text-small); }
+.rb-requests__lines { margin: 0; padding-left: var(--rb-space-6); font-size: var(--rb-text-small); color: var(--rb-text-primary); }
+.rb-requests__lines li { margin: var(--rb-space-1) 0; }
+.rb-requests__when { margin: 0; font-size: var(--rb-text-caption); color: var(--rb-text-muted); }
+.rb-requests__actions { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-wrap: wrap; gap: var(--rb-space-2); }
+.rb-requests__actions form { margin: 0; }
+@media (max-width: 40rem) {
+  .rb-requests__item { grid-template-columns: minmax(0, 1fr); }
+  .rb-requests__actions { grid-column: 1; grid-row: auto; margin-top: var(--rb-space-2); }
+}

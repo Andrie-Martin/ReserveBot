@@ -19,9 +19,9 @@ Two small, independent changes. Neither needs the global motion layer, view tran
   same-coloured body. Evidence: `nine-pose-vs-reference.png`, `all-poses-3x.png`, `door-calendar-clipboard-closeup.png`,
   `key-tool-badge-closeup.png`, `mascot-all-poses-actual-size.png`, `sidebar-footer-actual-size.png`, `mascot-reference-vs-new.png`.
 - **Pose mapping** (single source, `layouts/partials/navigation.blade.php`, keyed by nav icon): Home wave, Free rooms door, Book / Today
-  calendar, My bookings / Requests clipboard, Manage rooms key, Equipment tool, Accounts badge, anything unmapped `attend` (neutral).
-  **College Admin** has one link ("Departments", icon `accounts`), so it gets the badge pose with no special case. Pages with no active
-  link (My account, password) show the idle figure.
+  calendar, My bookings / Requests / Records clipboard, Manage rooms key, Equipment tool, Accounts / Departments badge, anything unmapped
+  `attend` (neutral). (Until December 2026 the College Admin had one link, "Departments"; that page is now an Admin link with its own
+  `departments` icon.) Pages with no active link (My account, password) show the idle figure.
 - **Page-aware**: the server renders the active link's pose; `public/js/mascot.js` previews another link's pose on
   hover (mouse/pen) or keyboard focus and returns to the page pose when the pointer or focus leaves the links (60ms grace between neighbours). Nothing is stored, so each page load starts from
   its own pose. bfcache restores start from the page pose.
@@ -41,7 +41,7 @@ without the preload under simulated CSS/font latency, 0/8 with it. **Limit**: on
 ## Verifying
 ```
 php vendor/bin/phpunit tests/Feature/Frontend/MascotBrandTest.php
-node tests/Support/mascot-browser.cjs     <playwright-core>   # poses, hover reset, silhouette, footer, zoom, reduced motion, all roles incl. College Admin
+node tests/Support/mascot-browser.cjs     <playwright-core>   # poses, hover reset, silhouette, footer, zoom, reduced motion, all roles
 node tests/Support/typography-browser.cjs <playwright-core>   # rendered fonts, cold/warm/slow loads
 ```
 The DB-free checks serve the real shell via `tests/Support/render-mascot.php`; `FrontendConsistencyTest` covers every role over HTTP on the disposable DB.

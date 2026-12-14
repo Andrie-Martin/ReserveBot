@@ -121,6 +121,9 @@ equipment) and 4 (do not merge into `main` yet) needed no code change.
 
 ## Issue 8: the College admin (Option B of the multi-department discussion)
 
+> **Replaced in December 2026:** the College admin was merged into the Admin. See "The College admin merged into
+> the Admin, with consent" at the end of this file. The text below is kept as the record of what issue 8 did.
+
 The discussion paper ("ReserveBot Multi-Department Admin Discussion", 9 Nov 2026) asks one question: **who creates
 and supervises the departments' Admin accounts?** It offers Option A (department Admins only, the first one set up
 by hand) and Option B (a separate college-wide role). The project owner chose **Option B**, with the narrowest
@@ -371,3 +374,60 @@ Tests for all four: `tests/Feature/QaRoundFiveFixesTest.php`, plus `tests/Unit/A
 - **Requests:** on phones, Approve, Reject and Details stay on one row; Details is an ⓘ button.
 - **Today's classes:** on phones, each class is a spaced card with the same layout (time and room, then class and
   status, then the buttons), and the list scrolls inside its own box.
+
+# The College admin merged into the Admin, with consent; Records (December 14)
+
+## One Admin role: every Admin has Departments
+
+- **Before:** a separate College admin account (no department) added departments and made, edited, moved, turned off,
+  deleted and reset the password of the departments' Admins. Admins could do none of that.
+- **Now:** there is no College admin. Every Admin has **Departments** in the menu: every department at a glance,
+  **+ Add a department**, renaming one, and **+ Add an admin** for any department (a new account, so nobody else has
+  to agree). Lab staff and block accounts get 403 there.
+- **Changing another Admin needs their consent.** On another Admin's page (Departments → Admin accounts → Edit, or
+  Accounts → Edit) an Admin can ask for new details (name, email, turned on or off), a move to another department,
+  or deleting the account. Nothing changes until that Admin answers:
+  - on their **home page** ("Requests about your account": Approve / Decline), or
+  - with the **Approve / Decline buttons in the email** we send them. The buttons open a page (no login needed, so a
+    turned-off Admin can still answer); only pressing the button on that page answers, because email apps open
+    links on their own. The email only goes to a connected email.
+  - A request nobody answers ends after **7 days**. The Admin who asked can cancel it while it waits. Each account has
+    at most one waiting request of each kind. On approval it is checked again (for example, the new email may have
+    been taken since). Deleting an Admin with history turns the account off instead, as before.
+- **Removed:** setting another Admin's password. An Admin who forgot theirs uses "Forgot your password?".
+- **Existing College admin accounts** become Admins of the first department (BSCpE) when `php artisan migrate`
+  runs, with the same email and password. `college@reservebot.test` and its seeder are gone; there are four test
+  accounts.
+- **The server command** is now `php artisan admin:make "Name" email --department=bscpe` (the first Admin, or a way
+  back in when no Admin can log in). `college-admin:make` is gone.
+- **Database:** migrations `2026_12_14_000024_merge_college_admin_into_admin` (College admins become Admins;
+  `users.role` loses `college_admin`; `users.department_id` is required again) and
+  `2026_12_14_000025_create_account_change_requests_table`.
+- **Files:** `app/Http/Controllers/DepartmentsController.php`, `AdminAccountsController.php`,
+  `AccountRequestsController.php`, `app/Services/AdminChanges.php`, `app/Models/AccountChangeRequest.php`,
+  `app/Notifications/AccountChangeAsked.php` and `AccountChangeAnswered.php`, `app/Console/Commands/MakeAdmin.php`,
+  `resources/views/departments/` (was `college/`), `resources/views/account_requests/`,
+  `resources/views/home/_account-requests.blade.php`, `resources/views/mail/account_request.blade.php`.
+  Tests: `tests/Feature/DepartmentsTest.php`, `AdminChangeRequestsTest.php`, `AdminRoleTest.php`.
+- **Check it:** log in as admin@reservebot.test, open Departments, add a department and give it an Admin. Then
+  open that Admin's page (Edit) and ask to change their name: nothing changes. Log in as the new Admin: the home
+  page shows the request; Approve, and the name changes.
+
+## Records: logs and records of every room and item booked (lab staff and Admins)
+
+- **New menu item "Records"** for lab staff and Admins, for their own department's bookings:
+  - **Activity:** every booking made, and everything that happened to it since (approved, rejected, handed out,
+    returned, no-show, cancelled, moved, items changed), who did it, when and why.
+  - **Rooms:** one row per booking of a room: when, which room, which block and representative, purpose, status,
+    and who approved or rejected it.
+  - **Equipment:** one row per item booked (typed-in items too), with the quantity and the borrower.
+  - Filters (dates, room / item / kind of change, status, search by booking number, block, room or name), 25 rows a
+    page, and **Download for Excel**: a CSV file of every matching row, which Excel and Google Sheets open.
+- **Now written to the booking's history:** approvals and rejections (with the reason) and a block cancelling its
+  own booking. They show on the booking's History too. Older decisions (before December 14) only show on the
+  booking itself ("Approved by").
+- **Files:** `app/Http/Controllers/RecordsController.php`, `app/Services/Records.php`, `resources/views/records/`,
+  `public/css/records.css`; `ReviewController`, `BookingController::cancel` and `OverrideLog::describe()` for the
+  history. Tests: `tests/Feature/RecordsTest.php`.
+- **Check it:** as staff@reservebot.test approve or reject a request, then open Records: the change is at the top.
+  Open Rooms and Equipment, filter, and press Download for Excel.

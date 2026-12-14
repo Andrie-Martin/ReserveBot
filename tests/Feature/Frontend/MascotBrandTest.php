@@ -62,12 +62,17 @@ final class MascotBrandTest extends TestCase
         $this->assertLessThan(strpos($js, 'mascot.dataset.pose = pose'), strpos($js, "mascot.dataset.ready = ''"), 'transitions are armed in the same step as the first preview, never on arrival');
     }
 
-    public function test_the_college_admin_sidebar_gets_a_pose_for_its_single_link(): void
+    public function test_the_records_and_departments_links_get_poses_like_the_other_links(): void
     {
-        // College admin has one link (icon "accounts"); it is mapped like every other icon, so it is the badge pose.
+        // Records (lab staff and admins) and Departments (admins; it replaced the College admin's single link) are
+        // mapped like every other icon: Records is a list (clipboard), Departments is about accounts (badge).
         $layout = $this->read('resources/views/layouts/app.blade.php');
-        $this->assertStringContainsString("'icon' => 'accounts', 'href' => route('college.home')", $layout);
-        $this->assertStringContainsString("'accounts' => 'badge'", $this->read('resources/views/layouts/partials/navigation.blade.php'));
+        $this->assertStringContainsString("'icon' => 'records', 'href' => route('records')", $layout);
+        $this->assertStringContainsString("'icon' => 'departments', 'href' => route('departments.index')", $layout);
+        $this->assertStringNotContainsString('college.home', $layout);
+        $nav = $this->read('resources/views/layouts/partials/navigation.blade.php');
+        $this->assertStringContainsString("'records' => 'clipboard'", $nav);
+        $this->assertStringContainsString("'departments' => 'badge'", $nav);
     }
 
     public function test_every_inter_weight_the_shell_uses_is_preloaded_once_as_woff2(): void
@@ -164,7 +169,8 @@ final class MascotBrandTest extends TestCase
         preg_match_all("/'(\w+)' => '(\w+)'/", $found[1], $pairs, PREG_SET_ORDER);
         $map = array_column($pairs, 2, 1);
         $this->assertSame(['home' => 'wave', 'rooms' => 'door', 'book' => 'calendar', 'bookings' => 'clipboard', 'today' => 'calendar',
-            'requests' => 'clipboard', 'manage' => 'key', 'equipment' => 'tool', 'accounts' => 'badge'], $map);
+            'requests' => 'clipboard', 'records' => 'clipboard', 'manage' => 'key', 'equipment' => 'tool', 'accounts' => 'badge',
+            'departments' => 'badge'], $map);
         $this->assertSame('attend', $found[2], 'links without a designed pose get a neutral gesture');
         $this->assertStringContainsString("if (\$item['active'])", $nav, 'the page starts from the active link\'s pose (child pages inherit via the existing active state)');
         $this->assertStringContainsString("\$pagePose = 'idle'", $nav, 'a page with no active link shows the plain idle figure');

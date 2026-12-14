@@ -26,8 +26,9 @@ class AccountChecks
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            // Block and lab staff accounts are looked after by their department's Admin; Admin accounts by the College admin
-            $ask = in_array($user->role, ['admin', 'college_admin'], true) ? 'Ask the College admin.' : 'Ask your department’s admin.';
+            // Block and lab staff accounts are looked after by their department's Admin. An Admin account is turned back
+            // on by another Admin, with the turned-off Admin's consent (the emailed buttons work without logging in).
+            $ask = $user->role === 'admin' ? 'Ask another Admin to turn it back on: you approve it with the button we email you.' : 'Ask your department’s admin.';
 
             return redirect()->route('login')->withErrors(['email' => 'This account is turned off. '.$ask]);
         }

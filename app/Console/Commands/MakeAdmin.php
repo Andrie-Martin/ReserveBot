@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Department;
 use App\Models\User;
 use App\Support\AccountFields;
 use App\Support\AccountRules;
@@ -9,26 +10,40 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * Makes a College admin account (sandbox issue 8). The College admin is the top account: it makes every
- * department's Admins, so it is not made on the website but here, by whoever runs ReserveBot:
+ * Makes an Admin account from the server, for whoever runs ReserveBot. On the website any Admin makes Admin
+ * accounts (Departments); this is for the very first one, or the way back in when no Admin can log in:
  *
- *   php artisan college-admin:make "CEA Dean's Office" dean.office@gmail.com
- *   docker compose exec app php artisan college-admin:make "CEA Dean's Office" dean.office@gmail.com
+ *   php artisan admin:make "Juan Dela Cruz" juan.delacruz@gmail.com
+ *   php artisan admin:make "Ana Reyes" ana.reyes@gmail.com --department=bsece
  *
+ * The department is picked by its short name (slug, e.g. bscpe); without --department it is the first one.
  * It asks for a starting password (typed twice, not shown). The person picks their own at the first login.
- * The same command is the way back in if a College admin is ever locked out: make a new one, then turn off the old.
  */
-class MakeCollegeAdmin extends Command
+class MakeAdmin extends Command
 {
-    protected $signature = 'college-admin:make
-        {name : The person or office, e.g. "CEA Dean\'s Office"}
+    protected $signature = 'admin:make
+        {name : The person or office, e.g. "Juan Dela Cruz"}
         {email : The email they will log in with}
+        {--department= : The department\'s short name (slug), e.g. bscpe. Leave it out for the first department}
         {--password= : Starting password (you are asked for it when this is left out)}';
 
-    protected $description = 'Makes a College admin account, which looks after every department’s Admin accounts';
+    protected $description = 'Makes an Admin account for a department';
 
     public function handle(): int
     {
+        $slug = $this->option('department');
+        $department = $slug !== null
+            ? Department::where('slug', $slug)->first()
+            : Department::orderBy('id')->first();
+        if (! $department) {
+            $this->error($slug !== null
+                ? 'There is no department with the short name “'.$slug.'”. These exist: '.Department::orderBy('slug')->pluck('slug')->join(', ').'.'
+                : 'There is no department yet. Add one first (php artisan db:seed adds BSCpE).');
+            $this->line('Nothing was made.');
+
+            return self::FAILURE;
+        }
+
         $name = (string) preg_replace('/\s+/u', ' ', trim((string) $this->argument('name')));
         $email = AccountRules::email($this->argument('email'));
         $password = $this->option('password');
@@ -43,7 +58,7 @@ class MakeCollegeAdmin extends Command
 
         $validator = Validator::make(['name' => $name, 'email' => $email, 'password' => $password], [
             'name' => ['required', 'string', 'max:100'],
-            'email' => AccountFields::email('college_admin'),
+            'email' => AccountFields::email('admin'),
             'password' => AccountFields::password(),
         ], AccountFields::MESSAGES);
         if ($validator->fails()) {
@@ -56,8 +71,8 @@ class MakeCollegeAdmin extends Command
         }
 
         $admin = User::create([
-            'department_id' => null,            // college-wide: no department
-            'role' => 'college_admin',
+            'department_id' => $department->id,
+            'role' => 'admin',
             'name' => $name,
             'email' => $email,
             'password' => $password,            // hashed automatically by the User model
@@ -65,7 +80,7 @@ class MakeCollegeAdmin extends Command
             'is_active' => true,
         ]);
 
-        $this->info('Made the College admin account for '.$admin->name.' ('.$admin->email.').');
+        $this->info('Made an Admin account for '.$admin->name.' ('.$admin->email.') in the '.$department->name.'.');
         $this->line('Give them the starting password; they’ll pick their own when they first log in.');
         $this->line($admin->sendConnectEmail(welcome: true)
             ? 'We emailed them a link to connect their email.'

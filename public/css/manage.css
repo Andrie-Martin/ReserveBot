@@ -339,16 +339,27 @@
   .rb-manage .mgrid--term { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* College admin: one panel per department (its name and "Admin accounts" link on one line, then the counts). */
-.rb-manage .college-dept__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rb-space-2) var(--rb-space-4); margin: 0 0 var(--rb-space-4); }
-.rb-manage .college-dept__head h2 { margin: 0; overflow-wrap: anywhere; }
-.rb-manage .college-dept .bfacts { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
-.rb-manage .college-dept .bfact dd { font-size: 1.25rem; font-weight: var(--rb-weight-bold); }
-.rb-manage .college-dept .bfact dd .muted { font-size: var(--rb-text-small); font-weight: var(--rb-weight-regular); }
-/* College admin: a list to pick from beside its button (moving an Admin), like the "Set a new password" row. */
+/* Departments (every Admin): one panel per department (its name and "Admin accounts" link on one line, then the counts). */
+.rb-manage .dept-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rb-space-2) var(--rb-space-4); margin: 0 0 var(--rb-space-4); }
+.rb-manage .dept-card__head h2 { margin: 0; overflow-wrap: anywhere; }
+.rb-manage .dept-card__head .tag-shared { margin-left: var(--rb-space-1); vertical-align: middle; }
+.rb-manage .dept-card .bfacts { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }
+.rb-manage .dept-card .bfact dd { font-size: 1.25rem; font-weight: var(--rb-weight-bold); }
+.rb-manage .dept-card .bfact dd .muted { font-size: var(--rb-text-small); font-weight: var(--rb-weight-regular); }
+/* Departments: a list to pick from beside its button (asking an Admin to move), like the inline forms elsewhere. */
 .rb-manage .mform .inline-form select { flex: 1 1 16rem; width: auto; min-width: 0; max-width: 100%; }
 @media (max-width: 40rem) { .rb-manage .mform .inline-form select { flex-basis: 100%; } }
-.rb-manage .college-dept__setup { margin: 0 0 var(--rb-space-4); }
+.rb-manage .dept-card__setup { margin: 0 0 var(--rb-space-4); }
+/* Requests to change an Admin's account: what was asked, when, and Cancel (or the answer) at the end of the row. */
+.rb-manage .dept-requests li { flex-wrap: nowrap; justify-content: space-between; }
+.rb-manage .dept-requests__what { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.rb-manage .dept-requests__what .hint { display: block; margin: var(--rb-space-1) 0 0; }
+.rb-manage .dept-requests__what .outcome { display: block; margin: var(--rb-space-1) 0 0; color: var(--rb-text-secondary); }
+.rb-manage .dept-requests form { flex: none; margin: 0; }
+.rb-manage .dept-requests .status-badge { flex: none; }
+@media (max-width: 40rem) { .rb-manage .dept-requests li { flex-wrap: wrap; } }
+/* Another Admin's page: why changes are requests */
+.rb-manage .consent-note { margin: 0; }
 
 /* ---- Edit: one fixed column. Every Edit button lines up with every other Edit; in the card layouts it sits at the right edge of the row. ---- */
 .rb-manage .mtable :is(th, td).col-action { text-align: center; padding-inline: var(--rb-space-1); }

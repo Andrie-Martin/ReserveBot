@@ -93,19 +93,28 @@ so they work right away (`@reservebot.test` addresses can't receive email).
 | rep2@reservebot.test | Block account of BSCPE 3-1 (representative: Maria Santos) |
 | staff@reservebot.test | Lab staff |
 | admin@reservebot.test | Admin (of the Computer Engineering Department) |
-| college@reservebot.test | College admin (makes each department's Admin accounts) |
 
-The College admin test account is new. A database that was built before it existed gets it with
-`php artisan db:seed --class=CollegeAdminSeeder` (Docker: put `docker compose exec app` in front).
+There used to be a fifth test account, `college@reservebot.test` (College admin). The College admin was
+merged into the Admin in December 2026: `php artisan migrate` turns any College admin account into an
+Admin of the first department (BSCpE), with the same email and password.
 
 ## Accounts and email
 
-- There are four kinds of account. The **College admin** is college-wide: it sees every department,
-  adds departments, and makes, edits, turns off and resets the password of each department's
-  **Admin** accounts. It does nothing inside a department (no bookings, rooms or equipment). A department's Admins run that department: they
-  make its **lab staff** and **block** accounts. Make a real College admin on the server with
-  `php artisan college-admin:make "CEA Dean's Office" someone@gmail.com`; it asks for a starting
+- There are three kinds of account, and each belongs to a department: **Admin**, **Lab staff** and
+  **Block account**. A department's Admins run that department: they make its lab staff and block
+  accounts, manage its rooms, equipment and timetable, and approve bookings.
+- Every Admin also has **Departments**: every department at a glance, adding or renaming a department,
+  and making an Admin account for any department. Changing, moving, turning off or deleting **another
+  Admin's** account is a request: nothing changes until that Admin approves it, on their home page or
+  with the Approve / Decline buttons we email them (only to a connected email). A request nobody answers
+  ends after 7 days. An Admin changes their own account on My account, and uses "Forgot your password?"
+  when they forget it.
+- The first Admin (or a way back in when no Admin can log in) is made on the server:
+  `php artisan admin:make "Juan Dela Cruz" someone@gmail.com --department=bscpe`; it asks for a starting
   password, which the person replaces at the first login.
+- Lab staff and Admins have **Records**: the department's activity log (every booking made, and who
+  approved, rejected, handed out, marked returned or a no-show, cancelled or moved it, and why), every
+  room booking and every item booked, with filters and a **Download for Excel** (CSV) of every matching row.
 - Admins make the block accounts and lab staff accounts on the **Accounts** page, with a starting
   password they give to the person. The person picks their own password at the first login.
   Deleting an account that has bookings turns it off instead, so its history stays.
@@ -239,20 +248,23 @@ reminders already sent), and `timetable_drafts` and `timetable_backups` (a new t
 progress, and the timetables it replaced). On the `sandbox` branch, `reservations` gained
 `rep_name` (the block's representative when it was booked) and `borrower_name` /
 `borrower_id_number` (who borrows the equipment), and `users.school_id` was removed.
+In December 2026, `account_change_requests` was added (an Admin's request to change another Admin's
+account, waiting for that Admin's answer), and `override_logs` also records approvals, rejections and a
+block's own cancelling, so Records can show every change to a booking.
 
 Laravel also keeps a few tables of its own: `migrations`, `sessions` (who is logged in),
 `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`.
 
 ### Adding a department
 
-**On the site:** the College admin opens **Departments → + Add a department**, types its name, and then
+**On the site:** any Admin opens **Departments → + Add a department**, types its name, and then
 gives it an Admin. The department starts empty, with the usual booking rules; its Admin adds the rooms,
 timetable, equipment and accounts.
 
 **With a file** (when you already have the whole timetable as data): copy
 `database/seeders/ExampleDepartmentSeeder.php` and follow the steps at the top of that file. It ends
 with one command, e.g. `php artisan db:seed --class=EceSeeder`. The department then shows on the
-College admin's Departments page too (the `accounts()` list in the seeder can stay empty).
+Departments page too (the `accounts()` list in the seeder can stay empty).
 
 ## Folders
 

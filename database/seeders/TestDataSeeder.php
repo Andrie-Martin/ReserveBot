@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\ClassSchedule;
 use App\Models\Department;
 use App\Models\Equipment;
+use App\Models\OverrideLog;
 use App\Models\Reservation;
 use App\Models\Room;
 use App\Models\Section;
@@ -67,6 +68,15 @@ class TestDataSeeder extends Seeder
             $this->items($bscpe, ['Projector', 'Projector Power Cord', 'HDMI Cable']),
             ['qty_requested' => 1],
         );
+        // The approval, as it appears in the booking's History and on Records
+        OverrideLog::create([
+            'reservation_id' => $booking->id,
+            'changed_by' => $admin->id,
+            'action' => 'StatusChanged',
+            'old_value' => ['status' => 'Pending'],
+            'new_value' => ['status' => 'Confirmed'],
+            'reason' => 'Approved',
+        ]);
 
         // (b) BSCPE 3-1 (representative: Maria) asks for a free slot for a make-up class. Waiting for approval.
         $makeUp = Reservation::create([

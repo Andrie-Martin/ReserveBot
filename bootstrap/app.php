@@ -44,12 +44,14 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // An emailed link that expired or was cut short: "connect your email", or a class's
-        // face-to-face buttons (Phase 10), which work until the class ends
+        // An emailed link that expired or was cut short: "connect your email", a class's face-to-face buttons
+        // (Phase 10), which work until the class ends, or the buttons of a request to change an Admin's account
         $exceptions->render(fn (InvalidSignatureException $e, Request $request) => response()->view('auth.email_link', [
             'ok' => false,
-            'message' => $request->is('class-check/*')
-                ? 'This link has expired (it works until the class ends) or isn’t complete. Block accounts can also answer on their home page.'
-                : 'This link has expired or isn’t complete. Log in and send a new one from My account.',
+            'message' => match (true) {
+                $request->is('class-check/*') => 'This link has expired (it works until the class ends) or isn’t complete. Block accounts can also answer on their home page.',
+                $request->is('account-requests/*') => 'This link has expired (a request ends after 7 days without an answer) or isn’t complete. Nothing was changed. Waiting requests are also on your home page.',
+                default => 'This link has expired or isn’t complete. Log in and send a new one from My account.',
+            },
         ], 403));
     })->create();

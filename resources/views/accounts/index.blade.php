@@ -109,6 +109,9 @@
                   <a class="row-edit" href="{{ route('accounts.edit', $person) }}">Edit<span class="sr-only"> {{ $person->displayName() }}</span></a>
                 @elseif ($person->is($admin))
                   <a class="row-edit" href="{{ route('account') }}">My account</a>
+                @elseif ($person->role === 'admin')
+                  {{-- Another Admin: changes are requests they approve (Departments) --}}
+                  <a class="row-edit" href="{{ route('admins.show', $person) }}">Edit<span class="sr-only"> {{ $person->displayName() }}</span></a>
                 @endif
               </td>
             </tr>
@@ -117,7 +120,7 @@
       </table>
     @endif
     @if ($title === 'Admins')
-      <p class="hint">Admin accounts are made and looked after by the College admin, not here.</p>
+      <p class="hint">Admin accounts are made on <a href="{{ route('departments.index') }}">Departments</a>. Changing another Admin’s account is a request they approve.</p>
     @endif
     </div>
   @endforeach

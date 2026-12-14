@@ -10,9 +10,9 @@ use Tests\Concerns\UsesDisposableDatabase;
 use Tests\TestCase;
 
 /**
- * A department the College admin just added is empty. Its Admin (and lab staff) are asked, on their home page, to
+ * A department an Admin just added (Departments) is empty. Its Admin (and lab staff) are asked, on their home page, to
  * add what it needs: rooms, the timetable and block accounts (needed), equipment and lab staff accounts (optional).
- * The card goes away once the needed steps are done, and the College admin sees what is still missing.
+ * The card goes away once the needed steps are done, and Departments shows every Admin what is still missing.
  * Database-backed: see Tests\Concerns\UsesDisposableDatabase.
  */
 class DepartmentSetupTest extends TestCase
@@ -148,25 +148,29 @@ class DepartmentSetupTest extends TestCase
         $this->assertFalse(DepartmentSetup::fromCounts($counts[$this->new->id])['complete']);
     }
 
-    public function test_the_college_admin_sees_which_departments_are_not_set_up_yet(): void
+    public function test_departments_shows_every_admin_which_departments_are_not_set_up_yet(): void
     {
-        $college = User::create(['department_id' => null, 'role' => 'college_admin', 'name' => 'CEA College Admin',
-            'email' => 'college.'.uniqid().'@gmail.com', 'password' => 'Starting123', 'is_active' => true, 'must_change_password' => false]);
-        $college->forceFill(['email_verified_at' => now()])->save();
+        // An Admin of another (complete) department looks at Departments
+        $other = $this->makeDepartment('Set Up Test Department');
+        $room = $this->makeRoom($other);
+        $block = $this->makeBlock();
+        $this->giveBlockAClass($other, $block, $room);
+        $this->makeAccount($other, 'rep', ['section_id' => $block->id]);
+        $otherAdmin = $this->makeAccount($other, 'admin', ['name' => 'Other Dept Admin']);
 
-        $this->signedInAs($college)->get('/college')->assertOk()
+        $this->signedInAs($otherAdmin)->get('/departments')->assertOk()
             ->assertSee('Still to set up: rooms, the timetable and block accounts.');
-        $this->get('/college/departments/'.$this->new->id)->assertOk()
+        $this->get('/departments/'.$this->new->id)->assertOk()
             ->assertSee('This department isn’t set up yet. Still to add: rooms, the timetable and block accounts.');
 
         $room = $this->makeRoom($this->new);
         $block = $this->makeBlock();
         $this->giveBlockAClass($this->new, $block, $room);
-        $this->get('/college')->assertOk()->assertSee('Still to set up: block accounts.');
+        $this->get('/departments')->assertOk()->assertSee('Still to set up: block accounts.');
 
         $this->makeAccount($this->new, 'rep', ['section_id' => $block->id]);
-        $this->get('/college')->assertOk()->assertDontSee('Still to set up');
-        $this->get('/college/departments/'.$this->new->id)->assertOk()->assertDontSee('isn’t set up yet');
+        $this->get('/departments')->assertOk()->assertDontSee('Still to set up');
+        $this->get('/departments/'.$this->new->id)->assertOk()->assertDontSee('isn’t set up yet');
     }
 
     public function test_the_missing_steps_read_as_a_plain_list(): void

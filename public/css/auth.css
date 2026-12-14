@@ -154,3 +154,14 @@
   .rb-auth-login__content::before { inset: -3.9rem 0 auto; height: 7rem; }
 }
 @media (max-width: 23.999rem) { .rb-auth-login__content > .rb-auth-login__card { margin-inline: .25rem; } }
+
+/* The page behind the Approve / Decline buttons of an emailed request to change an Admin's account (account_requests/email). */
+.rb-consent__kicker { margin: 0 0 var(--rb-space-2); font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; color: var(--rb-color-maroon); }
+.rb-consent__request { padding: var(--rb-space-4); border: var(--rb-border-width) solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); overflow-wrap: anywhere; }
+.rb-consent__request p { margin: 0; }
+.rb-consent__request ul { margin: var(--rb-space-2) 0; padding-left: var(--rb-space-6); }
+.rb-consent__request li { margin: var(--rb-space-1) 0; }
+.rb-consent__when, .rb-consent__hint { color: var(--rb-text-secondary); font-size: var(--rb-text-small); }
+.rb-consent__hint, .rb-consent__state { margin: 0; overflow-wrap: anywhere; }
+.rb-consent__buttons { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); margin: 0; }
+.rb-consent__buttons .rb-button { flex: 1 1 8rem; }

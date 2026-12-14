@@ -33,13 +33,7 @@
   $workspace = $me && ! $settingUp;
   $representative = $workspace && $me->role === 'rep';
   $navigation = [];
-  $collegeAdmin = $workspace && $me->isCollegeAdmin();
-  if ($collegeAdmin) {
-      // College-wide, with no department: only the departments and their Admin accounts
-      $navigation = [
-          ['label' => 'Departments', 'mobile' => 'Departments', 'icon' => 'accounts', 'href' => route('college.home'), 'active' => request()->routeIs('college.*')],
-      ];
-  } elseif ($workspace) {
+  if ($workspace) {
       $navigation = [
           ['label' => 'Home', 'mobile' => 'Home', 'icon' => 'home', 'href' => url('/'), 'active' => request()->routeIs('rep.home', 'staff.home', 'admin.home')],
           ['label' => 'Free rooms', 'mobile' => 'Rooms', 'icon' => 'rooms', 'href' => route('rooms'), 'active' => request()->routeIs('rooms')],
@@ -55,17 +49,20 @@
           // On an error page (booking not found) the route still holds the number from the address, not a booking.
           $openBooking = request()->route('reservation');
           $bookingSection = $onBooking
-              ? (in_array($bookingFrom, ['requests', 'today'], true) ? $bookingFrom : ($openBooking instanceof Reservation && $openBooking->status === 'Pending' ? 'requests' : 'today'))
+              ? (in_array($bookingFrom, ['requests', 'today', 'records'], true) ? $bookingFrom : ($openBooking instanceof Reservation && $openBooking->status === 'Pending' ? 'requests' : 'today'))
               : null;
           // One department-scoped query; the same links serve desktop and mobile.
           $waitingCount = Reservation::waitingCountFor($me);
           $equipmentActive = request()->routeIs('manage.equipment*', 'manage.categories*');
           $navigation[] = ['label' => 'Today', 'icon' => 'today', 'href' => route('today'), 'active' => request()->routeIs('today') || $bookingSection === 'today'];
           $navigation[] = ['label' => 'Requests', 'icon' => 'requests', 'href' => route('requests'), 'active' => request()->routeIs('requests') || $bookingSection === 'requests', 'count' => $waitingCount];
+          $navigation[] = ['label' => 'Records', 'icon' => 'records', 'href' => route('records'), 'active' => request()->routeIs('records*') || $bookingSection === 'records'];
           $navigation[] = ['label' => 'Manage rooms', 'icon' => 'manage', 'href' => route('manage.rooms'), 'active' => request()->routeIs('manage.*') && ! $equipmentActive];
           $navigation[] = ['label' => 'Equipment', 'icon' => 'equipment', 'href' => route('manage.equipment'), 'active' => $equipmentActive];
           if ($me->role === 'admin') {
               $navigation[] = ['label' => 'Accounts', 'icon' => 'accounts', 'href' => route('accounts.index'), 'active' => request()->routeIs('accounts.*')];
+              // Every department and its Admins (another Admin's page belongs here too)
+              $navigation[] = ['label' => 'Departments', 'icon' => 'departments', 'href' => route('departments.index'), 'active' => request()->routeIs('departments.*', 'admins.*')];
           }
       }
   }

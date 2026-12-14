@@ -9,13 +9,12 @@ const origin = 'http://reservebot.test';
 const types = { css: 'text/css', js: 'text/javascript', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' };
 
 // pathname -> route name, per role. Mirrors the real routes the shell cares about.
-const shared = { '/rooms': 'rooms', '/today': 'today', '/requests': 'requests', '/manage/rooms': 'manage.rooms', '/manage/timetable': 'manage.timetable', '/manage/equipment': 'manage.equipment', '/account': 'account' };
+const shared = { '/rooms': 'rooms', '/today': 'today', '/requests': 'requests', '/records': 'records', '/manage/rooms': 'manage.rooms', '/manage/timetable': 'manage.timetable', '/manage/equipment': 'manage.equipment', '/account': 'account' };
 const sites = {
   rep: { role: 'rep', pages: { '/': 'rep.home', '/rooms': 'rooms', '/book': 'book', '/my-bookings': 'bookings.mine', '/my-bookings/9': 'bookings.show', '/account': 'account' } },
   staff: { role: 'lab_staff', pages: { ...shared, '/': 'staff.home' } },
-  admin: { role: 'admin', pages: { ...shared, '/': 'admin.home', '/accounts': 'accounts.index' } },
+  admin: { role: 'admin', pages: { ...shared, '/': 'admin.home', '/accounts': 'accounts.index', '/departments': 'departments.index' } },
   guest: { role: 'guest', pages: { '/login': 'login' } },
-  college: { role: 'college_admin', pages: { '/college': 'college.home', '/account': 'account' } },
 };
 const cache = new Map();
 function render(siteKey, key) {

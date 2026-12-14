@@ -1,5 +1,5 @@
 {{-- "Set up your department": shown on the Admin's and lab staff's home page while the department is missing something
-     it needs before its blocks can book (App\Services\DepartmentSetup). A department the College admin just added
+     it needs before its blocks can book (App\Services\DepartmentSetup). A department just added on Departments
      starts empty, so this is how its Admin is asked for the rooms, timetable, equipment and accounts. Needs $setup and $user. --}}
 @php
   $neededTotal = collect($setup['steps'])->where('needed', true)->count();
