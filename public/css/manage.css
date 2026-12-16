@@ -404,3 +404,9 @@
   .rb-manage .acct-table td.col-mid, .rb-manage .acct-table td.acct-edit { text-align: left; }
   .rb-manage .acct-table td.col-action > a { width: 6rem; margin-inline: 0; }
 }
+
+/* Filter checkboxes: the whole label is a 44px tap area on phones and touch screens. */
+@media (max-width: 40rem), (pointer: coarse) {
+  .rb-manage label.check { min-height: 2.75rem; }
+  .rb-manage label.check input { width: 1.375rem; height: 1.375rem; }
+}

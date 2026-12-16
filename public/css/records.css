@@ -49,3 +49,8 @@
   .rb-records .records-table tbody td .records-sub { display: inline; margin: 0 0 0 var(--rb-space-1); }
   .rb-records .records-table tbody td .records-text, .rb-records .records-table tbody td .records-why { display: inline; }
 }
+
+/* Booking links: a comfortable tap target on phones and touch screens. */
+@media (max-width: 40rem), (pointer: coarse) {
+  .rb-records .records-id a { display: inline-flex; align-items: center; min-height: 2rem; padding-inline: var(--rb-space-2); }
+}
