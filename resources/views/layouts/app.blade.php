@@ -73,6 +73,9 @@
   @include('layouts.partials.header')
   @if ($workspace)
     @include('layouts.partials.navigation')
+    @unless ($representative)
+      @include('layouts.partials.quick-navigation')
+    @endunless
   @endif
   <div class="rb-shell__content" @if ($workspace) role="region" aria-label="Page content" tabindex="0" @endif>
     @if ($workspace && ! $me->hasConnectedEmail() && ! request()->routeIs('account'))

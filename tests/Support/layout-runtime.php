@@ -101,7 +101,8 @@ function layoutContracts(): int
                 $check($queries[0][1] === ['Pending', 73], 'Waiting count must retain Pending and department bindings');
                 $check(str_contains($queries[0][0], 'exists') && str_contains($queries[0][0], 'users'), 'Waiting query relationship lost');
             }
-            $check($x->query('//span[contains(@class,"rb-nav-item__count")]')->length === ($staff && $waiting ? 1 : 0), 'Waiting count display');
+            $check($x->query('//span[contains(@class,"rb-nav-item__count")]')->length === ($staff && $waiting ? 2 : 0), 'Waiting count display in the sidebar and the phone quick bar');
+            $check($x->query('//nav[@aria-label="Quick"]//a')->length === ($staff ? 3 : 0) && $x->query('//nav[@aria-label="Quick"]//button[@aria-controls="rb-account-controls rb-navigation"]')->length === ($staff ? 1 : 0), $role.' phone quick bar: Today, Requests, Rooms and a More button only for Lab staff and Admins');
             $check(! str_contains($html, '<script>unsafe'), 'User name escaped');
             $check($x->query('//form[@method="post" and @action="'.route('logout').'"]')->length === ($role === 'guest' ? 0 : 1), 'One native logout form');
             if ($role !== 'guest') {
@@ -157,8 +158,8 @@ function layoutContracts(): int
     ];
     foreach ($activeCases as [$role, $route, $destination]) {
         $x = foundationsDocument(layoutRender($role, ['route' => $route]));
-        $check($x->query('//nav//a[@aria-current="page"]')->length === 1, 'Exactly one active item '.$route);
-        $check($x->evaluate('string(//nav//a[@aria-current="page"]/@href)') === route($destination), 'Active destination '.$route);
+        $check($x->query('//nav[@aria-label="Main"]//a[@aria-current="page"]')->length === 1, 'Exactly one active item '.$route);
+        $check($x->evaluate('string(//nav[@aria-label="Main"]//a[@aria-current="page"]/@href)') === route($destination), 'Active destination '.$route);
     }
     foreach (['account', 'password.edit'] as $route) {
         $x = foundationsDocument(layoutRender('rep', ['route' => $route, 'photo' => 'example.jpg']));
