@@ -185,3 +185,8 @@
   .rb-requests__item { grid-template-columns: minmax(0, 1fr); }
   .rb-requests__actions { grid-column: 1; grid-row: auto; margin-top: var(--rb-space-2); }
 }
+
+/* The rep bottom tab bar (layout.css) already offers these shortcuts. */
+@media (max-width: 79.999rem), (max-height: 39.499rem) { .rb-shell--rep .rb-dashboard__shortcuts { display: none; } }
+.rb-dashboard__attention-more > summary { display: flex; align-items: center; min-height: var(--rb-control-height); margin-top: var(--rb-space-2); font-weight: var(--rb-weight-semibold); color: var(--rb-color-maroon); cursor: pointer; }
+.rb-dashboard__attention-more[open] > summary { margin-bottom: var(--rb-space-2); }

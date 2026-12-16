@@ -183,7 +183,7 @@ button.rb-availability__off:hover { background: var(--rb-neutral-bg); color: var
 /* Phones: the three keys share one line (smaller swatch, tighter gaps); a label never breaks mid-phrase, so if they ever do not fit they wrap whole. */
 .rb-availability__keys li { white-space: nowrap; }
 @media (max-width: 40rem) {
- .rb-availability__keys { justify-content: space-between; gap: var(--rb-space-1) var(--rb-space-2); font-size: .6875rem; }
+ .rb-availability__keys { justify-content: space-between; gap: var(--rb-space-1) var(--rb-space-2); font-size: var(--rb-text-caption); }
  .rb-availability__keys li { gap: var(--rb-space-1); }
  .rb-availability__key { width: .75rem; }
 }
@@ -219,10 +219,10 @@ button.rb-availability__off:hover { background: var(--rb-neutral-bg); color: var
 
 /* Phase 03B: prototype hierarchy. Presentation only; server data, URLs, forms and the shared timeline
    coordinate system are unchanged. Indents use padding inside boxes so no pinned box edge moves. */
-.rb-availability__kicker { margin: 0 0 var(--rb-space-1); line-height: 1.2; font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; color: var(--rb-color-maroon); }
+.rb-availability__kicker { margin: 0 0 var(--rb-space-1); line-height: 1.2; font-size: var(--rb-text-caption); font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; color: var(--rb-color-maroon); }
 .rb-availability h1 { letter-spacing: -.03em; }
 .rb-availability__cal-intro .rb-availability__muted { margin-top: var(--rb-space-1); }
-.rb-availability .rb-availability__eyebrow { margin: 0 0 var(--rb-space-1); font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; }
+.rb-availability .rb-availability__eyebrow { margin: 0 0 var(--rb-space-1); font-size: var(--rb-text-caption); font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; }
 .rb-availability__day-card h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); font-size: 1.3125rem; letter-spacing: -.02em; text-wrap: balance; }
 .rb-availability__results, .rb-availability__error, .rb-availability__notice { padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid currentColor; font-size: var(--rb-text-small); }
 .rb-availability__notice { border-color: var(--rb-border-warm); }
@@ -264,10 +264,10 @@ button.rb-availability__off:hover { background: var(--rb-neutral-bg); color: var
 .rb-availability__calendar td { border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
 .rb-availability .st-past, .rb-availability .st-later, .rb-availability .st-closed, .rb-availability td.rb-availability__out { background: var(--rb-neutral-bg); }
 .rb-availability td.rb-availability__selected { background: var(--rb-surface-active); }
-.rb-availability__calendar th { font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .04em; color: var(--rb-text-secondary); border-radius: var(--rb-radius-control); }
+.rb-availability__calendar th { font-size: var(--rb-text-caption); font-weight: var(--rb-weight-bold); letter-spacing: .04em; color: var(--rb-text-secondary); border-radius: var(--rb-radius-control); }
 .rb-availability__cell { min-height: var(--rb-control-height); gap: .125rem; padding: .375rem var(--rb-space-2); }
 .rb-availability__daynum { font-size: .8125rem; font-weight: var(--rb-weight-bold); }
-.rb-availability__event-count { font-size: .6875rem; }
+.rb-availability__event-count { font-size: var(--rb-text-caption); }
 /* Event details: centred empty state. */
 .rb-availability__event-prompt { border: 1px dashed var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); padding: var(--rb-space-6) var(--rb-space-4); font-size: var(--rb-text-small); }
 /* Agenda: one line per entry on wide screens (time, title, status, action), wrapping below. */
@@ -293,8 +293,8 @@ button.rb-availability__off:hover { background: var(--rb-neutral-bg); color: var
   .rb-availability__cell { padding-inline: var(--rb-space-1); }
   .rb-availability__calendar th { padding-inline: 0; letter-spacing: 0; white-space: nowrap; }
   .rb-availability__daynum { white-space: nowrap; }
-  .rb-availability__daynote { font-size: .6875rem; overflow-wrap: normal; }
-  .rb-availability__mon { display: block; font-size: .6875rem; }
+  .rb-availability__daynote { font-size: var(--rb-text-caption); overflow-wrap: normal; }
+  .rb-availability__mon { display: block; font-size: var(--rb-text-caption); }
 }
 
 /* QA follow-up: the seven day columns share about 256px at 320px, so a 44px-wide target per column is impossible. Give the
