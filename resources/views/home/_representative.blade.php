@@ -56,10 +56,20 @@
     @if ($attention->isNotEmpty())
       <h3>Unanswered and today's meetings ({{ $attention->count() }})</h3>
       <ul class="mlist meet-list" data-meetings="attention">
-        @foreach ($attention as $m)
+        @foreach ($attention->take(3) as $m)
           @include('home._meeting')
         @endforeach
       </ul>
+      @if ($attention->count() > 3)
+        <details class="rb-dashboard__attention-more">
+          <summary>Show all {{ $attention->count() }}</summary>
+          <ul class="mlist meet-list" data-meetings="attention-rest">
+            @foreach ($attention->slice(3) as $m)
+              @include('home._meeting')
+            @endforeach
+          </ul>
+        </details>
+      @endif
     @endif
     @if ($otherMeetings->isNotEmpty())
       <div class="rb-dashboard__preview" data-meetings="other">
