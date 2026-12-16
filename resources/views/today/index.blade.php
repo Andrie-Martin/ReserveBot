@@ -98,8 +98,7 @@
       @elseif (session('class_marked') && session('problem'))
         <p class="error" role="alert">{{ session('problem') }}</p>
       @endif
-      {{-- On phones the list scrolls inside its own box (the page links stay under it) --}}
-      <div class="class-scroll" role="region" aria-label="Classes on {{ $date->format('l, F j') }}" tabindex="0">
+      <div class="class-scroll">
       <table class="mtable class-table">
         <thead>
           <tr><th>Time</th><th>Room</th><th>Class</th><th>Face-to-face?</th><th><span class="sr-only">Mark</span></th></tr>
