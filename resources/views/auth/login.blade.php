@@ -18,6 +18,9 @@
       @if (session('status'))
   <x-ui.alert tone="success" role="status">{{ session('status') }}</x-ui.alert>
 @endif
+      @if (session('login_required'))
+  <x-ui.alert tone="warning" role="status">{{ session('login_required') }}</x-ui.alert>
+@endif
       <form method="post" action="{{ route('login') }}" class="rb-stack rb-auth-form">
         @csrf
         <x-ui.field field-id="email" label="Email address" :error="$errors->getBag('default')->first('email')">

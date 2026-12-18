@@ -35,6 +35,7 @@ class AdminChangeRequestsTest extends TestCase
     {
         parent::setUp();
         $this->startDisposableDatabase();
+        config(['mail.default' => 'smtp']);     // notifications are faked; "We emailed them" is only said for a mailer that delivers
         $this->travelTo(CarbonImmutable::parse('2026-11-09 08:00', 'Asia/Manila'));
         $this->cpe = $this->makeDepartment('Computer Engineering Test Department');
         $this->ece = $this->makeDepartment('Electronics Engineering Test Department');
@@ -341,6 +342,28 @@ class AdminChangeRequestsTest extends TestCase
             ->assertRedirect('/departments/'.$this->ece->id)->assertSessionHas('status', fn ($message) => str_contains($message, 'Asked Dana Admin to approve'));
         $this->assertSame('move', $this->waiting($dana)->action);
         $this->assertSame($this->cpe->id, $dana->fresh()->department_id);
+    }
+
+    public function test_the_only_admin_who_can_log_in_is_not_moved_away_from_their_department(): void
+    {
+        $solo = $this->makeAccount($this->ece, 'admin', ['name' => 'Solo Admin']);
+
+        $this->signedInAs($this->ana)->put('/admins/'.$solo->id.'/department', ['department_id' => $this->cpe->id])
+            ->assertSessionHasErrorsIn('move', 'department_id');
+        $this->post('/departments/'.$this->cpe->id.'/admins/move', ['account_id' => $solo->id])
+            ->assertSessionHasErrorsIn('move', 'account_id');
+        $this->assertSame(0, AccountChangeRequest::where('target_id', $solo->id)->count());
+
+        // Not the only one anymore: asking works
+        $this->makeAccount($this->ece, 'admin');
+        $this->put('/admins/'.$solo->id.'/department', ['department_id' => $this->cpe->id])->assertSessionHasNoErrors();
+        $request = $this->waiting($solo);
+
+        // The other one is turned off before the answer: approving no longer moves them
+        User::where('department_id', $this->ece->id)->whereKeyNot($solo->id)->update(['is_active' => false]);
+        $this->signedInAs($solo)->post('/account-requests/'.$request->id.'/approve')
+            ->assertSessionHas('problem', fn ($m) => str_contains($m, 'the only Admin of the '.$this->ece->name));
+        $this->assertSame($this->ece->id, $solo->fresh()->department_id);
     }
 
     public function test_requests_are_checked_again_when_approved(): void

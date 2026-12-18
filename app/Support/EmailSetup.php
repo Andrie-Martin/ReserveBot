@@ -19,6 +19,14 @@ final class EmailSetup
     {
         return 'This site isn’t delivering email. Welcome links, reminders and approval emails are only written to a log file (MAIL_MAILER='
             .config('mail.default').'), so nobody receives them. Each person’s “Email connected” status is separate and only shows their address. '
-            .'Set up a real mail service to deliver messages: see the README, “Email”.';
+            .'Ask whoever runs this site to set up email delivery.';
+    }
+
+    /** The tail of a success message: said only when the email really went out, not when it was only written to the log */
+    public static function sentNote(string $address, string $what): string
+    {
+        return self::sends()
+            ? ' We emailed '.$address.' a link to connect '.$what.'.'
+            : ' Email isn’t being delivered on this site, so nothing was sent to '.$address.'. They can send the link from My account.';
     }
 }

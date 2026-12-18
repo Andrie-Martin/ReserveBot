@@ -161,6 +161,13 @@ class User extends Authenticatable
         ]);
     }
 
+    /** An Admin who can log in and is the only one in their department: moving them away leaves it with nobody to run it */
+    public function isOnlyActiveAdmin(): bool
+    {
+        return $this->role === 'admin' && $this->is_active
+            && ! static::where('department_id', $this->department_id)->where('role', 'admin')->where('is_active', true)->whereKeyNot($this->id)->exists();
+    }
+
     /** Emails the connect link (with a welcome for new accounts). False if the email couldn't be sent. */
     public function sendConnectEmail(bool $welcome = false): bool
     {

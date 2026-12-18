@@ -74,7 +74,7 @@ No Node.js or `npm install` needed.
 |---|---|
 | Start the website | `php artisan serve` (stop it with `Ctrl+C`) |
 | Rebuild the database from scratch (deletes everything and reloads the test data) | `php artisan migrate:fresh --drop-views --seed` |
-| Check that the website can reach the database | open http://localhost:8000/test-db |
+| Check that the website can reach the database | open http://localhost:8000/test-db (only works when `APP_ENV=local`; online it answers “not found”) |
 | Run the automatic tests | `php artisan test` (the database-backed login, availability and management suites are skipped in this run) |
 | Run every test, including those database-backed suites, on a throwaway database | `tests/Support/run-db-tests.sh` (needs Docker; starts its own database with a throwaway key and password, needs no `.env`, and aborts unless the application resolves to that database) |
 
@@ -311,7 +311,7 @@ visitor's real address from it instead.
 Only exact addresses or ranges work (commas between several). `*` ("trust everyone") is refused on purpose: with it
 anyone could fake their address and get around the lockout. Leave the setting empty while the site is only on your PC.
 
-Also before going online: set `APP_DEBUG=false` and `APP_URL` to the real address, and remove or protect `/test-db`.
+Also before going online: set `APP_DEBUG=false` and `APP_URL` to the real address, and set `APP_ENV=production` (that turns `/test-db` off).
 
 ## Install as an app
 
