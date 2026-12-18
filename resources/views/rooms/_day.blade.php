@@ -2,7 +2,6 @@
 <section class="rb-card rb-availability__day-card" id="day" aria-labelledby="day-title">
   <div class="rb-availability__day-head">
     <div>
-      <p class="rb-availability__eyebrow">Rooms on</p>
       <h2 id="day-title">{{ $date->format('l, F j') }}@if ($date->isToday()) <span class="rb-availability__todaytag">Today</span>@endif</h2>
     </div>
     <div class="rb-availability__daynav">

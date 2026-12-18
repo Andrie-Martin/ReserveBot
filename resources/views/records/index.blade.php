@@ -21,7 +21,6 @@
 @endphp
 <section class="card manage-card rb-booking rb-manage rb-records rb-ui">
   <header class="rb-booking__intro">
-    <p class="rb-booking__kicker">{{ $user->roleLabel() }}</p>
     <h1>Records</h1>
     <p class="muted">Every booking of {{ $user->department->name }}: which rooms and equipment were booked, by which block, and everything that happened to each booking since. Nothing here changes a booking.</p>
   </header>

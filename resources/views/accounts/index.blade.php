@@ -12,7 +12,6 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ $admin->roleLabel() }}</p>
   <h1>Accounts</h1>
   <p class="muted">Everyone in {{ $admin->department->name }} who can log in. You make and manage the block accounts and lab staff accounts; each one picks its own password the first time it logs in. A block account belongs to its block, with the block’s representative named on it.</p>
   </header>
@@ -57,7 +56,7 @@
     <div class="rb-booking__panel">
     <h2>{{ $title }} <span class="count">{{ $total($title, $people) }}</span></h2>
     @if ($people->isEmpty())
-      <p class="empty">None yet.</p>
+      <p class="empty">No {{ Str::lower($title) }} yet.</p>
     @else
       <table class="mtable acct-table">
         <colgroup><col class="c-name"><col class="c-context"><col class="c-status"><col class="c-edit"></colgroup>

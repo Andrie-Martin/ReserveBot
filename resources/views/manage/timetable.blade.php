@@ -13,7 +13,6 @@
 @php $inUse = $counts['classes'] + $counts['blocked']; @endphp
 <section class="card manage-card rb-booking rb-manage rb-tt rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Manage timetable</h1>
   @include('manage._tabs')
   @if (session('problem'))
@@ -66,7 +65,7 @@
       </p>
       <p class="hint">Started by {{ $draft->starter?->name ?? 'someone' }}, {{ $draft->created_at->format('M j, g:i A') }}@if ($draft->updated_at->gt($draft->created_at)) · last change by {{ $draft->updater?->name ?? 'someone' }}, {{ $draft->updated_at->format('M j, g:i A') }}@endif</p>
       <div class="tt-buttons">
-        <a class="btn-main" href="{{ route('manage.timetable.check') }}">Check and replace →</a>
+        <a class="btn-main" href="{{ route('manage.timetable.check') }}">Check and replace</a>
         <a class="btn-ghost" href="{{ route('manage.timetable.draft') }}">Change it on the site</a>
         <a class="btn-ghost" href="{{ route('manage.timetable.draft.download') }}">Download it</a>
       </div>
@@ -87,7 +86,7 @@
   <h2>{{ $draft ? 'Or start over' : 'Make a new timetable' }}</h2>
   <div class="tt-ways">
     <section class="tt-way">
-      <h3><span class="tt-num">1</span> Upload an Excel file</h3>
+      <h3>Upload an Excel file</h3>
       <ol class="tt-steps">
         <li><a href="{{ route('manage.timetable.download') }}">Download the template</a>: the timetable in use as {{ $canXlsx ? 'an Excel file' : 'a CSV file' }}, one row per class.</li>
         <li>Change it in Excel or Google Sheets: add, change or delete rows. Keep row 1 (the column names).</li>
@@ -106,7 +105,7 @@
       </form>
     </section>
     <section class="tt-way">
-      <h3><span class="tt-num">2</span> Change it on the site</h3>
+      <h3>Change it on the site</h3>
       <p>Start from a copy of the timetable in use. Add, change or delete classes day by day, and see each room’s week.</p>
       @if ($draft)
         <a class="btn-ghost" href="{{ route('manage.timetable.draft') }}">Continue the one in progress</a>
@@ -128,7 +127,7 @@
   <h2 id="backups">Backups</h2>
   <p class="muted">Each time the timetable is replaced, the one it replaced is saved here. Bringing one back works like a new timetable: you see what changes first, and the timetable in use is saved as a backup too.</p>
   @if ($backups->isEmpty())
-    <p class="empty">None yet. The first one is saved when the timetable is first replaced.</p>
+    <p class="empty">No backups yet. One is saved the first time the timetable is replaced.</p>
   @else
     <ul class="tt-backups">
       @foreach ($backups as $backup)

@@ -3,7 +3,7 @@
    untouched. The CSS-only row-type switch (.tt-class-only) stays in style.css. */
 .rb-tt { --tt-focus: var(--rb-focus-width) solid var(--rb-focus-color); }
 .rb-tt.tt-card { max-width: none; }
-.rb-tt .eyebrow { margin: 0; color: var(--rb-color-maroon); font-size: .75rem; font-weight: var(--rb-weight-bold); letter-spacing: .06em; text-transform: uppercase; }
+.rb-tt .eyebrow { margin: 0; color: var(--rb-text-secondary); font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); }
 .rb-tt .tt-tag { margin-left: var(--rb-space-1); padding: .0625rem var(--rb-space-2); border-radius: var(--rb-radius-pill); background: var(--rb-warning-bg); color: var(--rb-warning-text); font-size: .75rem; font-weight: var(--rb-weight-bold); letter-spacing: 0; text-transform: none; vertical-align: .125rem; }
 .rb-tt a.btn-main, .rb-tt button.btn-replace { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: var(--rb-control-height); padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-color-maroon); border-radius: var(--rb-radius-control); background: var(--rb-color-maroon); color: var(--rb-color-white); font: inherit; font-size: .8125rem; font-weight: var(--rb-weight-bold); text-decoration: none; cursor: pointer; }
 .rb-tt a.btn-main:hover, .rb-tt button.btn-replace:hover:not(:disabled) { background: var(--rb-color-deep); border-color: var(--rb-color-deep); }
@@ -57,9 +57,9 @@
 
 /* Two ways to make a new timetable. */
 .rb-tt .tt-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: var(--rb-space-4); margin-top: var(--rb-space-2); }
-.rb-tt .tt-way { min-width: 0; padding: var(--rb-space-4) 1.25rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-canvas); }
+/* Two alternatives in one panel, not two cards: the panel heading already carries the rule. */
+.rb-tt .tt-way { min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .rb-tt .tt-way h3 { display: flex; align-items: center; gap: var(--rb-space-2); margin: 0 0 var(--rb-space-2); font-size: 1rem; letter-spacing: -.02em; }
-.rb-tt .tt-num { display: inline-grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--rb-color-maroon); color: var(--rb-color-white); font-size: .8125rem; }
 .rb-tt .tt-way > p, .rb-tt .tt-steps { margin: 0 0 var(--rb-space-4); font-size: var(--rb-text-small); }
 .rb-tt .tt-steps { padding-left: 1.25rem; }
 .rb-tt .tt-steps li { margin-bottom: var(--rb-space-1); }
@@ -186,7 +186,7 @@
 @media (min-width: 40rem) { .rb-tt .tt-term { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rb-tt .tt-term-name { grid-column: 1 / -1; } }
 
 @media (max-width: 40rem) {
-  .rb-tt :is(.tt-now, .tt-draft, .tt-way, .tt-replace, .tt-final fieldset, .tt-box) { padding: var(--rb-space-4); }
+  .rb-tt :is(.tt-now, .tt-draft, .tt-replace, .tt-final fieldset, .tt-box) { padding: var(--rb-space-4); }
   .rb-tt .tt-weekpick { width: 100%; }
   .rb-tt .tt-weekpick select { flex: 1 1 8rem; }
   .rb-tt .tt-table, .rb-tt .tt-table tbody { display: block; }
@@ -211,7 +211,7 @@
 /* Narrow for the text size (a phone, or large text on a phone): the nested cards give up padding so forms and messages keep a readable column.
    rem breakpoints follow the browser's own text-size setting, so 22rem is 352px at 100% and 704px at 200%. */
 @media (max-width: 22rem) {
-  .rb-tt .rb-booking__panel, .rb-tt .add-box form, .rb-tt :is(.tt-now, .tt-draft, .tt-attention, .tt-way, .tt-replace, .tt-box) { padding: var(--rb-space-2); }
+  .rb-tt .rb-booking__panel, .rb-tt .add-box form, .rb-tt :is(.tt-now, .tt-draft, .tt-attention, .tt-replace, .tt-box) { padding: var(--rb-space-2); }
   .rb-tt .tt-final fieldset { padding: var(--rb-space-2); }
   .rb-tt .field-error, .rb-tt .error { padding: var(--rb-space-1) var(--rb-space-2); }
 }

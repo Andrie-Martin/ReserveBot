@@ -13,7 +13,6 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-    <p class="rb-booking__kicker">{{ $user->roleLabel() }}</p>
     <h1>Admins of {{ $department->name }}</h1>
     <p class="back"><a href="{{ route('departments.index') }}">‹ All departments</a></p>
     <p class="muted">The people who run this department in ReserveBot. An Admin makes the department’s lab staff and block accounts, manages its rooms, equipment and timetable, and approves bookings.</p>
@@ -90,7 +89,7 @@
   <div class="rb-booking__panel">
     <h2>Admins <span class="count">{{ $admins->count() }}</span></h2>
     @if ($admins->isEmpty())
-      <p class="empty">None yet. Use “+ Add an admin” above to make this department’s first Admin.</p>
+      <p class="empty">No Admins yet. Use “+ Add an admin” above to make this department’s first Admin.</p>
     @else
       <table class="mtable acct-table">
         <colgroup><col class="c-name"><col class="c-status"><col class="c-edit"></colgroup>

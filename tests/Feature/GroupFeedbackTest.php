@@ -429,7 +429,7 @@ final class GroupFeedbackTest extends TestCase
         // The empty state is unchanged.
         $empty = $this->as($this->person($this->department, 'rep', 'Empty Rep', null, true))->get(route('bookings.mine'))->assertOk()->getContent();
         $this->assertStringContainsString('Nothing coming up.', $empty);
-        $this->assertStringContainsString('None yet.', $empty);
+        $this->assertStringContainsString('No past or closed bookings yet.', $empty);
     }
 
     // ---- 5: safe Delete for rooms and equipment ------------------------------------------------------------------------

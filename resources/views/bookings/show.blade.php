@@ -26,8 +26,8 @@
   <div class="rb-booking__panel booking-summary">
   <div class="booking-head">
     <div>
-      <p class="eyebrow">Booking #{{ $reservation->id }} · {{ $reservation->needLabel() }}</p>
       <h1>{{ $reservation->purpose }}</h1>
+      <p class="eyebrow">Booking #{{ $reservation->id }} · {{ $reservation->needLabel() }}</p>
     </div>
     <span class="status-badge st-{{ strtolower($reservation->status) }}">{{ $reservation->statusLabel() }}</span>
   </div>
