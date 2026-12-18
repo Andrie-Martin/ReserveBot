@@ -4,8 +4,6 @@
 @section('main-class', 'rb-auth-main--login')
 @push('styles')
   <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
-  <link rel="stylesheet" href="{{ asset('css/login-mascot.css') }}?v={{ filemtime(public_path('css/login-mascot.css')) }}">
-  <script src="{{ asset('js/login-mascot.js') }}?v={{ filemtime(public_path('js/login-mascot.js')) }}" defer></script>
 @endpush
 
 @section('content')

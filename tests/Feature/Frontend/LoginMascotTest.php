@@ -31,16 +31,19 @@ final class LoginMascotTest extends TestCase
         $sidebar = $this->read('public/css/mascot.css');
         $this->assertStringNotContainsString('@keyframes', $sidebar);
         $this->assertStringNotContainsString('login-mascot', $sidebar.$this->read('public/js/mascot.js'));
-        $this->assertStringNotContainsString('login-mascot', $this->read('resources/views/layouts/app.blade.php'), 'loaded by the login page only');
+        $this->assertStringNotContainsString('login-mascot', $this->read('resources/views/layouts/app.blade.php'), 'loaded by the auth pages only');
     }
 
-    public function test_it_is_wired_into_the_login_page_only(): void
+    public function test_it_is_wired_into_the_auth_aside_and_login_card_only(): void
     {
+        // The banner mascot sits in the shared aside (login, forgot, reset), so the aside loads its assets for every page that shows it.
+        $aside = $this->read('resources/views/auth/_aside.blade.php');
+        $this->assertStringContainsString('css/login-mascot.css', $aside);
+        $this->assertStringContainsString('js/login-mascot.js', $aside);
+        $this->assertStringContainsString('rb-login-mascot--banner', $aside);
         $login = $this->read('resources/views/auth/login.blade.php');
-        $this->assertStringContainsString('css/login-mascot.css', $login);
-        $this->assertStringContainsString('js/login-mascot.js', $login);
+        $this->assertStringContainsString("@include('auth._aside')", $login);
         $this->assertStringContainsString('rb-login-mascot--card', $login);
-        $this->assertStringContainsString('rb-login-mascot--banner', $this->read('resources/views/auth/_aside.blade.php'));
         foreach (['forgot', 'reset', 'email_link'] as $other) {
             $this->assertStringNotContainsString('login-mascot', $this->read("resources/views/auth/{$other}.blade.php"));
         }
