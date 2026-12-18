@@ -867,3 +867,8 @@ button.btn-replace:disabled { background: #C4B5FD; cursor: not-allowed; }
   .rb-daynav-word { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .rb-daynav-step, .daynav .btn-ghost.rb-daynav-step { flex: 0 0 auto; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding-inline: 0; font-size: 20px; line-height: 1; }
 }
+
+/* Subtle brand tint instead of the default blue tap flash. */
+a, button, summary, [role="button"] { -webkit-tap-highlight-color: rgb(128 0 0 / .12); }
+/* Text links get a 24px minimum hit area (WCAG 2.2 AA 2.5.8) : padding on an inline box enlarges the hit area without changing line height. */
+a:not([class]), a.quiet, a.rb-link { padding-block: 4px; }
