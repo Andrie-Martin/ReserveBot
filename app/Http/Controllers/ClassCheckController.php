@@ -68,7 +68,8 @@ class ClassCheckController extends Controller
         $rep = $request->user();
         abort_unless($class->section_id !== null && $class->section_id === $rep->section_id, 404);
 
-        return $this->save($request, $class, $date, $rep, 'site');
+        // Back to the meetings card on the home page, where the result is shown and the next class waits, not the top of the page
+        return $this->save($request, $class, $date, $rep, 'site')->withFragment('face-to-face');
     }
 
     /** Lab staff or an admin answers for a class of their department (Today page) */

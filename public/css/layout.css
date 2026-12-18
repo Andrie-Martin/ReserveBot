@@ -115,3 +115,6 @@
 
 /* Touch devices: 44px navigation rows (the desktop sidebar keeps its compact 40px rows for pointers). */
 @media (pointer: coarse) { .rb-nav-item { min-height: var(--rb-control-height); } }
+
+/* My account reads as a link: visible label, underlined. */
+.rb-account__cta { color: var(--rb-color-maroon); font-size: var(--rb-text-caption); font-weight: var(--rb-weight-semibold); text-decoration: underline; }

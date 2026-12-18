@@ -17,7 +17,7 @@
   @endif
   @if ($r->status === 'InUse')
     <details class="return" @if ($returnBag->any()) open @endif>
-      <summary>Mark returned…</summary>
+      <summary>Return…</summary>
       <form method="post" action="{{ route('bookings.returned', $r) }}">
         @csrf
         <label for="note-{{ $r->id }}" class="field-label">Note <span class="optional">(optional: anything missing or damaged?)</span></label>

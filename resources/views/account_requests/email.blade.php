@@ -11,7 +11,6 @@
 @section('content')
 <x-ui.auth-card class="rb-auth-card--message rb-consent">
   <x-slot:heading>
-    <p class="rb-consent__kicker">Account request</p>
     <h1 class="rb-heading rb-heading--h1">Do you agree to this change?</h1>
   </x-slot:heading>
 

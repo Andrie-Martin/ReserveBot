@@ -13,8 +13,9 @@ Route::get('/webhook', [WebhookController::class, 'verify']);
 Route::post('/webhook', [WebhookController::class, 'receive']);
 
 // ---- Quick check that the website can reach the database (from Phase 2) ----
-// Works even when the database is down, so it can show the error.
+// Works even when the database is down, so it can show the error. Local only: it shows room data and error text.
 Route::get('/test-db', function () {
+    abort_unless(app()->environment('local'), 404);
     try {
         return response()->json([
             'databaseTime' => DB::selectOne('SELECT NOW() AS now')->now,

@@ -11,7 +11,6 @@
 @section('content')
 <section class="card requests-card rb-booking rb-ops rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Requests</h1>
   <p class="muted">Bookings waiting for approval, soonest first. Approving keeps the room and items for the rep; rejecting frees them. Lab staff and admins can both decide.</p>
   </header>
@@ -77,6 +76,9 @@
           @endif
           <div class="req-fact"><dt>Sent</dt><dd>{{ $r->created_at?->format('M j, g:i A') }}</dd></div>
         </dl>
+        @if ($r->room && ! $r->room->is_active && $end->isFuture())
+          <x-ui.alert tone="warning" role="status">This room is turned off. Move the booking to another room or cancel it.</x-ui.alert>
+        @endif
         <div class="req-actions">
           <form method="post" action="{{ route('bookings.approve', $r) }}">
             @csrf

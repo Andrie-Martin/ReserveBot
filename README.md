@@ -74,7 +74,7 @@ No Node.js or `npm install` needed.
 |---|---|
 | Start the website | `php artisan serve` (stop it with `Ctrl+C`) |
 | Rebuild the database from scratch (deletes everything and reloads the test data) | `php artisan migrate:fresh --drop-views --seed` |
-| Check that the website can reach the database | open http://localhost:8000/test-db |
+| Check that the website can reach the database | open http://localhost:8000/test-db (only works when `APP_ENV=local`; online it answers “not found”) |
 | Run the automatic tests | `php artisan test` (the database-backed login, availability and management suites are skipped in this run) |
 | Run every test, including those database-backed suites, on a throwaway database | `tests/Support/run-db-tests.sh` (needs Docker; starts its own database with a throwaway key and password, needs no `.env`, and aborts unless the application resolves to that database) |
 
@@ -311,7 +311,29 @@ visitor's real address from it instead.
 Only exact addresses or ranges work (commas between several). `*` ("trust everyone") is refused on purpose: with it
 anyone could fake their address and get around the lockout. Leave the setting empty while the site is only on your PC.
 
-Also before going online: set `APP_DEBUG=false` and `APP_URL` to the real address, and remove or protect `/test-db`.
+Also before going online: set `APP_DEBUG=false` and `APP_URL` to the real address, and set `APP_ENV=production` (that turns `/test-db` off).
+
+## Install as an app
+
+ReserveBot can be installed from the browser, so it opens full screen from the home screen or desktop like an app.
+There is nothing to build or download: the site offers it itself.
+
+- **Android (Chrome or Edge):** open the site, then tap **Install app** on the Home page (or in **My account**), or
+  use the browser menu, **Install app** / **Add to Home screen**.
+- **Desktop (Chrome or Edge):** click **Install app** on the Home page or **My account**, or the install icon at the
+  right end of the address bar.
+- **iPhone / iPad:** it must be **Safari**. Tap **Share**, then **Add to Home Screen**, then **Add**. Chrome and
+  other iPhone browsers cannot install apps; the page says so.
+
+Installing needs **HTTPS** (the Cloudflare tunnel provides it; `http://localhost` also counts as secure, so it works on
+the PC that runs the site). Over plain `http://` on a LAN address the browser offers no install.
+
+The installed app is tied to the address it was installed from. A `trycloudflare.com` quick-tunnel address changes
+every time the tunnel restarts, so an app installed from it stops working then; install again from the new address.
+For an install that lasts, use a **named Cloudflare tunnel** or your own domain.
+
+Offline, the app shows a short "You are offline" page with a Retry button. Pages and bookings are never saved on the
+phone, so nothing private stays behind on a shared device.
 
 ## Messenger bot (paused)
 

@@ -3,9 +3,9 @@
 .card.rb-booking { display: grid; gap: var(--rb-space-4); min-width: 0; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .rb-booking p { line-height: var(--rb-leading-body); }
 
-/* Intro block: same kicker / title / sub-line rhythm as /rep and /rooms. */
+/* Intro block: same title / sub-line rhythm as /rep and /rooms. */
 .rb-booking__intro { min-width: 0; }
-.rb-booking__kicker, .rb-booking .eyebrow { margin: 0 0 var(--rb-space-1); font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; color: var(--rb-color-maroon); }
+.rb-booking .eyebrow { margin: 0 0 var(--rb-space-1); font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); color: var(--rb-text-secondary); }
 .rb-booking h1 { margin: 0 0 var(--rb-space-2); font-size: var(--rb-text-h2); line-height: var(--rb-leading-heading); letter-spacing: -.03em; overflow-wrap: anywhere; }
 @media (min-width: 40.001rem) { .rb-booking__intro h1, .rb-booking .mine-head h1 { font-size: var(--rb-text-title); } }
 .rb-booking__intro .muted, .rb-booking .mine-head .muted { margin: var(--rb-space-1) 0 0; font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
@@ -32,7 +32,7 @@
 .rb-booking .success { padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid currentColor; border-radius: var(--rb-radius-control); background: var(--rb-success-bg); color: var(--rb-success-text); font-size: var(--rb-text-small); }
 .rb-booking .notice { margin: 0; padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid currentColor; border-radius: var(--rb-radius-control); background: var(--rb-warning-bg); color: var(--rb-warning-text); font-size: var(--rb-text-small); }
 .rb-booking .hint { margin: var(--rb-space-2) 0 0; font-size: .8125rem; color: var(--rb-text-secondary); }
-.rb-booking .empty { margin: 0; padding: var(--rb-space-4); border: 1px dashed var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
+.rb-booking .empty { margin: 0; padding: var(--rb-space-2) 0; font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
 
 /* Panels (the My bookings groups, booking detail blocks). */
 .rb-booking__panel, .rb-booking .review-box, .rb-booking .staff-box, .rb-booking .change-box { min-width: 0; padding: var(--rb-space-4) 1.25rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
@@ -84,7 +84,7 @@
 .rb-booking .room-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--rb-space-2) var(--rb-space-4); margin-top: var(--rb-space-2); }
 /* Unavailable rooms: an always-visible, compact table-like list (room | reason | time); it wraps to stacked lines on narrow screens. */
 .rb-booking .unavail { margin-top: var(--rb-space-4); padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
-.rb-booking .unavail__title { display: flex; align-items: center; gap: var(--rb-space-2); margin: 0; font-size: var(--rb-text-small); font-weight: var(--rb-weight-bold); color: var(--rb-text-primary); }
+.rb-booking .unavail__title { cursor: pointer; display: flex; align-items: center; gap: var(--rb-space-2); margin: 0; font-size: var(--rb-text-small); font-weight: var(--rb-weight-bold); color: var(--rb-text-primary); }
 .rb-booking .unavail__hint { margin: var(--rb-space-1) 0 var(--rb-space-2); font-size: .8125rem; color: var(--rb-text-secondary); }
 .rb-booking .unavail__list { margin: 0; padding: 0; list-style: none; }
 .rb-booking .unavail__row { display: grid; grid-template-columns: minmax(4.5rem, 6.5rem) minmax(0, 1fr) auto; align-items: baseline; gap: var(--rb-space-1) var(--rb-space-4); margin: 0; padding: var(--rb-space-2) 0; border-top: 1px solid var(--rb-border-warm); font-size: .8125rem; }
@@ -275,7 +275,7 @@
 .rb-booking .booking-summary .booking-head h1 { font-size: 1.375rem; line-height: var(--rb-leading-heading); overflow-wrap: anywhere; }
 .rb-booking .bfacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rb-space-4) var(--rb-space-6); margin: 0; padding: 0; border: 0; }
 .rb-booking .bfact { min-width: 0; }
-.rb-booking .bfact--note { grid-column: 1 / -1; padding: var(--rb-space-2) var(--rb-space-4); border-left: 3px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
+.rb-booking .bfact--note { grid-column: 1 / -1; padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
 .rb-booking .bfact dt { margin: 0 0 .125rem; font-size: var(--rb-text-caption); font-weight: var(--rb-weight-bold); letter-spacing: .04em; text-transform: uppercase; color: var(--rb-text-secondary); }
 .rb-booking .bfact dd { margin: 0; font-size: var(--rb-text-small); overflow-wrap: anywhere; }
 .rb-booking .bfact .who-cell { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--rb-space-2); }
@@ -303,7 +303,7 @@
 
 .rb-booking .change-panel.rb-reveal { display: none; box-sizing: border-box; gap: var(--rb-space-4); width: 100%; max-width: 52rem; margin: var(--rb-space-4) 0 0; padding: var(--rb-space-4) var(--rb-space-6) var(--rb-space-6); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
 .rb-booking .change-panel.rb-reveal.is-open, .rb-booking .change-panel.rb-reveal:target { display: grid; }
-.rb-booking .change-panel--cancel { border-color: color-mix(in srgb, var(--rb-danger-text) 35%, var(--rb-surface-panel)); border-left: 3px solid var(--rb-danger-text); }
+.rb-booking .change-panel--cancel { border-color: color-mix(in srgb, var(--rb-danger-text) 35%, var(--rb-surface-panel)); }
 .rb-booking .change-panel > h3 { margin: 0; font-size: var(--rb-text-h3); }
 .rb-booking .change-panel > * { min-width: 0; margin-block: 0; }
 /* Day and Room take a full row; From and To share one (side by side, as in booking step 1). */

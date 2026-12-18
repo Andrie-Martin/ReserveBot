@@ -81,7 +81,7 @@ const publicDir = path.resolve(__dirname, '../../public');
     await page.locator('nav a').last().focus();
     await resize({width:1279,height:844});
     assert.ok(await page.locator('nav a').last().isVisible());
-    assert.equal(await page.locator(':focus').textContent().then(s=>s.trim().replace(/\s+/g,' ')), 'Accounts');
+    assert.equal(await page.locator(':focus').textContent().then(s=>s.trim().replace(/\s+/g,' ')), 'Departments');
     checks.push('1279/1280 focus preserved in account/navigation; disappearing toggle focus transferred');
     // No JS fallback: all native account/logout and staff navigation remain reachable.
     const nojs = await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});

@@ -182,7 +182,6 @@ html .rb-ui select:not([multiple]):not([size]):disabled { background-image: none
 .rb-drawer:target:not([open]) { display: block; z-index: 70; box-shadow: -.5rem 0 2rem rgba(35, 32, 34, .2), 0 0 0 100vmax rgba(35, 32, 34, .45); }
 .rb-drawer[open], .rb-drawer:target:not([open]) { display: flex; flex-direction: column; }
 .rb-drawer__head { display: flex; align-items: center; justify-content: space-between; gap: var(--rb-space-2) var(--rb-space-4); padding: var(--rb-space-2) var(--rb-space-6) var(--rb-space-2); border-bottom: var(--rb-border-width) solid var(--rb-border-warm); background: var(--rb-surface-canvas); }
-.rb-drawer__kicker { margin: 0; color: var(--rb-color-maroon); font-size: var(--rb-text-caption); font-weight: var(--rb-weight-bold); letter-spacing: .06em; text-transform: uppercase; }
 .rb-drawer__head > div { min-width: 0; }
 .rb-drawer__title { margin: 0; font-size: var(--rb-text-h2); line-height: var(--rb-leading-heading); overflow-wrap: anywhere; }
 .rb-drawer__sub { margin: 0 0 var(--rb-space-4); color: var(--rb-text-muted); font-size: var(--rb-text-small); overflow-wrap: anywhere; }

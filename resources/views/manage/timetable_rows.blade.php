@@ -19,7 +19,6 @@
 @endphp
 <section class="card manage-card tt-card rb-booking rb-manage rb-tt rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>{{ $draft ? 'Edit new timetable' : 'View timetable in use' }}</h1>
   @include('manage._tabs')
   </header>
@@ -34,7 +33,7 @@
       <button type="submit" class="btn-small btn-outline">Undo the delete</button>
     </form>
   @endif
-  <p class="back"><a href="{{ route('manage.timetable') }}">← Timetable</a></p>
+  <p class="back"><a href="{{ route('manage.timetable') }}">‹ Timetable</a></p>
 
   <div class="tt-head">
     <div>
@@ -48,7 +47,7 @@
     </div>
     <div class="tt-buttons">
       @if ($editable)
-        <a class="btn-main" href="{{ route('manage.timetable.check') }}">Check and replace →</a>
+        <a class="btn-main" href="{{ route('manage.timetable.check') }}">Check and replace</a>
         <a class="btn-ghost" href="{{ route('manage.timetable.draft.download') }}">Download</a>
       @else
         <a class="btn-ghost" href="{{ route('manage.timetable.download') }}">Download</a>

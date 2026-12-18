@@ -11,7 +11,6 @@
 <section class="rb-auth-login__content" aria-labelledby="forgot-heading">
 <x-ui.auth-card class="rb-auth-login__card">
   <x-slot:heading>
-    <p class="rb-auth-eyebrow">Account recovery</p>
     <h1 id="forgot-heading" class="rb-heading rb-heading--h2">Forgot your password?</h1>
     <p class="rb-description">Type your account’s email. We’ll send it a link to pick a new password.</p>
   </x-slot:heading>

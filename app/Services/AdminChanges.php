@@ -211,6 +211,12 @@ final class AdminChanges
             return [true, 'You are already an Admin of the '.$to->name.', so nothing changed.', null];
         }
 
+        if ($target->isOnlyActiveAdmin()) {      // the others may have been turned off since it was asked
+            $this->close($request, 'cancelled', 'Couldn’t be done: you are the only Admin of the '.$from->name.' who can log in.', $via);
+
+            return [false, 'This change can’t be made anymore: you are the only Admin of the '.$from->name.' who can log in, so moving would leave it with nobody to run it. Nothing was changed.', null];
+        }
+
         $lines = $request->lines(false);
         $target->update(['department_id' => $to->id]);
         $left = User::where('department_id', $from->id)->where('role', 'admin')->where('is_active', true)->exists()

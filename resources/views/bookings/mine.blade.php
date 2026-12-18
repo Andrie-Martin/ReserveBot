@@ -11,7 +11,6 @@
 <section class="card mine-card rb-booking rb-ui">
   <div class="mine-head">
     <div>
-      <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
       <h1>My bookings</h1>
       <p class="muted">You can cancel a booking until {{ BookingRules::duration($rules->cancelMinutes) }} before it starts.</p>
     </div>
@@ -34,7 +33,7 @@
   <div class="rb-booking__panel" id="past">
   <h2>Past and closed <span class="count">{{ method_exists($past, 'total') ? $past->total() : $past->count() }}</span></h2>
   @if ($past->isEmpty())
-    <p class="empty">None yet.</p>
+    <p class="empty">No past or closed bookings yet.</p>
   @else
     <ul class="blist past">
       @foreach ($past as $b)

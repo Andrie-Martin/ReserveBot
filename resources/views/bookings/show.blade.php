@@ -26,11 +26,15 @@
   <div class="rb-booking__panel booking-summary">
   <div class="booking-head">
     <div>
-      <p class="eyebrow">Booking #{{ $reservation->id }} · {{ $reservation->needLabel() }}</p>
       <h1>{{ $reservation->purpose }}</h1>
+      <p class="eyebrow">Booking #{{ $reservation->id }} · {{ $reservation->needLabel() }}</p>
     </div>
     <span class="status-badge st-{{ strtolower($reservation->status) }}">{{ $reservation->statusLabel() }}</span>
   </div>
+
+  @if ($reservation->room && ! $reservation->room->is_active && in_array($reservation->status, ['Pending', 'Confirmed'], true) && $end->isFuture())
+    <x-ui.alert tone="warning" role="status">{{ $isStaff ? 'This room is turned off. Move the booking to another room or cancel it.' : 'This room was turned off. Lab staff will move or cancel this booking.' }}</x-ui.alert>
+  @endif
 
   <dl class="bfacts">
     <div class="bfact bfact--when">

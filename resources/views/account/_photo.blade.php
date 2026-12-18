@@ -8,7 +8,7 @@
       </div>
     </div>
     <div class="rb-account-photo__content">
-      <x-ui.error-summary :bag="$errors->getBag('photo')" />
+      <x-ui.error-summary :bag="new \Illuminate\Support\MessageBag(\Illuminate\Support\Arr::except($errors->getBag('photo')->messages(), 'photo'))" />
       {{-- Two independent native forms, each with its own submit button. CSS lays them out as one action row (the upload form's
            children join the grid), so Replace/Upload and Remove share a row, height and radius without nesting or form="" tricks. --}}
       <div class="rb-account-photo__forms">

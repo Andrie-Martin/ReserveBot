@@ -51,7 +51,8 @@
       @forelse ($shownRooms as $row)
         @include('rooms._room')
       @empty
-        <li><p class="rb-availability__empty">{{ $search ? 'No room is free for that whole time.' : 'No rooms listed for this department.' }}</p></li>
+        {{-- While searching, the banner above already says no room is free. --}}
+        @unless ($search)<li><p class="rb-availability__empty">No rooms listed for this department.</p></li>@endunless
       @endforelse
     </ul>
     </div>

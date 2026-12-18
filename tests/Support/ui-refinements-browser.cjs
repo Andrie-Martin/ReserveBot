@@ -302,11 +302,11 @@ const ok = (name) => { passed++; console.log('  PASS', name); };
     assert.deepEqual(cards.map((c) => c.label), ['Requests waiting for approval', 'Bookings approved or in use today', 'Equipment units in use']);
     assert.ok(cards.every((c) => /^\d+$/.test(c.value)));
     assert.ok(cards.every((c) => c.w === cards[0].w && c.h === cards[0].h && c.top === cards[0].top), `${role}: equal-size cards in one row`);
-    const geometry = await page.evaluate(() => { const row = document.querySelector('.rb-dashboard__stats').getBoundingClientRect(), banner = document.querySelector('.rb-dashboard__banner').getBoundingClientRect(), shortcuts = document.querySelector('.rb-dashboard__shortcuts').getBoundingClientRect(); return { rowW: row.width, bannerW: banner.width, gapAbove: row.top - banner.bottom, gapBelow: shortcuts.top - row.bottom }; });
-    assert.ok(Math.abs(geometry.rowW - geometry.bannerW) < 1.5, 'statistics row spans the banner width');
-    assert.ok(geometry.gapAbove <= 20 && geometry.gapBelow <= 20, 'tight, even spacing between banner, statistics and shortcuts');
-    assert.ok(await page.locator('.rb-dashboard__banner').isVisible() && await page.locator('.rb-dashboard__shortcuts h2:has-text("Ready to use")').isVisible());
-    ok(`${role}: three equal full-width cards (${cards.map((c) => c.value).join(' / ')}), banner and Ready to use intact`);
+    const geometry = await page.evaluate(() => { const row = document.querySelector('.rb-dashboard__stats').getBoundingClientRect(), intro = document.querySelector('.rb-dashboard__intro').getBoundingClientRect(), shortcuts = document.querySelector('.rb-dashboard__shortcuts').getBoundingClientRect(); return { rowW: row.width, bannerW: shortcuts.width, gapAbove: row.top - intro.bottom, gapBelow: shortcuts.top - row.bottom }; });
+    assert.ok(Math.abs(geometry.rowW - geometry.bannerW) < 1.5, 'statistics row spans the shortcuts width');
+    assert.ok(geometry.gapAbove <= 20 && geometry.gapBelow <= 20, 'tight, even spacing between the heading, statistics and shortcuts');
+    assert.ok(await page.locator('.rb-dashboard__shortcuts h2:has-text("Shortcuts")').isVisible());
+    ok(`${role}: three equal full-width cards (${cards.map((c) => c.value).join(' / ')}), Shortcuts intact`);
     await snap(page, `dashboard-${role}-desktop`);
     // 2 columns then 1
     await page.setViewportSize({ width: 800, height: 900 });

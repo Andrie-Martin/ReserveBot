@@ -11,11 +11,10 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Manage equipment</h1>
   @include('manage._tabs')
 
-  <p class="muted">Stock is how many the department has. “Most per booking” is the most one booking can ask for. An item that’s unavailable can’t be booked; bookings already made keep it.</p>
+  <p class="muted">Stock is how many the department has. “Most per booking” is the most one booking can ask for. An item that’s turned off can’t be booked; bookings already made keep it.</p>
   </header>
 
   <div class="add-row rb-booking__panel">
@@ -135,7 +134,7 @@
                 <td class="eq-name" data-eq-name>{{ $item->name }}</td>
                 <td>{{ $item->total_qty }}</td>
                 <td>{{ $item->max_per_request }}</td>
-                <td><span @class(['status-badge', 'st-confirmed' => $item->is_active, 'st-cancelled' => ! $item->is_active])>{{ $item->is_active ? 'Available' : 'Unavailable' }}</span></td>
+                <td><span @class(['status-badge', 'st-confirmed' => $item->is_active, 'st-cancelled' => ! $item->is_active])>{{ $item->is_active ? 'Bookable' : 'Turned off' }}</span></td>
                 <td class="col-action eq-edit"><a class="row-edit" href="{{ route('manage.equipment.edit', $item) }}">Edit<span class="sr-only"> {{ $item->name }}</span></a></td>
               </tr>
             @endforeach

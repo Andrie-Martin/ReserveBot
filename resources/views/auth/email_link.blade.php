@@ -11,6 +11,9 @@
   <x-ui.alert :tone="$ok ? 'success' : 'danger'" role="status">{{ $message }}</x-ui.alert>
   <x-slot:footer>
     @auth
+      @if ($ok && auth()->user()->role === 'rep')
+        <a class="rb-button rb-button--primary rb-button--regular" href="{{ route('book') }}">Book a room</a>
+      @endif
       <a href="{{ route('account') }}">Go to My account</a>
     @else
       <a href="{{ route('login') }}">Log in</a>

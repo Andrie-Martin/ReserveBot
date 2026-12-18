@@ -7,12 +7,12 @@
   @endpush
 
 @section('content')
+<x-ui.install-card />
 @if ($user->role === 'rep')
   @include('home._representative')
 @else
 <section class="card rb-dashboard rb-dashboard--staff rb-ui">
   <header class="rb-dashboard__intro">
-    <p class="rb-dashboard__kicker">{{ $user->roleLabel() }}</p>
     <h1>Welcome, {{ $user->name }}</h1>
     <p class="muted">
       {{ $user->department->name }}@if ($user->section) · {{ $user->section->name }}@endif
@@ -31,11 +31,6 @@
   @if (! empty($accountRequests) && $accountRequests->isNotEmpty())
     @include('home._account-requests')
   @endif
-  <div class="rb-dashboard__banner">
-    <p class="rb-dashboard__banner-kicker">Your workspace</p>
-    <p class="rb-dashboard__banner-text">{{ $intro }}</p>
-  </div>
-
   @if (! empty($setup) && ! $setup['complete'])
     @include('home._setup')
   @endif
@@ -94,24 +89,10 @@
 
   @if (! empty($ready))
     <x-ui.card class="rb-dashboard__shortcuts">
-    <h2>Ready to use</h2>
+    <h2>Shortcuts</h2>
     <div class="rb-dashboard__links">
       @foreach ($ready as $link)
-        @php
-          $icon = match (true) {
-            $link['url'] === route('today') => 'today',
-            $link['url'] === route('requests') => 'requests',
-            $link['url'] === route('manage.rooms'), $link['url'] === route('manage.timetable') => 'manage',
-            $link['url'] === route('accounts.index') => 'accounts',
-            $link['url'] === route('records') => 'records',
-            $link['url'] === route('departments.index') => 'departments',
-            default => 'rooms',
-          };
-        @endphp
-        <x-ui.link-button variant="secondary" :href="$link['url']" class="rb-dashboard__action">
-          <span class="rb-dashboard__action-icon"><x-ui.icon :name="$icon" /></span>
-          <span class="rb-dashboard__action-label">{{ $link['label'] }}</span> <span class="rb-dashboard__action-arrow" aria-hidden="true">→</span>
-        </x-ui.link-button>
+        <x-ui.link-button variant="secondary" :href="$link['url']" class="rb-dashboard__action">{{ $link['label'] }}</x-ui.link-button>
       @endforeach
     </div>
     </x-ui.card>
