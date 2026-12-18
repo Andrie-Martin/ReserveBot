@@ -6,5 +6,9 @@
   <a class="rb-subnav__link" href="{{ route('manage.timetable') }}" @if (request()->routeIs('manage.timetable*')) aria-current="page" @endif>Timetable</a>
 </nav>
 @if (session('status'))
-  <p class="success" role="status">{{ session('status') }}</p>
+  @if (session('status_tone') === 'warning')
+    <x-ui.alert tone="warning" role="status">{{ session('status') }}</x-ui.alert>
+  @else
+    <p class="success" role="status">{{ session('status') }}</p>
+  @endif
 @endif

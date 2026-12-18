@@ -163,3 +163,4 @@
 .rb-consent__hint, .rb-consent__state { margin: 0; overflow-wrap: anywhere; }
 .rb-consent__buttons { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); margin: 0; }
 .rb-consent__buttons .rb-button { flex: 1 1 8rem; }
+.rb-auth-card--message .rb-auth-card__footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2) var(--rb-space-4); }

@@ -84,7 +84,7 @@
 .rb-booking .room-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: var(--rb-space-2) var(--rb-space-4); margin-top: var(--rb-space-2); }
 /* Unavailable rooms: an always-visible, compact table-like list (room | reason | time); it wraps to stacked lines on narrow screens. */
 .rb-booking .unavail { margin-top: var(--rb-space-4); padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
-.rb-booking .unavail__title { display: flex; align-items: center; gap: var(--rb-space-2); margin: 0; font-size: var(--rb-text-small); font-weight: var(--rb-weight-bold); color: var(--rb-text-primary); }
+.rb-booking .unavail__title { cursor: pointer; display: flex; align-items: center; gap: var(--rb-space-2); margin: 0; font-size: var(--rb-text-small); font-weight: var(--rb-weight-bold); color: var(--rb-text-primary); }
 .rb-booking .unavail__hint { margin: var(--rb-space-1) 0 var(--rb-space-2); font-size: .8125rem; color: var(--rb-text-secondary); }
 .rb-booking .unavail__list { margin: 0; padding: 0; list-style: none; }
 .rb-booking .unavail__row { display: grid; grid-template-columns: minmax(4.5rem, 6.5rem) minmax(0, 1fr) auto; align-items: baseline; gap: var(--rb-space-1) var(--rb-space-4); margin: 0; padding: var(--rb-space-2) 0; border-top: 1px solid var(--rb-border-warm); font-size: .8125rem; }

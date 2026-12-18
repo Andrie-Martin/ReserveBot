@@ -124,7 +124,8 @@ class ManageRoomsController extends Controller
             default => 'Saved '.$room->name.'.',
         };
 
-        return redirect()->route('manage.rooms.edit', $room)->with('status', $message);
+        return redirect()->route('manage.rooms.edit', $room)->with('status', $message)
+            ->with('status_tone', $wasActive && ! $room->is_active && $count > 0 ? 'warning' : null);
     }
 
     /**

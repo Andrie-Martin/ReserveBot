@@ -76,6 +76,9 @@
           @endif
           <div class="req-fact"><dt>Sent</dt><dd>{{ $r->created_at?->format('M j, g:i A') }}</dd></div>
         </dl>
+        @if ($r->room && ! $r->room->is_active && $end->isFuture())
+          <x-ui.alert tone="warning" role="status">This room is turned off. Move the booking to another room or cancel it.</x-ui.alert>
+        @endif
         <div class="req-actions">
           <form method="post" action="{{ route('bookings.approve', $r) }}">
             @csrf
