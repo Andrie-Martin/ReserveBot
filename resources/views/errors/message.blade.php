@@ -11,8 +11,8 @@
   <p class="rb-description">{{ $text }}</p>
   <x-slot:footer>
     {{-- Back steps through history when there is some; the href is the no-script / no-history fallback. --}}
-    <a href="{{ $back ?? url('/') }}" onclick="if (history.length > 1) { history.back(); return false; }">Go back</a>
-    <a href="{{ url('/') }}">Go to my home page</a>
+    <a class="rb-button rb-button--primary rb-button--regular" href="{{ url('/') }}">Go to my home page</a>
+    <a class="rb-link" href="{{ $back ?? url('/') }}" onclick="if (history.length > 1) { history.back(); return false; }">Go back</a>
   </x-slot:footer>
 </x-ui.auth-card>
 @endsection

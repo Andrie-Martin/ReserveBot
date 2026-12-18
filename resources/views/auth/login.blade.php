@@ -13,7 +13,7 @@
     <x-ui.auth-card class="rb-auth-login__card">
       <x-slot:heading>
         <h1 id="login-heading" class="rb-heading rb-heading--h2">Log in to ReserveBot</h1>
-        <p class="rb-description">Use your department-assigned account. Book rooms and equipment for your class.</p>
+        <p class="rb-description">Use the account your department gave you.</p>
       </x-slot:heading>
       @if (session('status'))
   <x-ui.alert tone="success" role="status">{{ session('status') }}</x-ui.alert>
@@ -37,7 +37,7 @@
         <x-ui.button type="submit">Log in</x-ui.button>
       </form>
       <x-slot:footer>
-        <a href="{{ route('password.request') }}">Forgot your password?</a>
+        <a class="rb-link" href="{{ route('password.request') }}">Forgot your password?</a>
         <p class="rb-auth-fineprint">No public registration. Your admin creates or manages accounts.</p>
       </x-slot:footer>
     </x-ui.auth-card>

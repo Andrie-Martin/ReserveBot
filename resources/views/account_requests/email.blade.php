@@ -50,9 +50,9 @@
 
   <x-slot:footer>
     @auth
-      <a href="{{ url('/') }}">Go to my home page</a>
+      <a class="rb-link" href="{{ url('/') }}">Go to my home page</a>
     @else
-      <a href="{{ route('login') }}">Log in</a>
+      <a class="rb-link" href="{{ route('login') }}">Log in</a>
     @endauth
   </x-slot:footer>
 </x-ui.auth-card>
