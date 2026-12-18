@@ -181,6 +181,12 @@ nobody can answer face-to-face or online for them, and their class sessions can'
 stay as they are; if a class-session booking falls on those days, the page says which, so it can be cancelled.
 Removing the days brings the classes back. To free just one class, mark it Online on the Today page instead.
 
+Every department starts with the **Philippine holidays** (regular holidays and special non-working days from the
+yearly proclamation: No. 1006 for 2026, No. 1427 for 2027) and the **PUP academic calendar's** breaks (AY 2026-2027),
+listed in `app/Support/SchoolCalendar.php`. Special working days (the EDSA Anniversary) stay school days. Eid'l Fitr and
+Eid'l Adha are proclaimed separately each year, so they're marked by hand when announced. Once a year, add the new
+proclamation's dates and the new PUP calendar to that file; the page then offers them with an **Add them** button.
+
 Emails due from 10 PM to 6 AM go out at 9 PM the night before. Reps can also answer on their
 home page, and lab staff and admins on the Today page. Facebook Messenger can come later, once
 the site is online (Meta needs approved message templates for reminders).

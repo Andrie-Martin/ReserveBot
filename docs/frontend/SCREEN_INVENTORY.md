@@ -148,6 +148,7 @@ This ledger complements the GET screen table. It covers named actions in `routes
 | POST `manage.categories.store`; PUT `manage.categories.update` | `ManageEquipmentController::storeCategory/updateCategory` | S20 |
 | PUT `manage.rules.update`; PUT `manage.terms.update` | `ManageRulesController::update/updateTerm` | S22; term records are shared |
 | POST `manage.no-class-days.store`; DELETE `manage.no-class-days.destroy` | `ManageNoClassDaysController::store/destroy` | S30; bag `add`; first day, optional last day (not before the first, not over, at most 120 days), reason <=100 |
+| POST `manage.no-class-days.built-in` | `ManageNoClassDaysController::addBuiltIn` | S30; adds the upcoming Philippine holidays and PUP calendar days missing from the list (`SchoolCalendar`) |
 | POST `accounts.store`; PUT `accounts.update` | `AccountsController::store/update` | S23/S24; A only |
 | PUT `accounts.password`; DELETE `accounts.destroy` | `AccountsController::password/destroy` | S24; password reset or delete/disable, A only |
 

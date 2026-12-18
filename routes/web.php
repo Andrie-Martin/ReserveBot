@@ -149,6 +149,7 @@ Route::middleware(['auth', 'auth.session', 'account'])->group(function () {
             // Holidays, breaks and class suspensions: days the department has no classes (no class emails, rooms free)
             Route::get('/no-class-days', [ManageNoClassDaysController::class, 'index'])->name('no-class-days');
             Route::post('/no-class-days', [ManageNoClassDaysController::class, 'store'])->name('no-class-days.store');
+            Route::post('/no-class-days/built-in', [ManageNoClassDaysController::class, 'addBuiltIn'])->name('no-class-days.built-in');
             Route::delete('/no-class-days/{noClassDay}', [ManageNoClassDaysController::class, 'destroy'])
                 ->whereNumber('noClassDay')->name('no-class-days.destroy');
 

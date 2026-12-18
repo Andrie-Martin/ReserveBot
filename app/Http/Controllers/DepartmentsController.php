@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AccountChangeRequest;
 use App\Models\Department;
 use App\Models\DepartmentConfig;
+use App\Models\NoClassDay;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\AdminChanges;
@@ -94,6 +95,7 @@ class DepartmentsController extends Controller
                 'contact_email' => $data['contact_email'] ?? null,
             ]);
             $department->config()->create(DepartmentConfig::DEFAULTS);     // open Mon to Sat, 7:30 AM to 9:00 PM, approval needed, ...
+            NoClassDay::addBuiltIn($department->id);                       // the Philippine holidays and the PUP calendar's breaks
 
             return $department;
         });

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SchoolCalendar;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -11,10 +12,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Days with no classes in a department (a holiday, a break, a class suspension), from first_day to last_day.
  * Lab staff and admins mark them on Manage → No-class days. On those days none of the department's classes meet:
  * App\Services\ClassChecks gives them the state 'off', so no class emails go out and their rooms show as free.
+ *
+ * source: null when lab staff or an admin marked them; otherwise where a built-in one came from (the Philippine
+ * holidays and the PUP calendar, App\Support\SchoolCalendar), which every department starts with.
  */
 class NoClassDay extends Model
 {
-    protected $fillable = ['department_id', 'first_day', 'last_day', 'reason', 'created_by'];
+    protected $fillable = ['department_id', 'first_day', 'last_day', 'reason', 'source', 'created_by'];
 
     protected function casts(): array
     {
@@ -88,6 +92,52 @@ class NoClassDay extends Model
         }
 
         return $days;
+    }
+
+    /**
+     * The built-in days (Philippine holidays, PUP calendar) that aren't over yet and aren't on the department's list,
+     * as unsaved rows. One that was removed counts as missing, so it can be added back.
+     *
+     * @return list<self>
+     */
+    public static function missingBuiltIn(int $departmentId, ?CarbonImmutable $today = null): array
+    {
+        $today ??= CarbonImmutable::today();
+        $have = self::where('department_id', $departmentId)->whereNotNull('source')->get(['first_day', 'last_day', 'source'])
+            ->map(fn (self $row) => $row->source.'|'.$row->first_day->toDateString().'|'.$row->last_day->toDateString())->all();
+
+        $missing = [];
+        foreach (SchoolCalendar::upcoming($today) as [$first, $last, $reason, $source]) {
+            if (! in_array($source.'|'.$first->toDateString().'|'.$last->toDateString(), $have, true)) {
+                $missing[] = new self(['department_id' => $departmentId, 'first_day' => $first->toDateString(),
+                    'last_day' => $last->toDateString(), 'reason' => $reason, 'source' => $source]);
+            }
+        }
+
+        return $missing;
+    }
+
+    /**
+     * Puts the missing built-in days on the department's list (see missingBuiltIn). Returns the rows it added.
+     *
+     * @return list<self>
+     */
+    public static function addBuiltIn(int $departmentId, ?CarbonImmutable $today = null, ?int $by = null): array
+    {
+        $added = [];
+        foreach (self::missingBuiltIn($departmentId, $today) as $row) {
+            $row->created_by = $by;
+            $row->save();
+            $added[] = $row;
+        }
+
+        return $added;
+    }
+
+    /** Who or what put it on the list: 'PUP calendar', 'Proclamation No. 1427', or the person's name */
+    public function markedBy(): string
+    {
+        return SchoolCalendar::label($this->source) ?? $this->creator?->name ?? '—';
     }
 
     /** Does this stretch include $date? */
