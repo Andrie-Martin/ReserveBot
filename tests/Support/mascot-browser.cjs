@@ -11,14 +11,13 @@ const monitor = require('./mascot-monitor.cjs');
 let checks = 0;
 const ok = (name) => { checks++; console.log('  PASS', name); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const links = { rep: ['Home', 'Free rooms', 'Book', 'My bookings'], staff: ['Home', 'Free rooms', 'Today', 'Requests', 'Manage rooms', 'Equipment'], admin: ['Home', 'Free rooms', 'Today', 'Requests', 'Manage rooms', 'Equipment', 'Accounts'], college: ['Departments'] };
-const poseOf = { 'Home': 'wave', 'Free rooms': 'door', 'Book': 'calendar', 'My bookings': 'clipboard', 'Today': 'calendar', 'Requests': 'clipboard', 'Manage rooms': 'key', 'Equipment': 'tool', 'Accounts': 'badge', 'Departments': 'badge' };
+const links = { rep: ['Home', 'Free rooms', 'Book', 'My bookings'], staff: ['Home', 'Free rooms', 'Today', 'Requests', 'Records', 'Manage rooms', 'Equipment'], admin: ['Home', 'Free rooms', 'Today', 'Requests', 'Records', 'Manage rooms', 'Equipment', 'Accounts', 'Departments'] };
+const poseOf = { 'Home': 'wave', 'Free rooms': 'door', 'Book': 'calendar', 'My bookings': 'clipboard', 'Today': 'calendar', 'Requests': 'clipboard', 'Records': 'clipboard', 'Manage rooms': 'key', 'Equipment': 'tool', 'Accounts': 'badge', 'Departments': 'badge' };
 // Written independently of the Blade mapping on purpose: page -> [active link, starting pose].
 const pagePose = {
   rep: { '/': ['Home', 'wave'], '/rooms': ['Free rooms', 'door'], '/book': ['Book', 'calendar'], '/my-bookings': ['My bookings', 'clipboard'], '/my-bookings/9': ['My bookings', 'clipboard'], '/account': [null, 'idle'] },
-  staff: { '/': ['Home', 'wave'], '/rooms': ['Free rooms', 'door'], '/today': ['Today', 'calendar'], '/requests': ['Requests', 'clipboard'], '/manage/rooms': ['Manage rooms', 'key'], '/manage/timetable': ['Manage rooms', 'key'], '/manage/equipment': ['Equipment', 'tool'], '/account': [null, 'idle'] },
-  admin: { '/': ['Home', 'wave'], '/accounts': ['Accounts', 'badge'], '/manage/equipment': ['Equipment', 'tool'], '/requests': ['Requests', 'clipboard'] },
-  college: { '/college': ['Departments', 'badge'], '/account': [null, 'idle'] },
+  staff: { '/': ['Home', 'wave'], '/rooms': ['Free rooms', 'door'], '/today': ['Today', 'calendar'], '/requests': ['Requests', 'clipboard'], '/records': ['Records', 'clipboard'], '/manage/rooms': ['Manage rooms', 'key'], '/manage/timetable': ['Manage rooms', 'key'], '/manage/equipment': ['Equipment', 'tool'], '/account': [null, 'idle'] },
+  admin: { '/': ['Home', 'wave'], '/accounts': ['Accounts', 'badge'], '/departments': ['Departments', 'badge'], '/manage/equipment': ['Equipment', 'tool'], '/requests': ['Requests', 'clipboard'] },
 };
 const link = (page, label) => page.locator('#rb-navigation a.rb-nav-item', { hasText: new RegExp('^\\s*' + label + '\\b') }).first();
 const pose = (page) => page.locator('[data-rb-mascot]').getAttribute('data-pose');
@@ -278,7 +277,7 @@ const settle = async (page) => { await page.waitForLoadState('load'); await page
     ok(`rapid navigation: ${docs.length} documents audited (${docs.reduce((n, d) => n + d.frames, 0)} frames) through quick clicking, clicks during hover transitions, Home then straight away elsewhere, Back/Forward bursts, reload and arrival under a parked pointer: each arrives in its own pose, nothing animates on arrival, no mixed frames`);
     await ctx.close();
   }
-  for (const site of ['rep', 'staff', 'admin', 'college']) {
+  for (const site of ['rep', 'staff', 'admin']) {
     const shown = {};
     for (const zoom of [0.9, 1, 1.25, 1.5, 2]) {
       const { ctx, page } = await open(browser, site, { viewport: { width: Math.round(1440 / zoom), height: Math.round(900 / zoom) }, deviceScaleFactor: zoom });

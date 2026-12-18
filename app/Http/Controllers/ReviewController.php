@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\OverrideLog;
 use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -63,18 +65,33 @@ class ReviewController extends Controller
 
     /**
      * Changes a Pending booking to $status. The update only happens if it's still Pending,
-     * so if two people decide at the same moment, only the first one counts.
+     * so if two people decide at the same moment, only the first one counts. The decision is written
+     * to the booking's history (override_logs), which Records shows as the activity log.
      */
     private function decide(Request $request, Reservation $reservation, string $status, ?string $reason): RedirectResponse
     {
-        $changed = Reservation::whereKey($reservation->id)
-            ->where('status', 'Pending')
-            ->update([
-                'status' => $status,
-                'status_reason' => $reason,
-                'reviewed_by' => $request->user()->id,
-                'updated_at' => now(),
-            ]);
+        $changed = DB::transaction(function () use ($request, $reservation, $status, $reason) {
+            $changed = Reservation::whereKey($reservation->id)
+                ->where('status', 'Pending')
+                ->update([
+                    'status' => $status,
+                    'status_reason' => $reason,
+                    'reviewed_by' => $request->user()->id,
+                    'updated_at' => now(),
+                ]);
+            if ($changed) {
+                OverrideLog::create([
+                    'reservation_id' => $reservation->id,
+                    'changed_by' => $request->user()->id,
+                    'action' => 'StatusChanged',
+                    'old_value' => ['status' => 'Pending'],
+                    'new_value' => ['status' => $status],
+                    'reason' => $reason ?? 'Approved',
+                ]);
+            }
+
+            return $changed;
+        });
 
         if (! $changed) {
             $now = $reservation->fresh();

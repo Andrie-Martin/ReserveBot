@@ -15,7 +15,7 @@
   $msg = fn (string $field) => $bag->has($field) ? new \Illuminate\Support\HtmlString('<p class="field-error" id="'.$prefix.'-'.$field.'-error">'.e($bag->first($field)).'</p>') : '';
 @endphp
 @if ($bag->any())<div id="{{ $prefix }}-errors" tabindex="-1">@include('manage._errors', ['bag' => $bag])</div>@endif
-<div class="mgrid">
+<div class="mgrid tt-when">
   <div>
     <label for="{{ $prefix }}-day" class="field-label">Day</label>
     {!! $msg('day') !!}
@@ -26,6 +26,7 @@
     </select>
     @if ($asTyped('day'))<p class="hint">The file says “{{ $row['day'] }}”.</p>@endif
   </div>
+  <div class="tt-pair">
   <div>
     <label for="{{ $prefix }}-start" class="field-label">Starts</label>
     {!! $msg('start') !!}
@@ -37,6 +38,7 @@
     {!! $msg('end') !!}
     <input id="{{ $prefix }}-end" name="end" {!! $bad('end') !!} type="time" step="300" required value="{{ $time('end') }}">
     @if ($asTyped('end'))<p class="hint">The file says “{{ $row['end'] }}”.</p>@endif
+  </div>
   </div>
   <div>
     <label for="{{ $prefix }}-room" class="field-label">Room</label>

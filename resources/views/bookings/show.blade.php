@@ -267,7 +267,7 @@
     <p class="notice">It’s too late to cancel here: bookings can be cancelled until {{ $cancelHours }} before they start. Please tell the lab staff.</p>
   @endif
 
-  {{-- Every change lab staff or an admin made, with their reasons (the rep sees this too) --}}
+  {{-- Every change lab staff or an admin made (and the block's own cancelling), with the reasons (the rep sees this too) --}}
   @if ($history->isNotEmpty())
     <div class="rb-booking__panel">
     <h2 class="history-title">History</h2>
@@ -275,14 +275,14 @@
       @foreach ($history as $log)
         <li>
           <span class="history-when">{{ $log->created_at?->format('M j, g:i A') }}</span>
-          <span><strong>{{ $log->changedBy?->name ?? 'Someone' }}</strong> {{ $log->describe() }}.@if ($log->hasOwnReason()) <span class="history-why">“{{ $log->reason }}”</span>@endif</span>
+          <span><strong>{{ $log->changedBy?->displayName() ?? 'Someone' }}</strong> {{ $log->describe() }}.@if ($log->hasOwnReason()) <span class="history-why">“{{ $log->reason }}”</span>@endif</span>
         </li>
       @endforeach
     </ul>
     </div>
   @endif
 
-  <p class="actions">
+  <p class="actions rb-links">
     @if ($start->toDateString() >= today()->toDateString())
       <a class="btn-ghost" href="{{ route('rooms', ['date' => $start->toDateString()]) }}#day">See that day on Free rooms</a>
     @endif

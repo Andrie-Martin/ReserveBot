@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Notifications\AdminMoved;
 use App\Notifications\ConnectEmail;
 use App\Notifications\ResetPasswordLink;
 use App\Support\AccountRules;
@@ -26,17 +25,17 @@ class User extends Authenticatable
      * block), not to one person. The block's current representative is named on it (the `name` column) and can
      * be changed by the department's admin or by the block itself. The key stays 'rep' in the database and the code.
      *
-     * 'college_admin' is college-wide and belongs to no department: it makes and looks after each department's
-     * Admin accounts, and nothing else (it can't approve bookings or change rooms).
+     * Every account belongs to a department. Admins also see every department (Departments): they add departments
+     * and make Admin accounts for any of them. Changing another Admin's account needs that Admin's consent
+     * (App\Services\AdminChanges). Until December 2026 that was a separate 'college_admin' role.
      */
     public const ROLE_LABELS = [
         'rep' => 'Block account',
         'lab_staff' => 'Lab staff',
         'admin' => 'Admin',
-        'college_admin' => 'College admin',
     ];
 
-    /** The roles that belong to a department and use its pages (Free rooms, bookings) */
+    /** The roles that belong to a department and use its pages (Free rooms, bookings): every role */
     public const DEPARTMENT_ROLES = ['rep', 'lab_staff', 'admin'];
 
     /** The accounts an admin makes and manages (admins manage their own account themselves) */
@@ -84,12 +83,6 @@ class User extends Authenticatable
         return self::ROLE_LABELS[$this->role] ?? $this->role;
     }
 
-    /** The college-wide account that looks after the departments' Admin accounts (it has no department) */
-    public function isCollegeAdmin(): bool
-    {
-        return $this->role === 'college_admin';
-    }
-
     /** Is this a block's account? */
     public function isBlock(): bool
     {
@@ -118,7 +111,6 @@ class User extends Authenticatable
             'rep' => route('rep.home'),
             'lab_staff' => route('staff.home'),
             'admin' => route('admin.home'),
-            'college_admin' => route('college.home'),
         };
     }
 
@@ -178,20 +170,6 @@ class User extends Authenticatable
             return true;
         } catch (Throwable $e) {
             report($e);     // the reason goes to the log (storage/logs/laravel.log)
-
-            return false;
-        }
-    }
-
-    /** Emails an Admin that the College admin moved them to another department. False if the email couldn't be sent. */
-    public function sendMovedEmail(Department $from, Department $to): bool
-    {
-        try {
-            $this->notify(new AdminMoved($from, $to));
-
-            return true;
-        } catch (Throwable $e) {
-            report($e);
 
             return false;
         }

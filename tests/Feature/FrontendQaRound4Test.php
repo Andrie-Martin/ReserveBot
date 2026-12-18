@@ -211,11 +211,11 @@ final class FrontendQaRound4Test extends TestCase
         $this->assertSame(12, preg_match_all('/<tr[^>]*>\s*<td><strong>/', $html), 'twelve rooms on a page, not the whole list');
         $this->assertStringContainsString('Showing 1–12 of '.$total.' rooms', $html);
         $this->assertStringContainsString('page=2', $html);
-        $this->assertStringContainsString('<th class="col-action">Edit</th><th class="col-action">Delete</th>', $html);
-        // Each row has an Edit cell and a Delete cell; an undeletable room leaves its Delete cell empty.
+        $this->assertStringContainsString('<th class="col-action">Edit</th></tr>', $html);
+        // Each row has an Edit cell and nothing else: Delete lives on the room's Edit page.
         $this->assertSame(12, preg_match_all('/<td class="col-action room-edit"><a class="row-edit"/', $html));
-        $this->assertSame(12, preg_match_all('/<td class="col-action room-delete">/', $html));
-        $this->assertStringNotContainsString('class="row-actions"', $html);
+        $this->assertStringNotContainsString('row-delete', $html);
+        $this->assertStringNotContainsString('>Delete<', $html);
         $last = $this->as($this->admin)->get('/manage/rooms?page=3')->assertOk()->getContent();
         $this->assertSame($total - 24, preg_match_all('/<tr[^>]*>\s*<td><strong>/', $last));
         $this->as($this->admin)->get('/manage/rooms?page=999')->assertOk()->assertSee('Showing '.(24 + 1).'–'.$total.' of '.$total.' rooms');
@@ -245,7 +245,8 @@ final class FrontendQaRound4Test extends TestCase
         $this->assertStringContainsString('Projector 02', $one);
         $this->assertStringNotContainsString('Projector 03', $one);
         $this->assertStringNotContainsString('id="cat-title-'.$none->id.'"', $one, 'empty categories come after the last page of items');
-        $this->assertStringContainsString('<th class="col-action">Delete</th>', $one);
+        $this->assertStringNotContainsString('row-delete', $one);
+        $this->assertStringNotContainsString('<th class="col-action">Delete</th>', $one);
         $two = $this->as($this->admin)->get('/manage/equipment?page=2')->assertOk()->getContent();
         $this->assertSame(6, substr_count($two, 'data-eq-row'));
         $this->assertStringContainsString('Projector 03', $two);

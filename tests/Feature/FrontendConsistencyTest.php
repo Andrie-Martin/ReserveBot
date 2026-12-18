@@ -244,17 +244,17 @@ final class FrontendConsistencyTest extends TestCase
 
     public function test_the_decorative_mascot_starts_in_the_pose_of_the_active_navigation_item_for_every_role(): void
     {
-        $college = User::create(['department_id' => null, 'role' => 'college_admin', 'name' => 'Cleo College',
-            'email' => Str::lower(Str::random(14)).'@gmail.com', 'password' => 'Starting123', 'is_active' => true, 'must_change_password' => false]);
-        $college->forceFill(['email_verified_at' => now()])->save();
         // [user, url, poses of the links in navigation order (exactly what that role has), pose the page starts in]
+        $staffLinks = ['wave', 'door', 'calendar', 'clipboard', 'clipboard', 'key', 'tool'];
+        $adminLinks = [...$staffLinks, 'badge', 'badge'];
         $cases = [
             [$this->rep, '/my-bookings', ['wave', 'door', 'calendar', 'clipboard'], 'clipboard'],
             [$this->rep, '/rooms', ['wave', 'door', 'calendar', 'clipboard'], 'door'],
-            [$this->staff, '/requests', ['wave', 'door', 'calendar', 'clipboard', 'key', 'tool'], 'clipboard'],
-            [$this->admin, '/manage/equipment', ['wave', 'door', 'calendar', 'clipboard', 'key', 'tool', 'badge'], 'tool'],
-            [$this->admin, '/accounts', ['wave', 'door', 'calendar', 'clipboard', 'key', 'tool', 'badge'], 'badge'],
-            [$college, '/college', ['badge'], 'badge'],
+            [$this->staff, '/requests', $staffLinks, 'clipboard'],
+            [$this->staff, '/records', $staffLinks, 'clipboard'],
+            [$this->admin, '/manage/equipment', $adminLinks, 'tool'],
+            [$this->admin, '/accounts', $adminLinks, 'badge'],
+            [$this->admin, '/departments', $adminLinks, 'badge'],
         ];
         foreach ($cases as [$user, $url, $poses, $pagePose]) {
             $html = $this->as($user)->get($url)->assertOk()->getContent();

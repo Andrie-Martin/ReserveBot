@@ -14,7 +14,7 @@
       @csrf
       @method('DELETE')
       <label class="check"><input type="checkbox" name="confirm" value="1" required> Yes, delete {{ $name }}</label>
-      <x-ui.button type="submit" variant="danger">Delete {{ $name }}</x-ui.button>
+      <x-ui.button type="submit" variant="danger">Delete<span class="sr-only"> {{ $name }}</span></x-ui.button>
     </form>
   @else
     <p><strong>{{ $name }}</strong> can’t be deleted:</p>

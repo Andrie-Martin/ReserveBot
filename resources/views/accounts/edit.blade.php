@@ -41,7 +41,7 @@
       </p>
       <p class="acct-status">
         @if (! $account->is_active)
-          <span class="status-badge st-cancelled">Off</span>
+          <span class="status-badge st-cancelled">Inactive</span>
         @endif
         @if ($account->must_change_password)
           <span class="tag-soft">Hasn’t picked a password</span>
@@ -90,39 +90,34 @@
   </div>
 
   <div class="rb-booking__panel">
-  <h2>Upcoming bookings <span class="count">{{ $upcoming->count() }}</span></h2>
+  <h2 class="ubook-head"><span>Upcoming bookings</span> <span class="count">{{ $upcoming->count() }}</span></h2>
   @if (! $account->is_active && $upcoming->isNotEmpty())
     <p class="error">This account is off, but these bookings still hold rooms or items. Open each one to cancel it if it’s no longer needed.</p>
   @endif
   @if ($upcoming->isEmpty())
     <p class="empty">None.</p>
   @else
-    <ul class="mlist">
+    <ul class="ulist">
       @foreach ($upcoming as $b)
-        <li>
-          <span class="mlist-when">{{ $b->start_time->format('D, M j') }} · {{ TimeSlots::span($b->start_time->hour * 60 + $b->start_time->minute, $b->end_time->isSameDay($b->start_time) ? $b->end_time->hour * 60 + $b->end_time->minute : 1440) }}</span>
-          <span class="mlist-what">{{ $b->room?->name ?? 'No room' }}: {{ $b->purpose }}</span>
-          <span class="status-badge st-{{ strtolower($b->status) }}">{{ $b->statusLabel() }}</span>
-          <a href="{{ route('bookings.show', $b) }}#change">Open</a>
-        </li>
+        @include('manage._upcoming_booking', ['b' => $b, 'over' => false, 'fields' => ['room', 'purpose']])
       @endforeach
     </ul>
   @endif
   </div>
 
-  <div class="danger-box">
-    <h2>Delete account</h2>
+  <div class="rb-booking__panel rb-delete" id="delete">
+    <h2 id="delete-title" class="rb-delete__title">Delete {{ $account->displayName() }}’s account</h2>
     @if ($hasHistory)
-      <p class="hint">{{ $account->displayName() }} has bookings or history, so deleting turns the account off instead: it can’t log in, and its bookings and history stay.</p>
+      <p>{{ $account->displayName() }} has bookings or history, so deleting turns the account off instead: it can’t log in, and its bookings and history stay.</p>
     @else
-      <p class="hint">{{ $account->displayName() }} has no bookings or history, so the account is deleted for good.</p>
+      <p>{{ $account->displayName() }} has no bookings or history, so the account is deleted for good.</p>
     @endif
     {{-- Js::from writes the question as safe JavaScript, whatever characters the name has --}}
-    <form method="post" action="{{ route('accounts.destroy', $account) }}"
+    <form method="post" action="{{ route('accounts.destroy', $account) }}" class="rb-delete__form" aria-labelledby="delete-title"
           onsubmit="return confirm({{ \Illuminate\Support\Js::from(($hasHistory ? 'Turn off ' : 'Delete ').$account->displayName().'’s account?') }})">
       @csrf
       @method('DELETE')
-      <button type="submit" class="btn-danger">{{ $hasHistory ? 'Delete (turns it off)' : 'Delete account' }}</button>
+      <x-ui.button type="submit" variant="danger">Delete<span class="sr-only"> {{ $account->displayName() }}’s account</span></x-ui.button>
     </form>
   </div>
 </section>

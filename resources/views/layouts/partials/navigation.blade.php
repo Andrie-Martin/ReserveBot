@@ -4,7 +4,8 @@
   // (booking detail, manage sub-pages...) inherit their parent navigation item's pose. Unmapped links get a neutral gesture;
   // a page with no active link (account, password) shows the plain idle figure.
   $poses = ['home' => 'wave', 'rooms' => 'door', 'book' => 'calendar', 'bookings' => 'clipboard', 'today' => 'calendar',
-            'requests' => 'clipboard', 'manage' => 'key', 'equipment' => 'tool', 'accounts' => 'badge'];
+            'requests' => 'clipboard', 'records' => 'clipboard', 'manage' => 'key', 'equipment' => 'tool', 'accounts' => 'badge',
+            'departments' => 'badge'];
   $poseOf = fn ($item) => $poses[$item['icon']] ?? 'attend';
   $pagePose = 'idle';
   foreach ($navigation as $item) {

@@ -1,6 +1,4 @@
 @extends('layouts.app')
-@use('App\Services\ClassChecks')
-@use('App\Support\TimeSlots')
 
 @section('title', $title)
 
@@ -21,6 +19,18 @@
     </p>
   </header>
   @include('home._login-notice')
+  @if (empty($meetings))
+    {{-- The answer to a request about this Admin's account (Approve or Decline below) --}}
+    @if (session('status'))
+      <p class="success" role="status">{{ session('status') }}</p>
+    @endif
+    @if (session('problem'))
+      <p class="error" role="alert">{{ session('problem') }}</p>
+    @endif
+  @endif
+  @if (! empty($accountRequests) && $accountRequests->isNotEmpty())
+    @include('home._account-requests')
+  @endif
   <div class="rb-dashboard__banner">
     <p class="rb-dashboard__banner-kicker">Your workspace</p>
     <p class="rb-dashboard__banner-text">{{ $intro }}</p>
@@ -49,15 +59,9 @@
       <p class="error" role="alert">{{ session('problem') }}</p>
     @endif
     <p class="hint meet-hint">We email you a day, 5 hours and 1 hour before each class. <strong>Online</strong> frees the room for others, and so does no answer by the 5-hour email.</p>
-    <ul class="mlist meet-list">
+    <ul class="mlist meet-list rb-dashboard__meetings">
       @foreach ($meetings as $m)
-        @php $freed = in_array($m['state'], ['online', 'freed'], true); @endphp
-        <li @class(['freed' => $freed])>
-          <span class="mlist-when">{{ $m['start']->isToday() ? 'Today' : ($m['start']->isTomorrow() ? 'Tomorrow' : $m['start']->format('D, M j')) }} · {{ TimeSlots::span($m['start']->hour * 60 + $m['start']->minute, $m['end']->hour * 60 + $m['end']->minute) }}</span>
-          <span class="mlist-what">{{ $m['class']->course?->code ?? 'Class' }} · {{ $m['class']->room->name }}</span>
-          <span class="st {{ ClassChecks::BADGES[$m['state']] }}">{{ ClassChecks::LABELS[$m['state']] }}</span>
-          @include('classes._answer', ['m' => $m, 'route' => 'classes.answer'])
-        </li>
+        @include('home._meeting')
       @endforeach
     </ul>
   @endif
@@ -99,6 +103,8 @@
             $link['url'] === route('requests') => 'requests',
             $link['url'] === route('manage.rooms'), $link['url'] === route('manage.timetable') => 'manage',
             $link['url'] === route('accounts.index') => 'accounts',
+            $link['url'] === route('records') => 'records',
+            $link['url'] === route('departments.index') => 'departments',
             default => 'rooms',
           };
         @endphp

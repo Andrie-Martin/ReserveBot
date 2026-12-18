@@ -14,7 +14,7 @@
   <h1>Manage rooms</h1>
   @include('manage._tabs')
 
-  <p class="muted">{{ $department->name }}’s rooms. Rooms are shared between departments, so a change shows for every department that uses the room. A room that’s off can’t be booked; bookings already made keep it.</p>
+  <p class="muted">{{ $department->name }}’s rooms. Rooms are shared between departments, so a change shows for every department that uses the room. A room that’s unavailable can’t be booked; bookings already made keep it.</p>
   </header>
 
   <div class="add-row rb-booking__panel">
@@ -62,9 +62,9 @@
     <p class="empty">No rooms yet. Use “+ Add a room” above to add the first one; it can be booked as soon as it’s added.</p>
   @else
   <table class="mtable rooms-table">
-    <colgroup><col class="c-room"><col class="c-building"><col class="c-seats"><col class="c-note"><col class="c-status"><col class="c-edit"><col class="c-delete"></colgroup>
+    <colgroup><col class="c-room"><col class="c-building"><col class="c-seats"><col class="c-note"><col class="c-status"><col class="c-edit"></colgroup>
     <thead>
-      <tr><th>Room</th><th class="hide-sm">Building</th><th>Seats</th><th class="hide-sm">Note</th><th>Status</th><th class="col-action">Edit</th><th class="col-action">Delete</th></tr>
+      <tr><th>Room</th><th class="hide-sm">Building</th><th>Seats</th><th class="hide-sm">Note</th><th>Status</th><th class="col-action">Edit</th></tr>
     </thead>
     <tbody>
       @foreach ($rooms as $room)
@@ -73,9 +73,8 @@
           <td class="hide-sm">{{ $room->building ?? '—' }}</td>
           <td>{{ $room->capacity }}</td>
           <td class="hide-sm note">{{ $room->fixed_equipment_note }}</td>
-          <td><span @class(['status-badge', 'st-confirmed' => $room->is_active, 'st-cancelled' => ! $room->is_active])>{{ $room->is_active ? 'On' : 'Off' }}</span></td>
+          <td><span @class(['status-badge', 'st-confirmed' => $room->is_active, 'st-cancelled' => ! $room->is_active])>{{ $room->is_active ? 'Available' : 'Unavailable' }}</span></td>
           <td class="col-action room-edit"><a class="row-edit" href="{{ route('manage.rooms.edit', $room) }}">Edit<span class="sr-only"> {{ $room->name }}</span></a></td>
-          <td class="col-action room-delete">@if (\App\Support\ResourceDeletion::roomLooksDeletable($room))<a class="row-delete" href="{{ route('manage.rooms.edit', $room) }}#delete">Delete<span class="sr-only"> {{ $room->name }}: review and confirm on its page</span></a>@endif</td>
         </tr>
       @endforeach
     </tbody>

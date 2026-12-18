@@ -417,8 +417,9 @@ final class GroupFeedbackTest extends TestCase
         $rejected = Reservation::create(['user_id' => $this->rep->id, 'room_id' => $this->room->id, 'purpose' => 'Closed one', 'start_time' => now()->subDays(3)->setTime(9, 0), 'end_time' => now()->subDays(3)->setTime(10, 0), 'status' => 'Rejected', 'status_reason' => 'Room is reserved that day']);
         $html = $this->as($this->rep)->get(route('bookings.mine'))->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<li class="brow">\s*<div class="brow-when">\s*<strong>'.preg_quote($open->start_time->format('D, M j'), '/').'<\/strong>\s*<span>[^<]+<\/span>\s*<\/div>\s*<div class="brow-what">\s*<p class="brow-title"><a href="'.preg_quote(route('bookings.show', $open), '/').'">Very long purpose/', $html);
-        $this->assertMatchesRegularExpression('/<div class="brow-side">\s*<span class="status-badge st-confirmed">[^<]+<\/span>\s*<a class="btn-ghost btn-ghost--danger btn-ghost--compact brow-cancel" href="'.preg_quote(route('bookings.show', $open), '/').'#cancel">Cancel booking/', $html);
+        // One summary line (date · time, then the status), the title link, the details line by line, then Cancel.
+        $this->assertMatchesRegularExpression('/<li class="brow">\s*<div class="brow-head">\s*<strong>'.preg_quote($open->start_time->format('D, M j'), '/').' · [^<]+<\/strong>\s*<span class="status-badge st-confirmed">[^<]+<\/span>\s*<\/div>\s*<div class="brow-what">\s*<p class="brow-title"><a href="'.preg_quote(route('bookings.show', $open), '/').'">Very long purpose/', $html);
+        $this->assertMatchesRegularExpression('/<\/div>\s*<a class="btn-ghost btn-ghost--danger btn-ghost--compact brow-cancel" href="'.preg_quote(route('bookings.show', $open), '/').'#cancel">Cancel booking/', $html);
         $this->assertStringContainsString('Rejected: “Room is reserved that day”', $html);
         $this->assertStringNotContainsString(route('bookings.show', $rejected).'#cancel', $html, 'closed bookings still have no cancel control');
         $this->assertStringContainsString('<h2>Coming up <span class="count">1</span></h2>', $html);
@@ -578,25 +579,18 @@ final class GroupFeedbackTest extends TestCase
         $this->assertNotNull(Reservation::find($booking->id));
     }
 
-    public function test_the_room_list_offers_delete_only_where_it_is_possible(): void
+    public function test_the_room_list_has_no_delete_and_the_edit_page_offers_it_only_where_it_is_possible(): void
     {
         $deletable = $this->unusedRoom();
         $used = $this->unusedRoom();
         $this->booking('Completed', now()->subDays(4)->setTime(9, 0), null, $used);
-        $this->booking('Completed', now()->subDays(5)->setTime(9, 0), null, $this->room);   // the base fixture room has history too
-        $shared = $this->unusedRoom();
-        $this->otherDepartment->rooms()->attach($shared);
 
         foreach ([$this->staff, $this->admin] as $user) {
             $html = $this->as($user)->get(route('manage.rooms'))->assertOk()->getContent();
-            $link = '<a class="row-delete" href="'.route('manage.rooms.edit', $deletable).'#delete">Delete<span class="sr-only"> '.$deletable->name.': review and confirm on its page</span></a>';
-            $this->assertStringContainsString($link, $html, $user->role);
-            $this->assertSame(1, substr_count($html, 'class="row-delete"'), 'only the room nothing uses');
+            $this->assertStringNotContainsString('row-delete', $html, $user->role);
             $this->assertStringContainsString('<a class="row-edit" href="'.route('manage.rooms.edit', $used).'">Edit', $html, 'Edit is always there');
-            $this->assertStringNotContainsString('href="'.route('manage.rooms.edit', $used).'#delete"', $html);
-            $this->assertStringNotContainsString('href="'.route('manage.rooms.edit', $shared).'#delete"', $html);
-            $this->assertStringContainsString('<th class="col-action">Delete</th>', $html);
-            $this->assertStringContainsString('<td class="col-action room-delete"></td>', $html, 'a room that can’t be deleted leaves its Delete cell empty');
+            $this->assertStringContainsString('class="rb-delete__form"', $this->as($user)->get(route('manage.rooms.edit', $deletable))->getContent());
+            $this->assertStringNotContainsString('class="rb-delete__form"', $this->as($user)->get(route('manage.rooms.edit', $used))->getContent());
         }
     }
 
@@ -608,7 +602,8 @@ final class GroupFeedbackTest extends TestCase
         foreach ([$this->staff, $this->admin] as $user) {
             $typo = $this->item($category, 'Typo-'.Str::random(6));
             $html = $this->as($user)->get(route('manage.equipment'))->assertOk()->getContent();
-            $this->assertStringContainsString('<a class="row-delete" href="'.route('manage.equipment.edit', $typo).'#delete">Delete', $html, $user->role);
+            $this->assertStringNotContainsString('row-delete', $html, $user->role);
+            $this->assertStringContainsString('class="rb-delete__form"', $this->as($user)->get(route('manage.equipment.edit', $typo))->getContent());
             $this->as($user)->delete(route('manage.equipment.destroy', $typo), [])->assertSessionHasErrors(null, 'delete');
             $this->assertNotNull(Equipment::find($typo->id), 'no confirmation, no deletion');
             $this->as($user)->delete(route('manage.equipment.destroy', $typo), ['confirm' => '1'])
@@ -634,8 +629,6 @@ final class GroupFeedbackTest extends TestCase
             $this->assertStringContainsString('It’s on 1 booking on record', $page);
             $this->assertStringNotContainsString('class="rb-delete__form"', $page);
         }
-        $list = $this->as($this->admin)->get(route('manage.equipment'))->getContent();
-        $this->assertSame(0, substr_count($list, 'class="row-delete"'), 'every item here has history: no Delete offered');
     }
 
     public function test_equipment_deletion_respects_roles_and_department_ownership(): void

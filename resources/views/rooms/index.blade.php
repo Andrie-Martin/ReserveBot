@@ -26,13 +26,19 @@
   </div>
 
   @include('rooms._day')
+  {{-- Reps see their own day first; staff keep the agenda with the calendar. --}}
+  @if ($isOpen && ! $staffView)
+    <section class="rb-card rb-availability__agenda-card" aria-label="Selected-day agenda">
+      @include('rooms._agenda')
+    </section>
+  @endif
   @if ($isOpen)
     @include('rooms._results')
   @endif
   <section class="rb-availability__secondary" id="calendar-and-agenda" aria-label="Calendar and selected-day agenda">
     @include('rooms._calendar')
     @include('rooms._calendar-details')
-    @if ($isOpen)
+    @if ($isOpen && $staffView)
       <section class="rb-card rb-availability__agenda-card" aria-label="Selected-day agenda">
         @include('rooms._agenda')
       </section>

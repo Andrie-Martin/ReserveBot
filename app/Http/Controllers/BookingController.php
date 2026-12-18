@@ -4,15 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\DepartmentConfig;
 use App\Models\Equipment;
+use App\Models\OverrideLog;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\Bookings;
 use App\Support\AccountRules;
 use App\Support\BookingRules;
 use App\Support\StaffRules;
+use App\Support\TimeSlots;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -69,6 +72,7 @@ class BookingController extends Controller
             if (! $view['sessions'] && ! $request->has('for')) {
                 $view['for'] = 'other';      // nothing left to book for a class, so start on "Something else"
             }
+            $view['carried'] = $for === 'other' ? $this->carriedRoom($request, $user, $rules, $view['picked']) : null;
 
             return view('bookings.create', $view);
         }
@@ -213,7 +217,7 @@ class BookingController extends Controller
 
         return view('bookings.show', [
             'reservation' => $reservation,
-            'history' => $reservation->overrideLogs()->with('changedBy')->orderBy('created_at')->orderBy('id')->get(),
+            'history' => $reservation->overrideLogs()->with('changedBy.section')->orderBy('created_at')->orderBy('id')->get(),
             'isStaff' => $isStaff,
             'staff' => $staff,
             'canChange' => $isStaff && $staff->canChange($reservation->status, $reservation->end_time),
@@ -279,10 +283,29 @@ class BookingController extends Controller
                 .BookingRules::duration($rules->cancelMinutes).' before they start. Please tell the lab staff.');
         }
 
-        // Only if it's still Pending or Confirmed (lab staff might have just changed it)
-        $changed = Reservation::whereKey($reservation->id)
-            ->whereIn('status', Reservation::CANCELLABLE_STATUSES)
-            ->update(['status' => 'Cancelled', 'status_reason' => trim($data['reason']), 'updated_at' => now()]);
+        // Only if it's still Pending or Confirmed (lab staff might have just changed it). Written to the booking's
+        // history too, so Records shows who cancelled it and why.
+        $changed = DB::transaction(function () use ($reservation, $user, $data) {
+            $fresh = Reservation::whereKey($reservation->id)->lockForUpdate()->first();
+            if (! $fresh || ! in_array($fresh->status, Reservation::CANCELLABLE_STATUSES, true)) {
+                return 0;
+            }
+            $changed = Reservation::whereKey($reservation->id)
+                ->whereIn('status', Reservation::CANCELLABLE_STATUSES)
+                ->update(['status' => 'Cancelled', 'status_reason' => trim($data['reason']), 'updated_at' => now()]);
+            if ($changed) {
+                OverrideLog::create([
+                    'reservation_id' => $reservation->id,
+                    'changed_by' => $user->id,
+                    'action' => 'Cancelled',
+                    'old_value' => ['status' => $fresh->status],
+                    'new_value' => ['status' => 'Cancelled'],
+                    'reason' => trim($data['reason']),
+                ]);
+            }
+
+            return $changed;
+        });
 
         return $changed
             ? redirect()->route('bookings.show', $reservation)->with('status', 'Booking cancelled. The room and items are free again.')
@@ -306,6 +329,35 @@ class BookingController extends Controller
     private function forOf(Request $request, User $user): string
     {
         return $this->canBookClass($user) && $request->input('for', 'class') === 'class' ? 'class' : 'other';
+    }
+
+    /**
+     * A room's Book button on Free rooms without a time search sends room= and date= but no times (QA FREE-09). Step 1 then
+     * names that room with its free stretches, and starts From and To on the first stretch that can be booked, so the room is
+     * still the one picked in step 2. Returns what the page shows, or null when nothing was carried (or times were already picked).
+     */
+    private function carriedRoom(Request $request, User $user, BookingRules $rules, array &$picked): ?array
+    {
+        if (! $request->filled('room') || filled($picked['from'] ?? null) || filled($picked['to'] ?? null)) {
+            return null;
+        }
+        $room = $user->department->rooms()->where('is_active', true)->whereKey((int) $request->query('room'))->first();
+        $day = $this->parseDay($request->query('date'));
+        if (! $room || ! $day) {
+            return null;
+        }
+
+        $windows = $this->bookings->freeWindows($room, $day, $user, $rules);
+        foreach ($windows as [$start, $end]) {
+            $to = min($end, $start + $rules->maxMinutes);
+            if ($rules->checkExtra($day, $start, $to) === null) {
+                $picked['from'] = TimeSlots::hhmm($start);
+                $picked['to'] = TimeSlots::hhmm($to);
+                break;
+            }
+        }
+
+        return ['room' => $room, 'day' => $day, 'windows' => $windows];
     }
 
     /**

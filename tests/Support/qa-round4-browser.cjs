@@ -171,7 +171,7 @@ const check = async (name, fn) => { try { await fn(); results.push(['PASS', name
   const admin = await login('admin@qa.test');
   const colX = (page, sel) => page.locator(sel).evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().x)));
   for (const w of [1280, 1024, 640, 390]) {
-    await check(`4/6 Manage rooms at ${w}px: 12 rows, pager, aligned Edit/Delete, no overflow`, async () => {
+    await check(`4/6 Manage rooms at ${w}px: 12 rows, pager, aligned Edit, no Delete, no overflow`, async () => {
       await admin.setViewportSize({ width: w, height: 900 });
       await admin.goto(base + '/manage/rooms');
       assert.equal(await admin.locator('table.rooms-table tbody tr').count(), 12);
@@ -180,10 +180,10 @@ const check = async (name, fn) => { try { await fn(); results.push(['PASS', name
       assert.ok(await admin.locator('.rb-pager a.rb-pager__num:has-text("3")').isVisible());
       assert.ok(await noOverflow(admin));
       const edits = new Set(await colX(admin, 'td.room-edit a.row-edit'));
-      const dels = new Set(await colX(admin, 'td.room-delete a.row-delete'));
-      if (w >= 1024) { assert.equal(edits.size, 1, 'Edit buttons share one x: ' + [...edits]); assert.ok(dels.size <= 1, 'Delete buttons share one x'); assert.ok(!edits.has([...dels][0])); }
-      const sizes = await admin.locator('a.row-edit, a.row-delete').evaluateAll(els => [...new Set(els.map(e => Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)))]);
-      assert.equal(sizes.length, 1, 'Edit and Delete are one size: ' + sizes);
+      assert.equal(await admin.locator('a.row-delete, td.room-delete').count(), 0, 'no Delete in the list');
+      if (w >= 1024 || w <= 640) { assert.equal(edits.size, 1, 'Edit buttons share one x: ' + [...edits]); }
+      const sizes = await admin.locator('a.row-edit').evaluateAll(els => [...new Set(els.map(e => Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)))]);
+      assert.equal(sizes.length, 1, 'Edit buttons are one size: ' + sizes);
       if (w === 1280 || w === 390) await admin.screenshot({ path: `${out}/rooms-${w}.png`, fullPage: true });
     });
   }

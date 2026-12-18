@@ -54,7 +54,7 @@
 
     <fieldset>
       <legend>Hours</legend>
-      <div class="mgrid">
+      <div class="mgrid mgrid--hours">
         <div>
           <label for="opens" class="field-label">Opens at</label>
           <input id="opens" name="business_hours_start" type="time" step="900" required {!! $rulesInvalid('business_hours_start') !!} value="{{ $value('business_hours_start', substr($config->business_hours_start, 0, 5)) }}">
@@ -76,7 +76,7 @@
 
     <fieldset>
       <legend>Booking length <span class="optional">(a class session keeps its own length)</span></legend>
-      <div class="mgrid">
+      <div class="mgrid mgrid--pair">
         <div>
           <label for="min" class="field-label">Shortest <span class="optional">(minutes)</span></label>
           <input id="min" name="min_booking_minutes" type="number" min="15" max="720" required {!! $rulesInvalid('min_booking_minutes') !!} value="{{ $value('min_booking_minutes', $config->min_booking_minutes) }}">
@@ -130,7 +130,7 @@
       @method('PUT')
       <p class="term-name">{{ $term->name }}</p>
       @if ($termBag->any())<div id="term-{{ $term->id }}-errors">@include('manage._errors', ['bag' => $termBag])</div>@endif
-      <div class="mgrid">
+      <div class="mgrid mgrid--term">
         <div>
           <label for="start-{{ $term->id }}" class="field-label">First day</label>
           {!! $termMsg('start_date') !!}

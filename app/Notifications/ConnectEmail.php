@@ -28,7 +28,7 @@ class ConnectEmail extends Notification
         if ($this->welcome) {
             $mail->line(match (true) {
                 $user->isBlock() && $user->section !== null => 'An admin of the '.$user->department->name.' made the ReserveBot account of your block, '.$user->section->name.', and named you as its representative.',
-                $user->role === 'admin' => 'The College admin made you an Admin of the '.$user->department->name.' in ReserveBot.',
+                $user->role === 'admin' => 'You are now an Admin of the '.$user->department->name.' in ReserveBot.',
                 $user->department === null => 'A ReserveBot account was made for you ('.$user->roleLabel().').',
                 default => 'An admin of the '.$user->department->name.' made you a ReserveBot account ('.$user->roleLabel().').',
             })

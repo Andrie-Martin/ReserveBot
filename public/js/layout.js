@@ -2,6 +2,10 @@
 (() => {
   const shell = document.querySelector('.rb-shell');
   const toggle = document.getElementById('rb-menu-toggle');
+  // Staff and Admins also get a "More" tab in the phone bottom bar; it drives the same menu state as the header toggle.
+  const more = [...document.querySelectorAll('[data-rb-menu-toggle]')];
+  const bar = document.getElementById('rb-quick-navigation') ?? document.getElementById('rb-navigation');
+  let opener = toggle;
   const account = document.getElementById('rb-account-controls');
   const navigation = document.getElementById('rb-navigation');
   const desktop = matchMedia('(min-width: 80rem) and (min-height: 39.5rem)');
@@ -10,7 +14,7 @@
   const controlled = [account, ...(!representative ? [navigation] : [])].filter(Boolean);
   const setOpen = open => {
     shell.dataset.menuOpen = String(open);
-    toggle?.setAttribute('aria-expanded', String(open));
+    [toggle, ...more].forEach(el => el?.setAttribute('aria-expanded', String(open)));
   };
   const sync = () => {
     const focus = document.activeElement;
@@ -21,18 +25,25 @@
       setOpen(desktop.matches || willHideFocus);
       if (desktop.matches && focus === toggle) account?.querySelector('a, button')?.focus();
     }
-    const height = representative && !desktop.matches ? navigation.getBoundingClientRect().height + 16 : 0;
+    const height = bar && !desktop.matches ? bar.getBoundingClientRect().height + 16 : 0;
     document.documentElement.style.setProperty('--rb-bottom-space', `${height}px`);
   };
   if (toggle) {
     shell.dataset.menuReady = 'true';
-    toggle.addEventListener('click', () => setOpen(shell.dataset.menuOpen !== 'true'));
+    toggle.addEventListener('click', () => { opener = toggle; setOpen(shell.dataset.menuOpen !== 'true'); });
+    more.forEach(button => button.addEventListener('click', () => {
+      opener = button;
+      const open = shell.dataset.menuOpen !== 'true';
+      setOpen(open);
+      // The menu sits at the top of the page; bring it into view and into the focus order from the bottom bar.
+      if (open) { account?.scrollIntoView({ block: 'start' }); account?.querySelector('a, button')?.focus({ preventScroll: true }); }
+    }));
     shell.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !desktop.matches && shell.dataset.menuOpen === 'true'
-          && (event.target === toggle || controlled.some(el => el.contains(event.target)))) {
+          && ([toggle, ...more].includes(event.target) || controlled.some(el => el.contains(event.target)))) {
         event.preventDefault();
         setOpen(false);
-        toggle.focus();
+        opener.focus();
       }
     });
   }
@@ -84,10 +95,10 @@
       if (event.persisted || type === 'back_forward' || type === 'reload') restoreScroll(history.state?.[key]);
     });
   }
-  if (representative) new ResizeObserver(() => {
-    const height = desktop.matches ? 0 : navigation.getBoundingClientRect().height + 16;
+  if (bar) new ResizeObserver(() => {
+    const height = desktop.matches ? 0 : bar.getBoundingClientRect().height + 16;
     document.documentElement.style.setProperty('--rb-bottom-space', `${height}px`);
-  }).observe(navigation);
+  }).observe(bar);
   sync();
 })();
 

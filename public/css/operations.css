@@ -170,19 +170,36 @@
 }
 
 /* Today's classes on phones: every class is its own spaced card with the same layout (time and room, then class and
-   status, then the buttons), and the list scrolls inside its own box so the rest of the page stays close by. */
+   status, then the buttons); the list flows with the page. */
 @media (max-width: 40rem) {
-  .rb-ops .class-scroll { max-height: min(34rem, 65vh); overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--rb-space-1)); padding: var(--rb-space-1); border-radius: var(--rb-radius-control); box-shadow: inset 0 -12px 10px -12px rgb(0 0 0 / .18); }
-  .rb-ops .class-scroll:focus-visible { outline: 2px solid var(--rb-color-maroon); outline-offset: 2px; }
   .rb-ops .class-table tbody { display: grid; gap: var(--rb-space-2); }
-  .rb-ops .class-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "time room" "class status" "mark mark"; align-items: center; gap: var(--rb-space-1) .75rem; padding: .75rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
+  .rb-ops .class-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "time room" "class class" "status status" "mark mark"; align-items: center; gap: var(--rb-space-1) .75rem; padding: .75rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
   .rb-ops .class-table tr:last-child { border-bottom: 1px solid var(--rb-border-warm); }
   .rb-ops .class-table td { margin: 0; text-align: left; }
   .rb-ops .class-table td:nth-child(1) { grid-area: time; }
   .rb-ops .class-table td:nth-child(2) { grid-area: room; margin: 0; text-align: right; }
   .rb-ops .class-table td:nth-child(3) { grid-area: class; }
-  .rb-ops .class-table td:nth-child(4) { grid-area: status; margin: 0; text-align: right; }
+  .rb-ops .class-table td:nth-child(4) { grid-area: status; margin: 0; text-align: left; }
   .rb-ops .class-table td:nth-child(5) { grid-area: mark; margin-top: var(--rb-space-1); }
-  .rb-ops .class-table td:nth-child(4) .muted { display: block; }
+  .rb-ops .class-table td:nth-child(4) .muted { margin-left: var(--rb-space-1); }
   .rb-ops .class-table td:nth-child(3) .muted { white-space: nowrap; }
+}
+
+/* Today: every card's buttons form one even group. Desktop: a right-hand column of equal-width buttons (same column on every card).
+   Phones: the main action spans the row, the others split the rows below equally. */
+.rb-ops .daynav .rb-daynav-step { min-width: 8.5rem; }
+.rb-ops .tcard { grid-template-columns: 9.5rem minmax(0, 1fr) 12.5rem; }
+.rb-ops .tcard-side .staff-actions { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+.rb-ops .tcard-side :is(.btn-approve, .btn-noshow, .tcard-link) { width: 100%; min-width: 0; box-sizing: border-box; }
+.rb-ops .tcard-side { justify-items: stretch; }
+.rb-ops .tcard-side .status-badge { justify-self: end; }
+.rb-ops .tcard-side .return > summary { width: 100%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: var(--rb-control-height); }
+@media (max-width: 40rem) {
+  .rb-ops .daynav .rb-daynav-step { min-width: 44px; }
+  .rb-ops .tcard { grid-template-columns: minmax(0, 1fr); }
+  .rb-ops .tcard-side { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: stretch; }
+  .rb-ops .tcard-side .status-badge { grid-column: 1 / -1; justify-self: start; }
+  .rb-ops .tcard-side .staff-actions { display: contents; }
+  .rb-ops .tcard-side .staff-actions > :is(form:has(.btn-approve), details.return) { grid-column: 1 / -1; }
+  .rb-ops .tcard-side .staff-actions:not(:has(.btn-noshow)) ~ .tcard-link { grid-column: 1 / -1; }
 }

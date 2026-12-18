@@ -15,7 +15,8 @@ RUN apt-get update \
  && a2enmod rewrite
 
 # Photos up to 5 MB (the site's limit), with room to spare; shrinking a big photo needs memory
-RUN printf 'upload_max_filesize=8M\npost_max_size=10M\nmemory_limit=512M\n' > /usr/local/etc/php/conf.d/reservebot.ini
+# display_errors=Off: PHP's own "POST Content-Length exceeds the limit" warning is otherwise printed before Laravel answers, which locks the status at 200 instead of 413 (QA ERR-05)
+RUN printf 'upload_max_filesize=8M\npost_max_size=10M\nmemory_limit=512M\ndisplay_errors=Off\n' > /usr/local/etc/php/conf.d/reservebot.ini
 
 # Apache serves Laravel's public/ folder, not the whole project
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
