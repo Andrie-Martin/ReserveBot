@@ -25,7 +25,7 @@
     </div>
   </div>
   <div class="rb-install__actions">
-    <button type="button" class="rb-button rb-button--primary rb-button--regular" data-rb-install-action hidden>Install app</button>
+    <button type="button" class="rb-button rb-button--secondary rb-button--regular" data-rb-install-action hidden>Install app</button>
     @if ($variant === 'banner')
       <button type="button" class="rb-install__dismiss" data-rb-install-dismiss aria-label="Dismiss install suggestion">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>

@@ -167,7 +167,6 @@ html .rb-ui select:not([multiple]):not([size]):disabled { background-image: none
 .rb-picker__option-meta { color: var(--rb-text-secondary); font-size: var(--rb-text-caption); overflow-wrap: anywhere; }
 .rb-picker__option.is-placeholder .rb-picker__option-title { color: var(--rb-text-muted); font-weight: var(--rb-weight-regular); }
 .rb-picker__option.is-active { background: var(--rb-surface-active); }
-.rb-picker__option[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--rb-color-maroon); background: var(--rb-surface-active); }
 .rb-picker__option[aria-selected="true"] .rb-picker__option-title { font-weight: var(--rb-weight-bold); color: var(--rb-color-deep); }
 .rb-picker__option.is-disabled { opacity: .55; cursor: not-allowed; }
 .rb-picker__empty { margin: 0; padding: var(--rb-space-4) var(--rb-space-2); color: var(--rb-text-muted); font-size: var(--rb-text-small); text-align: center; }
@@ -262,3 +261,79 @@ a.rb-pager__num:hover { background: var(--rb-surface-active); }
 /* A row of page-end links (booking details): equal columns, so no link sits alone at a different width. */
 .rb-booking p.actions.rb-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--rb-space-2); margin: 0; }
 .rb-booking p.actions.rb-links > a { box-sizing: border-box; text-align: center; }
+
+/* ===== De-slop foundations =====
+   Radius by role (tokens.css): chips 6px, buttons and inputs 8px, list containers 12px. Shadow only on things that float (menus, drawers).
+   One color per meaning: maroon = actions and the current place, green = done/approved, amber = waiting, red = needs attention, grey = closed. */
+
+/* Status: a word plus a small icon, never a bare dot. Every status chip in the product (st-* classes) draws from here. */
+.status-badge, .rb-status-chip {
+  display: inline-flex; align-items: center; gap: var(--rb-space-1); flex: none; max-width: 100%;
+  padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-chip);
+  background: var(--rb-neutral-bg); color: var(--rb-neutral-text);
+  font-size: var(--rb-text-caption); font-weight: var(--rb-weight-bold); line-height: 1.5; white-space: normal;
+}
+.status-badge::before, .rb-status-chip::before {
+  content: ""; flex: none; width: .875rem; height: .875rem; background: currentColor;
+  -webkit-mask: var(--rb-icon-clock) center / contain no-repeat; mask: var(--rb-icon-clock) center / contain no-repeat;
+}
+.status-badge.st-pending, .status-badge.st-wait { background: var(--rb-warning-bg); color: var(--rb-warning-text); }
+.status-badge.st-confirmed, .status-badge.st-completed, .status-badge.st-ok, .status-badge.st-freed { background: var(--rb-success-bg); color: var(--rb-success-text); }
+.status-badge.st-inuse { background: var(--rb-surface-active); color: var(--rb-color-maroon); }
+.status-badge.st-rejected, .status-badge.st-noshow { background: var(--rb-danger-bg); color: var(--rb-danger-text); }
+.status-badge.st-cancelled { background: var(--rb-neutral-bg); color: var(--rb-neutral-text); }
+.status-badge.st-confirmed::before, .status-badge.st-completed::before, .status-badge.st-ok::before, .status-badge.st-freed::before { -webkit-mask-image: var(--rb-icon-check); mask-image: var(--rb-icon-check); }
+.status-badge.st-rejected::before, .status-badge.st-cancelled::before { -webkit-mask-image: var(--rb-icon-x); mask-image: var(--rb-icon-x); }
+.status-badge.st-noshow::before { -webkit-mask-image: var(--rb-icon-alert); mask-image: var(--rb-icon-alert); }
+.status-badge.st-inuse::before { -webkit-mask-image: var(--rb-icon-play); mask-image: var(--rb-icon-play); }
+
+/* Section: heading (+ plain count) and content, grouped by spacing. No border, no card. <x-ui.section :title count> */
+.rb-section { min-width: 0; }
+.rb-section + .rb-section, .rb-stack > .rb-section + * { margin-top: var(--rb-space-8); }
+.rb-section__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--rb-space-1) var(--rb-space-4); margin: 0 0 var(--rb-space-4); }
+.rb-section__title { margin: 0; font-size: var(--rb-text-h3); font-weight: var(--rb-weight-bold); line-height: var(--rb-leading-heading); color: var(--rb-text-primary); overflow-wrap: anywhere; }
+.rb-section__count { margin-left: var(--rb-space-2); color: var(--rb-text-secondary); font-size: var(--rb-text-small); font-weight: var(--rb-weight-medium); }
+.rb-section__desc { margin: calc(-1 * var(--rb-space-2)) 0 var(--rb-space-4); color: var(--rb-text-secondary); font-size: var(--rb-text-small); }
+
+/* A list container: one surface, rows separated by hairlines (never a card per row). */
+.rb-list { margin: 0; padding: 0; list-style: none; border: var(--rb-border-width) solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); overflow: hidden; }
+.rb-list > li, .rb-list__row { margin: 0; padding: var(--rb-space-4); }
+.rb-list > li + li, .rb-list__row + .rb-list__row { border-top: var(--rb-border-width) solid var(--rb-border-warm); }
+
+/* Tertiary action: a text link with a 24px hit area ("Details", "Edit", "See all"). */
+.rb-link { display: inline-flex; align-items: center; gap: var(--rb-space-1); min-height: 1.5rem; color: var(--rb-color-maroon); font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); text-decoration: underline; text-underline-offset: .2em; background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+.rb-link:hover { color: var(--rb-color-deep); }
+.rb-link:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); border-radius: var(--rb-radius-chip); }
+@media (pointer: coarse) { .rb-link { min-height: var(--rb-control-height); } }
+
+/* Labels: sentence case in the body font, secondary colour, no tracking. */
+.rb-label { color: var(--rb-text-secondary); font-size: var(--rb-text-small); font-weight: var(--rb-weight-medium); text-transform: none; letter-spacing: 0; }
+
+/* A line of facts: "43 classes · 0 rooms freed · 43 not confirmed yet". Plain text, no pills. */
+.rb-summary { margin: 0; color: var(--rb-text-secondary); font-size: var(--rb-text-small); }
+
+/* Icon next to text, sized to the line. */
+.rb-icon { width: 1.125rem; height: 1.125rem; flex: none; }
+.rb-icon--sm { width: 1rem; height: 1rem; }
+
+/* Empty-state: solid hairline (dashed borders are for drop zones only). */
+.rb-empty-state { border-style: solid; border-color: var(--rb-border-warm); border-radius: var(--rb-radius-card); }
+.rb-disabled-border, .rb-button:disabled, .rb-control:disabled { border-style: solid; }
+
+/* Picker option: the selected row is a tint plus bold text, not a stripe. Group labels in sentence case. */
+.rb-picker__option[aria-selected="true"] { box-shadow: none; }
+.rb-picker__group-label { text-transform: none; letter-spacing: 0; font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); }
+.rb-subnav a .count { padding: 0; min-width: 0; border-radius: 0; background: none; color: var(--rb-text-secondary); font-size: var(--rb-text-small); line-height: inherit; font-weight: var(--rb-weight-medium); }
+.rb-subnav a[aria-current] .count { background: none; color: var(--rb-color-maroon); }
+
+/* Pills are for avatars and the nav count only; stat values become plain bold numbers. */
+.rb-stat { border-radius: var(--rb-radius-card); }
+.rb-stat__value { border-radius: var(--rb-radius-chip); }
+.rb-card, .rb-table-container, .rb-empty-state { border-radius: var(--rb-radius-card); }
+.rb-pager__num { border-radius: var(--rb-radius-control); }
+.rb-alert, .rb-status { border-radius: var(--rb-radius-control); }
+.avatar-none-text { color: var(--rb-text-secondary); font-size: var(--rb-text-small); }
+.rb-icon--prev { transform: rotate(90deg); }
+.rb-icon--next { transform: rotate(-90deg); }
+.rb-pager .rb-button[aria-disabled="true"], .rb-picker .rb-picker__button:disabled, .rb-button:disabled, .rb-button:disabled:hover, .rb-control:disabled { border-style: solid; }
+.rb-pager .rb-button { gap: var(--rb-space-1); }
