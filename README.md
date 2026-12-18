@@ -89,19 +89,9 @@ command only clears tables after Laravel has built the database at least once.)
 
 ## Test accounts
 
-All use the password `Password123!`. They count as having connected their email already,
-so they work right away (`@reservebot.test` addresses can't receive email).
+Local development accounts are created by `php artisan migrate --seed`, but their emails and password are not listed here. Do not use default seed accounts on a public or shared deployment.
 
-| Email | Role |
-|---|---|
-| rep1@reservebot.test | Block account of BSCPE 4-5 (representative: Bea Prieto) |
-| rep2@reservebot.test | Block account of BSCPE 3-1 (representative: Maria Santos) |
-| staff@reservebot.test | Lab staff |
-| admin@reservebot.test | Admin (of the Computer Engineering Department) |
-
-There used to be a fifth test account, `college@reservebot.test` (College admin). The College admin was
-merged into the Admin in December 2026: `php artisan migrate` turns any College admin account into an
-Admin of the first department (BSCpE), with the same email and password.
+The former College admin role was merged into the Admin role in December 2026: `php artisan migrate` turns any College admin account into an Admin of the first department (BSCpE).
 
 ## Accounts and email
 
