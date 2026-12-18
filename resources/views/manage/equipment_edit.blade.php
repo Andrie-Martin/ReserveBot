@@ -14,12 +14,10 @@
   <h1>Edit {{ $item->name }}</h1>
   @include('manage._tabs')
 
-  <p class="back"><a href="{{ route('manage.equipment') }}">‹ All equipment</a></p>
+  <p class="back"><a href="{{ route('manage.equipment') }}"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm" />All equipment</a></p>
   </header>
 
   <div class="rb-booking__panel">
-  <p class="edit-title">{{ $item->name }}</p>
-
   <form method="post" action="{{ route('manage.equipment.update', $item) }}" class="mform">
     @csrf
     @method('PUT')
@@ -62,7 +60,7 @@
   </div>
 
   <div class="rb-booking__panel">
-  <h2 class="ubook-head"><span>Upcoming bookings with this item</span> <span class="count">{{ $upcoming->count() }}</span></h2>
+  <h2 class="ubook-head"><span>Upcoming bookings with this item @if ($upcoming->count()) <span class="count">{{ $upcoming->count() }}</span>@endif</span></h2>
   @if ($over)
     <p class="error">{{ count($over) }} {{ count($over) === 1 ? 'booking asks' : 'bookings ask' }} for more {{ $item->name }} than you have ({{ $item->total_qty }}) at the same time. Open {{ count($over) === 1 ? 'it' : 'each one' }} to move or cancel it, or raise the stock.</p>
   @endif

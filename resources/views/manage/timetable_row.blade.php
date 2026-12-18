@@ -15,7 +15,7 @@
   <header class="rb-booking__intro">
   <h1>Edit timetable row</h1>
   @include('manage._tabs')
-  <p class="back"><a href="{{ $back }}">‹ New timetable</a></p>
+  <p class="back"><a href="{{ $back }}"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm" />New timetable</a></p>
   </header>
 
   <div class="rb-booking__panel">

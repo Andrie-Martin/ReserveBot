@@ -28,7 +28,7 @@
   @if (session('problem'))
     <p class="error" role="alert">{{ session('problem') }}</p>
   @endif
-  <p class="back"><a href="{{ route('manage.timetable') }}">‹ Timetable</a></p>
+  <p class="back"><a href="{{ route('manage.timetable') }}"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm" />Timetable</a></p>
   </header>
 
   <div class="rb-booking__panel">
@@ -74,7 +74,7 @@
   @endif
   @if ($inUse >= 10 && $removed * 2 > $inUse)
     {{-- Most of it goes: right for a new semester, wrong if the file only has the changes --}}
-    <p class="notice tt-mostly">⚠ This removes {{ $removed }} of the {{ $inUse }} rows of the timetable in use. That’s right for a new semester. If you only meant to add or change a few classes, start from the whole timetable instead (the template has all of it): a class that isn’t in the file is removed.</p>
+    <p class="notice tt-mostly"><x-ui.icon name="alert" class="rb-icon rb-icon--sm" />This removes {{ $removed }} of the {{ $inUse }} rows of the timetable in use. That’s right for a new semester. If you only meant to add or change a few classes, start from the whole timetable instead (the template has all of it): a class that isn’t in the file is removed.</p>
   @endif
 
   @foreach (['added' => 'New', 'removed' => 'Removed'] as $key => $label)
@@ -101,7 +101,7 @@
     <h3 class="tt-section">Added to the lists</h3>
     <ul class="tt-adds">
       @if ($check['rooms']['new'])
-        <li><strong>New {{ Str::plural('room', count($check['rooms']['new'])) }}:</strong> {{ implode(', ', $check['rooms']['new']) }}. {{ count($check['rooms']['new']) === 1 ? 'It goes' : 'They go' }} on your rooms list; set the seats on Manage → Rooms.</li>
+        <li><strong>New {{ Str::plural('room', count($check['rooms']['new'])) }}:</strong> {{ implode(', ', $check['rooms']['new']) }}. {{ count($check['rooms']['new']) === 1 ? 'It goes' : 'They go' }} on your rooms list; set the seats on the Rooms page under Manage.</li>
       @endif
       @if ($check['rooms']['shared'])
         <li><strong>{{ Str::plural('Room', count($check['rooms']['shared'])) }} another department has:</strong> {{ implode(', ', $check['rooms']['shared']) }}. {{ count($check['rooms']['shared']) === 1 ? 'It’s' : 'They’re' }} shared with you, so bookings are checked against both timetables.</li>
@@ -128,11 +128,11 @@
 
   {{-- 5. Worth a look --}}
   @if ($check['warnings'])
-    <h3 class="tt-section">Worth a look ({{ count($check['warnings']) }})</h3>
+    <h3 class="tt-section">Worth a look <span class="count">{{ count($check['warnings']) }}</span></h3>
     <p class="hint tt-hint-top">These don’t stop you from saving.</p>
     <ul class="tt-warnings">
       @foreach (array_slice($check['warnings'], 0, 60) as $warning)
-        <li>⚠ {{ $warning['text'] }}</li>
+        <li><x-ui.icon name="alert" class="rb-icon rb-icon--sm" />{{ $warning['text'] }}</li>
       @endforeach
     </ul>
     @if (count($check['warnings']) > 60)
@@ -144,7 +144,7 @@
   @if ($check['clashes'] || $check['sessions']->isNotEmpty())
     <h3 class="tt-section">Bookings to look at</h3>
     @if ($check['clashes'])
-      <p class="tt-text">{{ count($check['clashes']) === 1 ? 'This upcoming booking overlaps' : 'These upcoming bookings overlap' }} a class of the new timetable in the same room. {{ count($check['clashes']) === 1 ? 'It’s' : 'They’re' }} kept: after you save, move {{ count($check['clashes']) === 1 ? 'it' : 'them' }} to another room or time, or cancel {{ count($check['clashes']) === 1 ? 'it' : 'them' }}. Manage → Timetable lists {{ count($check['clashes']) === 1 ? 'it' : 'them' }} until then.</p>
+      <p class="tt-text">{{ count($check['clashes']) === 1 ? 'This upcoming booking overlaps' : 'These upcoming bookings overlap' }} a class of the new timetable in the same room. {{ count($check['clashes']) === 1 ? 'It’s' : 'They’re' }} kept: after you save, move {{ count($check['clashes']) === 1 ? 'it' : 'them' }} to another room or time, or cancel {{ count($check['clashes']) === 1 ? 'it' : 'them' }}. The Timetable page lists {{ count($check['clashes']) === 1 ? 'it' : 'them' }} until then.</p>
       @include('manage._timetable_clashes', ['clashes' => $check['clashes']])
     @endif
     @if ($check['sessions']->isNotEmpty())

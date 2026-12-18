@@ -16,8 +16,8 @@
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
     <h1>{{ $account->name }}</h1>
-    <p class="back"><a href="{{ route('departments.show', $account->department) }}">‹ Admins of {{ $account->department->name }}</a></p>
-    <p class="muted consent-note">You can ask {{ $account->name }} to agree to a change to their account. Nothing changes until they approve it, on their home page or with the button we email them. A request they don’t answer ends after {{ \App\Models\AccountChangeRequest::DAYS }} days.</p>
+    <p class="back"><a href="{{ route('departments.show', $account->department) }}"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm" />Admins of {{ $account->department->name }}</a></p>
+    <p class="muted consent-note">Nothing changes until they approve it, on their home page or with the button we email them. A request they don’t answer ends after {{ \App\Models\AccountChangeRequest::DAYS }} days.</p>
   </header>
 
   @if (session('status'))

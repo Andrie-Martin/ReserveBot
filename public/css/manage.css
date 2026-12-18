@@ -338,9 +338,13 @@
     .rb-manage .acct-table td.acct-block,
     .rb-manage .acct-table td.acct-status {
         grid-column: 1;
-        padding-left: calc(28px + 0.75rem);
         white-space: normal;
         text-align: left;
+    }
+    /* Only rows with a photo indent the detail lines under the name. */
+    .rb-manage .acct-table tr:has(.avatar) td.acct-block,
+    .rb-manage .acct-table tr:has(.avatar) td.acct-status {
+        padding-left: calc(28px + 0.75rem);
     }
     .rb-manage .acct-table td.acct-block {
         font-size: 0.8125rem;
@@ -1584,4 +1588,193 @@
 }
 .built-in-list li {
     margin: 0.25rem 0;
+}
+
+/* ---- De-slop pass: panels group by spacing; the list, table or form inside is the only surface ---- */
+.rb-manage.rb-booking {
+    gap: var(--rb-space-8);
+}
+.rb-manage .rb-booking__panel {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+.rb-manage .rb-booking__panel > h2 {
+    margin: 0 0 var(--rb-space-4);
+    padding: 0;
+    border: 0;
+    font-size: var(--rb-text-h3);
+    letter-spacing: 0;
+}
+.rb-manage .rb-booking__panel > h2 + .muted {
+    margin: calc(-1 * var(--rb-space-2)) 0 var(--rb-space-4);
+}
+.rb-manage .rb-booking__panel > :is(.mtable, .ulist, .mlist, .tt-backups, .acct-head, form.mform:not(.rules-form, .term-form)),
+.rb-manage .add-box form,
+.rb-manage .dept-card,
+.rb-manage .rb-booking__panel.rb-delete {
+    border: var(--rb-border-width) solid var(--rb-border-warm);
+    border-radius: var(--rb-radius-card);
+    background: var(--rb-surface-panel);
+}
+.rb-manage .rb-booking__panel > :is(.ulist, .mlist, .tt-backups) {
+    padding: 0 var(--rb-space-4);
+}
+.rb-manage .rb-booking__panel > :is(.acct-head, form.mform:not(.rules-form, .term-form)),
+.rb-manage .add-box form,
+.rb-manage .dept-card,
+.rb-manage .rb-booking__panel.rb-delete {
+    padding: var(--rb-space-4) 1.25rem;
+}
+.rb-manage .rb-booking__panel.rb-delete {
+    border-color: color-mix(in srgb, var(--rb-danger-text) 35%, var(--rb-border-warm));
+}
+.rb-manage .add-box form {
+    margin-top: var(--rb-space-4);
+}
+.rb-manage .rb-booking__panel > .mtable {
+    border-collapse: separate;
+    border-spacing: 0;
+    padding-inline: var(--rb-space-4);
+}
+.rb-manage .mtable th {
+    background: transparent;
+}
+.rb-manage .rb-booking__panel > .mtable thead + tbody tr:last-child td {
+    border-bottom: 0;
+}
+.rb-manage .rb-booking__panel > .tt-delete-form {
+    padding: var(--rb-space-4) 0 0;
+    border: 0;
+}
+.rb-manage .rb-booking__panel > .tt-edit {
+    margin: 0 0 var(--rb-space-4);
+}
+
+/* Row "Edit" is a tertiary text link, not a second button. */
+.rb-manage a.row-edit {
+    min-width: 0;
+    min-height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--rb-color-maroon);
+    font-weight: var(--rb-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+.rb-manage a.row-edit:hover {
+    background: none;
+    color: var(--rb-color-deep);
+}
+
+/* Secondary actions are outlines; only the page's main action is filled. */
+.rb-manage .eq-search__row button.btn-small,
+.rb-manage .term-form .mform-footer button.btn-small {
+    border-color: var(--rb-action-secondary-border);
+    background: var(--rb-surface-panel);
+    color: var(--rb-color-maroon);
+}
+.rb-manage .eq-search__row button.btn-small:hover,
+.rb-manage .term-form .mform-footer button.btn-small:hover {
+    border-color: var(--rb-action-secondary-border);
+    background: var(--rb-surface-active);
+    color: var(--rb-color-deep);
+}
+
+/* Tags are chips (6px), never pills. */
+.rb-manage :is(.tag-ok, .tag-soft, .tag-warn, .tag-shared) {
+    border-radius: var(--rb-radius-chip);
+}
+
+/* Icons: back links and warnings use the SVG set, not glyph characters. */
+.rb-manage .back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 1.5rem;
+}
+.rb-manage .back .rb-icon {
+    transform: rotate(90deg);
+}
+.rb-manage :is(p, li, h2) > .rb-icon {
+    vertical-align: -0.2em;
+    margin-right: 0.375rem;
+}
+.rb-manage.rb-manage details:not(.add-box, .eq-cat) > summary::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-right: var(--rb-space-2);
+    background: currentColor;
+    color: var(--rb-text-secondary);
+    -webkit-mask: var(--rb-icon-chevron) center / contain no-repeat;
+    mask: var(--rb-icon-chevron) center / contain no-repeat;
+    transform: rotate(-90deg);
+}
+.rb-manage.rb-manage details[open]:not(.add-box, .eq-cat) > summary::before {
+    content: "";
+    transform: none;
+}
+
+/* Detail labels read as sentence-case secondary text, not tracked capitals. */
+.rb-manage .bfact dt {
+    font-size: var(--rb-text-small);
+    font-weight: var(--rb-weight-medium);
+    letter-spacing: 0;
+    text-transform: none;
+}
+.rb-manage .mtable .status-badge {
+    white-space: nowrap;
+}
+.rb-manage .rooms-table .c-room {
+    width: 18%;
+}
+.rb-manage .rooms-table .c-seats {
+    width: 8%;
+}
+.rb-manage .rooms-table .c-note {
+    width: 26%;
+}
+.rb-manage .rooms-table .c-status {
+    width: 17%;
+}
+.rb-manage .rooms-table .c-edit {
+    width: 15%;
+}
+.rb-manage .eq-table .c-item {
+    width: 30%;
+}
+.rb-manage .eq-table .c-status {
+    width: 16%;
+}
+@media (max-width: 40rem) {
+    .rb-manage .eq-table :is(.c-item, .c-status) {
+        width: auto;
+    }
+}
+.rb-manage .rb-booking__panel > .muted {
+    font-size: var(--rb-text-small);
+    color: var(--rb-text-secondary);
+}
+/* The check page's final form holds its own groups; it is not a card itself. */
+.rb-manage .rb-booking__panel > form.mform.tt-final {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+.rb-manage .inline-form button.btn-small {
+    border-color: var(--rb-action-secondary-border);
+    background: var(--rb-surface-panel);
+    color: var(--rb-color-maroon);
+}
+.rb-manage .inline-form button.btn-small:hover {
+    border-color: var(--rb-action-secondary-border);
+    background: var(--rb-surface-active);
+    color: var(--rb-color-deep);
 }
