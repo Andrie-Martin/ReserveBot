@@ -134,7 +134,8 @@ class LoginController extends Controller
         // New session ID on every login (stops "session fixation" attacks)
         $request->session()->regenerate();
 
-        return redirect($request->user()->homeUrl());
+        // Back to the page that asked for a login (set in bootstrap/app.php), else the home page
+        return redirect()->intended($request->user()->homeUrl());
     }
 
     /**

@@ -97,7 +97,8 @@ final class AuthWorkflowTest extends TestCase
             $user = $this->user($role);
             $this->withSession(['probe' => 'preserve-until-logout']);
             $oldId = session()->getId();
-            $this->post('/login', ['email' => ' '.strtoupper($user->email).' ', 'password' => 'Starting123'])->assertRedirect($home);
+            // The first login returns to /account, the page the guest asked for; logging out forgets it
+            $this->post('/login', ['email' => ' '.strtoupper($user->email).' ', 'password' => 'Starting123'])->assertRedirect($role === 'rep' ? '/account' : $home);
             $this->assertAuthenticatedAs($user);
             $this->assertNotSame($oldId, session()->getId());
             $this->get('/login')->assertRedirect($home);
@@ -773,6 +774,13 @@ final class AuthWorkflowTest extends TestCase
         Storage::disk('local')->assertMissing($path);
         $this->assertNull($user->fresh()->photo_path);
         $this->get('/photos/'.$user->id)->assertNotFound();
+    }
+
+    public function test_logging_in_returns_to_the_page_that_asked_for_it(): void
+    {
+        $user = $this->user('lab_staff');
+        $this->get('/requests')->assertRedirect('/login');
+        $this->post('/login', ['email' => $user->email, 'password' => 'Starting123'])->assertRedirect('/requests');
     }
 
     public function test_account_page_shows_the_result_of_a_save(): void
