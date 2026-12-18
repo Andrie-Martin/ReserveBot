@@ -6,6 +6,8 @@
 #   Ctrl+C, then
 #   docker compose down          stop (your data is kept)
 #   docker compose down -v       stop AND wipe the database and photos; the next start rebuilds it with the test data
+#   After the PC restarts, the database, website, reminder emails (and the tunnel, if any) start again by themselves
+#   once Docker Desktop is running; phpMyAdmin only with the next `docker compose up`.
 name: reservebot
 
 services:
@@ -27,6 +29,7 @@ services:
       timeout: 5s
       retries: 30
       start_period: 30s
+    restart: unless-stopped                    # comes back by itself when Docker starts again, e.g. after the PC restarts
 
   app:
     build: .

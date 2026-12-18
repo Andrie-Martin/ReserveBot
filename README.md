@@ -28,6 +28,11 @@ It needs **Docker Desktop**. No XAMPP, PHP, Composer, or importing anything by h
 | See your code changes | `Ctrl+C`, then `docker compose up --build` |
 | Reset the database (rebuilds it with the test data; also deletes uploaded photos) | `docker compose down -v`, then `docker compose up --build` |
 
+**After the PC restarts**, the website, the database and the reminder emails start again by themselves as soon as
+Docker Desktop is running (phpMyAdmin waits for the next `docker compose up`). To have Docker Desktop open by itself
+when you sign in to Windows, turn on **Settings → General → Start Docker Desktop when you sign in to your computer**.
+What you stopped yourself (`Ctrl+C`, `docker compose down`) stays stopped until you start it again.
+
 Docker has its own database, separate from XAMPP's, so XAMPP's MySQL can stay on.
 If port 8000 is taken, stop any `php artisan serve` you have running first.
 
