@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ClassCheck;
 use App\Models\ClassSchedule;
 use App\Models\DepartmentConfig;
+use App\Models\NoClassDay;
 use App\Models\Reservation;
 use App\Models\Room;
 use App\Models\User;
@@ -24,14 +25,15 @@ use Illuminate\Support\Facades\URL;
  * as free on Free rooms and anyone can book it. 'Face-to-face' takes it back if nobody has.
  *
  * States: 'f2f', 'online', 'freed', 'waiting', plus 'booked' (the rep booked the meeting as a class
- * session: it keeps its room, and the booking's own reminders are sent instead).
+ * session: it keeps its room, and the booking's own reminders are sent instead) and 'off' (a no-class day of the
+ * class's department, App\Models\NoClassDay: the class doesn't meet, its room is free, and nobody is emailed).
  */
 class ClassChecks
 {
-    public const LABELS = ClassCheckRules::LABELS + ['booked' => 'Booked as a class session'];
+    public const LABELS = ClassCheckRules::LABELS + ['booked' => 'Booked as a class session', 'off' => 'No class · room freed'];
 
     /** The colour of each state's tag (public/css/style.css) */
-    public const BADGES = ['f2f' => 'st-ok', 'booked' => 'st-ok', 'online' => 'st-freed', 'freed' => 'st-freed', 'waiting' => 'st-wait'];
+    public const BADGES = ['f2f' => 'st-ok', 'booked' => 'st-ok', 'online' => 'st-freed', 'freed' => 'st-freed', 'waiting' => 'st-wait', 'off' => 'st-freed'];
 
     /** The meeting's start and end on $date, or null if the class doesn't meet that day */
     public function meeting(ClassSchedule $class, CarbonImmutable $date): ?array
@@ -65,6 +67,8 @@ class ClassChecks
         }
 
         $ids = $classes->pluck('id');
+        // A no-class day (holiday, break, suspension) of a class's department beats any answer or booking
+        $off = NoClassDay::reasonsOn($date);
         $checks = $this->checksOn($ids, $date);
         $booked = Reservation::blocking()
             ->whereIn('class_schedule_id', $ids)
@@ -75,6 +79,11 @@ class ClassChecks
 
         $states = [];
         foreach ($classes as $class) {
+            if (isset($off[$class->department_id])) {
+                $states[$class->id] = 'off';
+
+                continue;
+            }
             if (in_array($class->id, $booked)) {
                 $states[$class->id] = 'booked';
 
@@ -106,7 +115,7 @@ class ClassChecks
 
     /**
      * Class meetings from now until $days ahead, with their state, for a block (a rep's home page)
-     * or for a department on one day (the Today page). Each: class, date, start, end, state, check.
+     * or for a department on one day (the Today page). Each: class, date, start, end, state, check, reason.
      */
     public function forBlock(int $sectionId, int $days = 7): array
     {
@@ -146,6 +155,10 @@ class ClassChecks
         $now = CarbonImmutable::now();
         if ($now->gte($end)) {
             return [false, 'This class has already ended.'];
+        }
+        if ($reason = NoClassDay::reasonFor($class->department_id, $date)) {
+            return [false, 'There are no classes on '.$start->format('l, F j').' ('.$reason.'), so there’s nothing to answer. '
+                .$class->room->name.' is free for others.'];
         }
         $name = self::name($class);
         $room = $class->room->name;
@@ -234,6 +247,7 @@ class ClassChecks
         $todays = collect(array_column($meeting, 0));
         $states = $this->states($todays, $day, $now);
         $checks = $this->checksOn($todays->pluck('id'), $day);
+        $off = in_array('off', $states, true) ? NoClassDay::reasonsOn($day) : [];
 
         return array_values(array_map(fn ($pair) => [
             'class' => $pair[0],
@@ -242,6 +256,8 @@ class ClassChecks
             'end' => $pair[1][1],
             'state' => $states[$pair[0]->id],
             'check' => $checks->get($pair[0]->id),
+            // Why there's no class (the no-class day's reason), when the state is 'off'
+            'reason' => $states[$pair[0]->id] === 'off' ? ($off[$pair[0]->department_id] ?? null) : null,
         ], $meeting));
     }
 }

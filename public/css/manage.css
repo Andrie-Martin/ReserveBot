@@ -413,3 +413,6 @@
   .rb-manage label.check { min-height: 2.75rem; }
   .rb-manage label.check input { width: 1.375rem; height: 1.375rem; }
 }
+
+/* No-class days: the Remove button stays on one line on phones */
+.no-class-table .btn-mini { white-space: nowrap; }

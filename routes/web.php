@@ -12,6 +12,7 @@ use App\Http\Controllers\ClassCheckController;
 use App\Http\Controllers\DepartmentsController;
 use App\Http\Controllers\EmailLinkController;
 use App\Http\Controllers\ManageEquipmentController;
+use App\Http\Controllers\ManageNoClassDaysController;
 use App\Http\Controllers\ManageRoomsController;
 use App\Http\Controllers\ManageRulesController;
 use App\Http\Controllers\ManageTimetableController;
@@ -144,6 +145,12 @@ Route::middleware(['auth', 'auth.session', 'account'])->group(function () {
             Route::get('/rules', [ManageRulesController::class, 'edit'])->name('rules');
             Route::put('/rules', [ManageRulesController::class, 'update'])->name('rules.update');
             Route::put('/semesters/{term}', [ManageRulesController::class, 'updateTerm'])->name('terms.update');
+
+            // Holidays, breaks and class suspensions: days the department has no classes (no class emails, rooms free)
+            Route::get('/no-class-days', [ManageNoClassDaysController::class, 'index'])->name('no-class-days');
+            Route::post('/no-class-days', [ManageNoClassDaysController::class, 'store'])->name('no-class-days.store');
+            Route::delete('/no-class-days/{noClassDay}', [ManageNoClassDaysController::class, 'destroy'])
+                ->whereNumber('noClassDay')->name('no-class-days.destroy');
 
             // Phase 11: the timetable. A new one (uploaded, or changed on the site) is checked, then
             // replaces the one in use right away; the one in use is kept as a backup.

@@ -62,4 +62,12 @@ class ClassCheckRulesTest extends TestCase
         $this->assertSame('freed', ClassCheckRules::email('5h', 'freed'));       // told once that the room was freed
         $this->assertNull(ClassCheckRules::email('1h', 'freed'));
     }
+
+    public function test_a_no_class_day_frees_the_room_and_sends_nothing(): void
+    {
+        $this->assertTrue(ClassCheckRules::roomFree('off'));
+        foreach (['day', '5h', '1h'] as $mark) {
+            $this->assertNull(ClassCheckRules::email($mark, 'off'), 'no "is it face-to-face?" or reminder at the '.$mark.' mark');
+        }
+    }
 }

@@ -279,8 +279,8 @@ final class UiPolishPresentationTest extends TestCase
     {
         $manage = $this->read('resources/views/manage/_tabs.blade.php');
         $this->assertStringContainsString('class="rb-subnav"', $manage);
-        $this->assertSame(4, substr_count($manage, 'aria-current="page"'));
-        foreach (["route('manage.rooms')", "route('manage.equipment')", "route('manage.rules')", "route('manage.timetable')"] as $route) {
+        $this->assertSame(5, substr_count($manage, 'aria-current="page"'));
+        foreach (["route('manage.rooms')", "route('manage.equipment')", "route('manage.rules')", "route('manage.timetable')", "route('manage.no-class-days')"] as $route) {
             $this->assertStringContainsString($route, $manage);
         }
         $this->assertStringContainsString('class="rb-subnav req-tabs"', $this->read('resources/views/requests/index.blade.php'));

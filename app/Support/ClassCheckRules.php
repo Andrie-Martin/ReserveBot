@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
  *
  * States: 'f2f' (confirmed face-to-face), 'online' (online or no class: room freed),
  * 'freed' (nobody confirmed in time: room freed), 'waiting' (not confirmed yet: room still held).
+ * App\Services\ClassChecks adds 'off' (a no-class day: holiday, break or class suspension; room freed, no emails).
  */
 final class ClassCheckRules
 {
@@ -53,19 +54,20 @@ final class ClassCheckRules
 
     public static function roomFree(string $state): bool
     {
-        return $state === 'online' || $state === 'freed';
+        return in_array($state, ['online', 'freed', 'off'], true);
     }
 
     /**
      * Which email the block's reps get at this mark:
      * 'ask' (is it face-to-face?), 'remind' (face-to-face reminder), 'freed' (nobody confirmed, room freed) or null.
-     * Face-to-face classes get reminders; online ones get nothing more; a freed one is told once (at 5 hours).
+     * Face-to-face classes get reminders; online ones get nothing more; a freed one is told once (at 5 hours);
+     * on a no-class day ('off') nobody is asked or reminded.
      */
     public static function email(string $mark, string $state): ?string
     {
         return match ($state) {
             'f2f' => 'remind',
-            'online' => null,
+            'online', 'off' => null,
             'freed' => $mark === '5h' ? 'freed' : null,
             default => 'ask',
         };

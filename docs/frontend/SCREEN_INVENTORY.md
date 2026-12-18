@@ -49,6 +49,7 @@ Each screen ID joins to its inputs, states, dependencies, and errors in the next
 | S27 Timetable draft, day/week/fix/add views | `manage.timetable.draft` — `/manage/timetable/draft` | `manage.timetable_rows` | [ManageTimetableController::draft](../../app/Http/Controllers/ManageTimetableController.php#L87) | S/A sharing department draft | P08 |
 | S28 Timetable row edit/delete | `manage.timetable.rows.edit` — `/manage/timetable/draft/rows/{row}` | `manage.timetable_row` | [ManageTimetableController::editRow](../../app/Http/Controllers/ManageTimetableController.php#L273) | S/A sharing department draft; numeric row ID | P08 |
 | S29 Timetable check/semester/replace | `manage.timetable.check` — `/manage/timetable/check` | `manage.timetable_check` | [ManageTimetableController::check](../../app/Http/Controllers/ManageTimetableController.php#L217) | S/A sharing department draft | P08 |
+| S30 No-class days list/add/remove | `manage.no-class-days` — `/manage/no-class-days` | `manage.no_class_days` | [ManageNoClassDaysController::index](../../app/Http/Controllers/ManageNoClassDaysController.php) | S/A, own department; another department's row is 404 | — |
 
 ## Inputs, validation, dependencies, and important states
 
@@ -146,6 +147,7 @@ This ledger complements the GET screen table. It covers named actions in `routes
 | POST `manage.equipment.store`; PUT `manage.equipment.update` | `ManageEquipmentController::store/update` | S20/S21 |
 | POST `manage.categories.store`; PUT `manage.categories.update` | `ManageEquipmentController::storeCategory/updateCategory` | S20 |
 | PUT `manage.rules.update`; PUT `manage.terms.update` | `ManageRulesController::update/updateTerm` | S22; term records are shared |
+| POST `manage.no-class-days.store`; DELETE `manage.no-class-days.destroy` | `ManageNoClassDaysController::store/destroy` | S30; bag `add`; first day, optional last day (not before the first, not over, at most 120 days), reason <=100 |
 | POST `accounts.store`; PUT `accounts.update` | `AccountsController::store/update` | S23/S24; A only |
 | PUT `accounts.password`; DELETE `accounts.destroy` | `AccountsController::password/destroy` | S24; password reset or delete/disable, A only |
 
