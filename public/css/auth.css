@@ -55,7 +55,7 @@
 .rb-auth-card a, .rb-account-page a { color: var(--rb-color-maroon); }
 .rb-auth-card a:focus-visible, .rb-account-page a:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
 .rb-account-photo { display: grid; gap: var(--rb-space-4); min-width: 0; }
-.rb-account-photo__head { display: flex; align-items: center; gap: var(--rb-space-4); min-width: 0; padding: var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
+.rb-account-photo__head { display: flex; align-items: center; gap: var(--rb-space-4); min-width: 0; }
 .rb-account-photo__identity { min-width: 0; }
 .rb-account-photo__identity .rb-description { margin: 0; overflow-wrap: anywhere; }
 .rb-account-photo .avatar { flex: none; width: 4.5rem; height: 4.5rem; border-radius: var(--rb-radius-control); background: var(--rb-surface-active); }
