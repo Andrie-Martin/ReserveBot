@@ -57,7 +57,7 @@
           </div>
 
         @if ($row['busy'] && ! $row['allDay'])
-          <x-ui.drawer :id="'schedule-'.$room->id" kicker="Room schedule" :title="$room->name" :sub="$date->format('l, F j').' · '.count($row['busy']).' scheduled'.(RoomCapacity::known($room->capacity) ? ' · '.RoomCapacity::label($room->capacity) : '')" :close-to="'#room-'.$room->id" class="rb-availability__schedule">
+          <x-ui.drawer :id="'schedule-'.$room->id" :title="$room->name.' schedule'" :sub="$date->format('l, F j').' · '.count($row['busy']).' scheduled'.(RoomCapacity::known($room->capacity) ? ' · '.RoomCapacity::label($room->capacity) : '')" :close-to="'#room-'.$room->id" class="rb-availability__schedule">
             <section class="rb-availability__schedule-section" aria-labelledby="schedule-{{ $room->id }}-events">
             <h3 class="rb-availability__schedule-sub" id="schedule-{{ $room->id }}-events">Scheduled <span class="rb-availability__count">{{ count($row['busy']) }}</span></h3>
             <ul class="rb-availability__schedule-list">
