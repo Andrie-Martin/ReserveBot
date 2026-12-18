@@ -11,7 +11,6 @@
 @section('content')
 <section class="card requests-card rb-booking rb-ops rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Requests</h1>
   <p class="muted">Bookings waiting for approval, soonest first. Approving keeps the room and items for the rep; rejecting frees them. Lab staff and admins can both decide.</p>
   </header>

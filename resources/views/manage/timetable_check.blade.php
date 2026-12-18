@@ -23,13 +23,12 @@
 @endphp
 <section class="card manage-card rb-booking rb-manage rb-tt rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Check and replace timetable</h1>
   @include('manage._tabs')
   @if (session('problem'))
     <p class="error" role="alert">{{ session('problem') }}</p>
   @endif
-  <p class="back"><a href="{{ route('manage.timetable') }}">← Timetable</a></p>
+  <p class="back"><a href="{{ route('manage.timetable') }}">‹ Timetable</a></p>
   </header>
 
   <div class="rb-booking__panel">

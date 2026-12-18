@@ -11,7 +11,6 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Edit {{ $room->name }}</h1>
   @include('manage._tabs')
 
@@ -67,7 +66,7 @@
     <p class="error">This room is off, but these bookings still use it. Open each one to move or cancel it.</p>
   @endif
   @if ($upcoming->isEmpty())
-    <p class="empty">None.</p>
+    <p class="empty">No upcoming bookings for this room.</p>
   @else
     <ul class="ulist">
       @foreach ($upcoming as $b)

@@ -3,7 +3,6 @@
 .rb-auth-login { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 29.5rem); grid-template-areas: "aside form"; align-items: center; gap: var(--rb-space-8) 3.5rem; max-width: 78rem; margin-inline: auto; padding: var(--rb-space-8) var(--rb-space-8) var(--rb-space-12); }
 .rb-auth-login__aside { grid-area: aside; display: flex; flex-direction: column; gap: var(--rb-space-6); min-width: 0; }
 .rb-auth-login__content { grid-area: form; min-width: 0; width: 100%; }
-.rb-auth-eyebrow { margin: 0 0 var(--rb-space-2); color: var(--rb-color-maroon); font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; }
 .rb-auth-login__headline { margin: 0; max-width: 14em; font-size: clamp(2rem, 3.3vw, 2.75rem); font-weight: var(--rb-weight-bold); line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; color: var(--rb-text-primary); }
 .rb-auth-login__intro .rb-description { max-width: 30rem; margin: var(--rb-space-4) 0 0; font-size: var(--rb-text-body); line-height: 1.65; color: var(--rb-text-secondary); }
 
@@ -56,7 +55,7 @@
 .rb-auth-card a, .rb-account-page a { color: var(--rb-color-maroon); }
 .rb-auth-card a:focus-visible, .rb-account-page a:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
 .rb-account-photo { display: grid; gap: var(--rb-space-4); min-width: 0; }
-.rb-account-photo__head { display: flex; align-items: center; gap: var(--rb-space-4); min-width: 0; padding: var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
+.rb-account-photo__head { display: flex; align-items: center; gap: var(--rb-space-4); min-width: 0; }
 .rb-account-photo__identity { min-width: 0; }
 .rb-account-photo__identity .rb-description { margin: 0; overflow-wrap: anywhere; }
 .rb-account-photo .avatar { flex: none; width: 4.5rem; height: 4.5rem; border-radius: var(--rb-radius-control); background: var(--rb-surface-active); }
@@ -156,7 +155,6 @@
 @media (max-width: 23.999rem) { .rb-auth-login__content > .rb-auth-login__card { margin-inline: .25rem; } }
 
 /* The page behind the Approve / Decline buttons of an emailed request to change an Admin's account (account_requests/email). */
-.rb-consent__kicker { margin: 0 0 var(--rb-space-2); font-size: .6875rem; font-weight: var(--rb-weight-bold); letter-spacing: .09em; text-transform: uppercase; color: var(--rb-color-maroon); }
 .rb-consent__request { padding: var(--rb-space-4); border: var(--rb-border-width) solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); overflow-wrap: anywhere; }
 .rb-consent__request p { margin: 0; }
 .rb-consent__request ul { margin: var(--rb-space-2) 0; padding-left: var(--rb-space-6); }

@@ -13,7 +13,6 @@
 @section('content')
 <section class="card book-card rb-booking rb-ui">
   <header class="rb-booking__intro">
-    <p class="rb-booking__kicker">{{ $user->roleLabel() }}</p>
     <h1>Book a room or equipment</h1>
     <p class="muted">{{ $user->department->name }}@if ($user->section) · {{ $user->section->name }}@endif</p>
   </header>
@@ -112,7 +111,7 @@
         <p class="hint">{{ BookingRules::duration($rules->minMinutes) }} to {{ BookingRules::duration($rules->maxMinutes) }} long, starting at least {{ BookingRules::duration($rules->noticeMinutes) }} from now. Not sure which rooms are free? <a href="{{ route('rooms') }}">Check the Free rooms page</a>.</p>
       </div>
 
-      <button type="submit" class="btn-next">Next: what you need →</button>
+      <button type="submit" class="btn-next">Next: what you need</button>
     </form>
   @else
     {{-- ============ Step 2: what you need ============ --}}

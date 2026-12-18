@@ -13,7 +13,6 @@
 <section class="card today-card rb-booking rb-ops rb-ui">
   <div class="today-head">
     <div>
-      <p class="eyebrow">{{ $date->isToday() ? 'Today' : ($date->isPast() ? 'Earlier day' : 'Coming day') }}</p>
       <h1>{{ $date->format('l, F j') }}</h1>
       <p class="muted">{{ $department->name }} · Hand out keys and items, take them back, and mark no-shows.</p>
     </div>
@@ -37,13 +36,6 @@
   @if (session('problem') && ! session('class_marked'))
     <p class="error" role="alert">{{ session('problem') }}</p>
   @endif
-
-  <ul class="today-stats" aria-label="Summary">
-    <li><strong>{{ $inUse->count() }}</strong> in use now</li>
-    <li><strong>{{ $toHandOut->count() }}</strong> to hand out</li>
-    <li><strong>{{ $waiting->count() }}</strong> waiting for approval</li>
-    <li><strong>{{ $done->count() }}</strong> done</li>
-  </ul>
 
   <div class="rb-booking__panel">
   <h2>In use now <span class="count">{{ $inUse->count() }}</span></h2>
@@ -91,8 +83,8 @@
     @endphp
     <div class="rb-booking__panel class-list" id="classes">
       <h2 class="class-list__head">Classes <span class="count">{{ $classes->count() }}</span>
-        <span class="class-list__badge">{{ $freedCount }} {{ $freedCount === 1 ? 'Room' : 'Rooms' }} Freed</span>
-        <span class="class-list__badge">{{ $waitingCount }} Not Confirmed Yet</span></h2>
+        <span class="class-list__badge">{{ $freedCount }} {{ $freedCount === 1 ? 'room' : 'rooms' }} freed</span>
+        <span class="class-list__badge">{{ $waitingCount }} not confirmed yet</span></h2>
       @if (session('class_marked') && session('status'))
         <p class="success" role="status">{{ session('status') }}</p>
       @elseif (session('class_marked') && session('problem'))

@@ -5,7 +5,6 @@
 .rb-check { min-width: 0; }
 .rb-check :is(p, h1, span, button) { overflow-wrap: anywhere; min-width: 0; }
 .rb-check.card.narrow { max-width: 34rem; margin: var(--rb-space-8) auto; padding: 1.5rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); box-shadow: none; }
-.rb-check .eyebrow { margin: 0; color: var(--rb-color-maroon); font-size: .75rem; font-weight: var(--rb-weight-bold); letter-spacing: .06em; text-transform: uppercase; }
 .rb-check h1 { margin: var(--rb-space-1) 0 0; font-size: 1.625rem; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .rb-check .check-title { display: block; margin-top: var(--rb-space-1); color: var(--rb-text-secondary); font-size: var(--rb-text-small); font-weight: var(--rb-weight-medium); letter-spacing: 0; }
 .rb-check .check-facts { margin: var(--rb-space-4) 0; padding: var(--rb-space-2) var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); font-size: var(--rb-text-small); line-height: 1.6; overflow-wrap: anywhere; }

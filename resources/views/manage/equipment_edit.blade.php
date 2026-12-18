@@ -11,7 +11,6 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Edit {{ $item->name }}</h1>
   @include('manage._tabs')
 
@@ -68,7 +67,7 @@
     <p class="error">{{ count($over) }} {{ count($over) === 1 ? 'booking asks' : 'bookings ask' }} for more {{ $item->name }} than you have ({{ $item->total_qty }}) at the same time. Open {{ count($over) === 1 ? 'it' : 'each one' }} to move or cancel it, or raise the stock.</p>
   @endif
   @if ($upcoming->isEmpty())
-    <p class="empty">None.</p>
+    <p class="empty">No upcoming bookings include this item.</p>
   @else
     <ul class="ulist">
       @foreach ($upcoming as $b)

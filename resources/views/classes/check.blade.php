@@ -11,7 +11,6 @@
 
 @section('content')
 <section class="card narrow check-card rb-booking rb-check rb-ui">
-  <p class="eyebrow">Face-to-face check</p>
   <h1>{{ $name }}@if ($class->course?->title) <span class="check-title">{{ $class->course->title }}</span>@endif</h1>
   @if ($open)
     {{-- On a short window (or large text) the answer buttons can sit below the fold: this link goes straight to them. Hidden until focused on roomy screens. --}}

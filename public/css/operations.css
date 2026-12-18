@@ -10,14 +10,9 @@
 @media (min-width: 40.001rem) { .rb-ops .today-head h1 { font-size: var(--rb-text-title); } }
 .rb-ops .today-head .muted { margin: var(--rb-space-1) 0 0; font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
 .rb-ops .daynav { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); }
-.rb-ops .today-stats { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); margin: 0; padding: 0; list-style: none; }
-.rb-ops .today-stats li { margin: 0; padding: var(--rb-space-1) .75rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-pill); background: var(--rb-surface-panel); font-size: .8125rem; color: var(--rb-text-secondary); }
-.rb-ops .today-stats strong { color: var(--rb-text-primary); }
 
 /* One booking card (Today). */
-.rb-ops .tcard { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: var(--rb-space-2) var(--rb-space-4); align-items: start; margin: var(--rb-space-2) 0 0; padding: .75rem var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-left: 3px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
-.rb-ops .tcard.st-confirmed { border-left-color: var(--rb-color-maroon); }
-.rb-ops .tcard.st-pending { border-left-color: var(--rb-warning-text); }
+.rb-ops .tcard { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: var(--rb-space-2) var(--rb-space-4); align-items: start; margin: var(--rb-space-2) 0 0; padding: .75rem var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
 .rb-ops .tcard.st-inuse { border-left-color: var(--rb-success-text); }
 .rb-ops .tcard.alert { border-left-color: var(--rb-danger-text); background: color-mix(in srgb, var(--rb-danger-bg) 35%, var(--rb-surface-panel)); }
 .rb-ops .tcard.st-completed, .rb-ops .tcard.st-noshow, .rb-ops .tcard.st-cancelled, .rb-ops .tcard.st-rejected { background: var(--rb-surface-canvas); }
@@ -78,7 +73,7 @@
 
 /* Requests: compact, structured cards. Head (title and date, status), a facts grid, one action row, and the reason field
    opening full width underneath. */
-.rb-ops .req { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-2); margin: var(--rb-space-2) 0 0; padding: var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-left: 3px solid var(--rb-warning-text); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); min-width: 0; }
+.rb-ops .req { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-2); margin: var(--rb-space-2) 0 0; padding: var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); min-width: 0; }
 .rb-ops .req-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--rb-space-1) var(--rb-space-4); }
 .rb-ops .req-headline { flex: 1 1 14rem; min-width: 0; }
 .rb-ops .req-title { margin: 0; font-size: var(--rb-text-body); font-weight: var(--rb-weight-bold); line-height: var(--rb-leading-heading); overflow-wrap: anywhere; }
