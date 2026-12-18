@@ -68,7 +68,7 @@ All tokens live in `public/css/foundations/tokens.css`. Numeric spacing/type/rad
 | `text-caption/small/body/h3/h2/h1/display` | 12 / 14 / 16 / 18 / 22 / 30 / 40px equivalents. |
 | `leading-heading/body` | 1.25 / 1.5; proposed defaults. |
 | `space-0/1/2/4/6/8/10/12/16` | 0 / 4 / 8 / 16 / 24 / 32 / 40 / 48 / 64px equivalents. Four pixels is for tight gaps. |
-| `radius-control/card/pill` | 10px / 16px / 999px; first two provisional kit references, pill an implementation default. |
+| `radius-control/card/chip/pill` | 8px (buttons, inputs) / 12px (list containers) / 6px (status chips) / 999px (avatars and the nav count only). See "Avoid" below. |
 | `border-width`, `control-height` | 1px / 44px equivalents; proposed defaults. |
 | `grid-min` | 16rem preferred minimum for wrapping grid/header content, clamped to available width. |
 | `tone-bg/text` | Private component aliases assigned by `.rb-tone-*`; not a second status palette. |
@@ -244,3 +244,21 @@ See [Stage 3 results, parity and screenshots](../codex/STAGE_03_VISUAL_REFINEMEN
 Adds `x-ui.status-note` (compact non-critical status row; errors stay on `x-ui.alert`), the `danger-outline` button variant, phone cards for
 the Free rooms timetable and My bookings, a single `--tt-*` column system for the desktop timetable, and a guarded Delete for unused rooms and
 equipment. Palette, tokens and typography are unchanged. Details, audit and verification: [GROUP_FEEDBACK_PASS.md](GROUP_FEEDBACK_PASS.md).
+
+## Avoid (anti-slop rules)
+
+Rules that keep screens looking like ReserveBot and not like a template. Check every new or changed page against them.
+
+- **No colored side stripes** on cards, rows, calendar events, menu items or picker options. A stripe is allowed only for a real status that needs action (Late, Overdue, a room turned off). Otherwise tint the fill and add a text label.
+- **Group with spacing and a heading, not a border around every block.** Use `x-ui.section` (heading, optional plain count, content). One surface (`.rb-list`) may hold a form or a list; rows inside it are divided by hairlines. Never put a card inside a card, and no rule under every heading.
+- **Radius and shadow by role.** Status chips 6px, buttons and inputs 8px, list containers 12px, pills only for avatars and the nav count. Shadows only on things that float (menus, drawers, pickers). No dashed borders except drop zones and genuinely pending calendar items.
+- **Status is a word plus an icon**, never a colored dot alone. One color per meaning: green for done or approved, amber for waiting, red for needs attention, grey for closed, maroon for actions and the current place. Status chips come from the `st-*` classes in `components.css`.
+- **Counts are plain secondary text** after the heading and are hidden at 0. The Requests count in the navigation stays (it is actionable).
+- **No tracked all-caps eyebrows or labels.** Labels are sentence case, in the body font, in the secondary color. The PUP masthead strip is the only all-caps text (an official header).
+- **No initials circles as placeholder images.** Show a photo when one is uploaded; otherwise show nothing, or say "No photo" where the photo identifies a borrower.
+- **No glyph or emoji icons** (⚠ ✓ ✕ → ☰ ▸ ▾). Use `x-ui.icon` or the CSS masks in `tokens.css`, with an accessible name.
+- **One primary action per view.** Secondary actions are outlined buttons at normal size; tertiary actions ("Details", "Edit", "See all") are text links (`.rb-link`) with a 24px hit area.
+- **Home pages answer "what needs me now"**: a short list with a "See all" link and one summary line. Do not repeat the navigation as a "Shortcuts" card.
+- **No decorative art that stands in for the product.** Show the real screen (a screenshot) instead of a gradient, a watermark or a slogan block. The mascot is the one brand illustration and keeps its places and animations.
+- **Text contrast of at least 4.5:1** on its background. Legacy greys below `#736C6D` on cream are not allowed for text.
+- **Page descriptions are one short line**, or absent when the title already says it. Never remove rules or deadlines users need to act.

@@ -31,10 +31,10 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertStringContainsString(':target', $this->read('public/css/foundations/components.css'));
     }
 
-    public function test_calendar_and_agenda_uses_the_primary_button_like_find_rooms(): void
+    public function test_calendar_and_agenda_is_secondary_so_find_rooms_stays_the_primary_action(): void
     {
         $day = $this->read('resources/views/rooms/_day.blade.php');
-        $this->assertMatchesRegularExpression('/<x-ui\.link-button href="#calendar-and-agenda">Calendar and agenda<\/x-ui\.link-button>/', $day);
+        $this->assertMatchesRegularExpression('/<x-ui\.link-button variant="secondary" href="#calendar-and-agenda">Calendar and agenda<\/x-ui\.link-button>/', $day);
         $this->assertStringContainsString('<x-ui.button type="submit"', $this->read('resources/views/rooms/_search.blade.php'));
     }
 
@@ -87,15 +87,17 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertLessThan(strpos($page, 'rooms-table'), strpos($page, '+ Add a room'));
     }
 
-    public function test_dashboard_counters_use_shared_stat_components(): void
+    public function test_dashboard_counters_are_one_plain_summary_line(): void
     {
-        // Representative: the compact pill. Lab staff and admin: three equal cards from the shared stat-card component.
+        // Representative: the compact stat. Lab staff and admin: one plain line of counts, no statistic cards and no Shortcuts card.
         $rep = $this->read('resources/views/home/_representative.blade.php');
         $this->assertStringContainsString('class="rb-stat"', $rep);
         $this->assertStringContainsString('rb-stat__value', $rep);
+        $this->assertStringNotContainsString('Shortcuts', $rep);
         $home = $this->read('resources/views/home.blade.php');
-        $this->assertStringContainsString('<x-ui.stat-card', $home);
-        $this->assertStringNotContainsString('<p class="stat">', $home);
+        $this->assertStringContainsString('class="rb-summary"', $home);
+        $this->assertStringNotContainsString('<x-ui.stat-card', $home);
+        $this->assertStringNotContainsString('Shortcuts', $home);
         $this->assertStringContainsString('font-variant-numeric: tabular-nums', $this->read('public/css/foundations/components.css'));
     }
 
@@ -169,7 +171,6 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertStringContainsString("\$tab['items']->count()", $view);
         $this->assertStringContainsString("route('bookings.approve', \$r)", $view);
         $this->assertStringContainsString("route('bookings.reject', \$r)", $view);
-        $this->assertStringContainsString('Grouping does not change who can approve', $view);
     }
 
     public function test_search_boxes_use_the_application_clear_control_not_the_browser_x(): void
@@ -192,11 +193,13 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertMatchesRegularExpression('/<div class="mform-footer"><button type="submit" class="btn-small">Save dates<\/button><\/div>\s*<\/form>/', $rules);
     }
 
-    public function test_password_guidance_is_a_matching_white_card(): void
+    public function test_password_guidance_is_a_plain_section_not_a_card(): void
     {
         $css = $this->read('public/css/auth.css');
-        $this->assertDoesNotMatchRegularExpression('/\.rb-account-guidance\s*\{[^}]*background/', $css);
-        $this->assertStringContainsString('rb-card rb-account-guidance', $this->read('resources/views/account/password.blade.php'));
+        $this->assertDoesNotMatchRegularExpression('/\.rb-account-guidance\s*\{[^}]*(background|border)/', $css);
+        $view = $this->read('resources/views/account/password.blade.php');
+        $this->assertStringContainsString('rb-account-guidance', $view);
+        $this->assertStringNotContainsString('rb-card', $view);
     }
 
     public function test_stat_number_and_label_share_size_and_line_height(): void
@@ -343,12 +346,8 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertMatchesRegularExpression('/\.rb-availability__events-scroll\s*\{[^}]*overflow-y:\s*auto/', $this->read('public/css/availability.css'));
     }
 
-    public function test_staff_dashboard_has_three_equal_cards_that_collapse_to_two_then_one_column(): void
+    public function test_staff_dashboard_counts_still_come_from_desk_stats(): void
     {
-        $css = $this->read('public/css/dashboard.css');
-        $this->assertMatchesRegularExpression('/\.rb-dashboard__stats\s*\{[^}]*repeat\(3,\s*minmax\(0,\s*1fr\)\)/', $css);
-        $this->assertMatchesRegularExpression('/@media \(max-width: 56rem\)\s*\{\s*\.rb-dashboard__stats\s*\{[^}]*repeat\(2/', $css);
-        $this->assertMatchesRegularExpression('/@media \(max-width: 40rem\)\s*\{\s*\.rb-dashboard__stats\s*\{[^}]*minmax\(0,\s*1fr\)\s*;/', $css);
         foreach (['StaffController', 'AdminController'] as $controller) {
             $this->assertStringContainsString('DeskStats::for($user)', $this->read('app/Http/Controllers/'.$controller.'.php'));
         }

@@ -85,8 +85,7 @@ final class LoginMascotTest extends TestCase
             $this->assertStringContainsString($needle, $login);
         }
         $aside = $this->read('resources/views/auth/_aside.blade.php');
-        $this->assertStringContainsString('class="rb-auth-login__art" aria-hidden="true"', $aside);
-        $this->assertStringContainsString('Make room for your next big idea.', $aside);
-        $this->assertStringContainsString('Space to learn. To build. To create.', $aside);
+        $this->assertStringContainsString('class="rb-auth-login__preview"', $aside);
+        $this->assertStringContainsString('Room and equipment booking for the College of Engineering', $aside);
     }
 }
