@@ -14,30 +14,19 @@
 
 </header>
 @include('home._login-notice')
-  @if (! empty($ready))
-    <x-ui.card class="rb-dashboard__shortcuts">
-    <h2>Shortcuts</h2>
-    <div class="rb-dashboard__links">
-      @foreach ($ready as $link)
-        <x-ui.link-button variant="secondary" :href="$link['url']" class="rb-dashboard__action">{{ $link['label'] }}</x-ui.link-button>
-      @endforeach
-    </div>
-    </x-ui.card>
-  @endif
 
 <div class="rb-dashboard__grid">
 <div class="rb-dashboard__schedule">
   @if (! empty($meetings))
     {{-- Phase 10: is each of the block's classes face-to-face? Online frees the room for others. --}}
-    <x-ui.card class="rb-dashboard__meetings">
-    <h2 id="face-to-face">Face-to-face this week?</h2>
+    <x-ui.section class="rb-dashboard__meetings" title="Face-to-face this week?" id="face-to-face">
     @if (session('status'))
       <p class="success" role="status">{{ session('status') }}</p>
     @endif
     @if (session('problem'))
       <p class="error" role="alert">{{ session('problem') }}</p>
     @endif
-    <p class="hint meet-hint">We email you a day, 5 hours and 1 hour before each class. <strong>Online</strong> frees the room for others, and so does no answer by the 5-hour email.</p>
+    <p class="hint meet-hint">We email you 1 day, 5 hours and 1 hour before each class. <strong>Online</strong>, or no answer by the 5-hour email, frees the room for others.</p>
     @php
       // Presentation grouping only; classes._answer remains the authority for controls.
       [$attention, $otherMeetings] = collect($meetings)->sortBy(fn ($meeting) => $meeting['start']->getTimestamp())
@@ -45,7 +34,7 @@
           || (! $meeting['end']->isPast() && in_array($meeting['state'], ['waiting', 'freed'], true)));
     @endphp
     @if ($attention->isNotEmpty())
-      <h3>Unanswered and today's meetings ({{ $attention->count() }})</h3>
+      <h3>Unanswered and today's meetings <span class="rb-section__count">{{ $attention->count() }}</span></h3>
       <ul class="mlist meet-list" data-meetings="attention">
         @foreach ($attention->take(3) as $m)
           @include('home._meeting')
@@ -64,7 +53,7 @@
     @endif
     @if ($otherMeetings->isNotEmpty())
       <div class="rb-dashboard__preview" data-meetings="other">
-        <h3>Coming up ({{ $otherMeetings->count() }})</h3>
+        <h3>Coming up <span class="rb-section__count">{{ $otherMeetings->count() }}</span></h3>
         <ul class="mlist meet-list rb-dashboard__preview-list" data-meetings="preview">
           @foreach ($otherMeetings->take(3) as $m)
             @php $freed = in_array($m['state'], ['online', 'freed', 'off'], true); @endphp
@@ -76,7 +65,7 @@
           @endforeach
         </ul>
         <p class="rb-dashboard__more">
-          <x-ui.link-button variant="secondary" size="compact" href="#meetings-all" data-rb-drawer="meetings-all">View all {{ $otherMeetings->count() }} upcoming meetings<span class="sr-only"> and answer face-to-face or online</span></x-ui.link-button>
+          <a class="rb-link" href="#meetings-all" data-rb-drawer="meetings-all">See all {{ $otherMeetings->count() }} upcoming meetings<span class="sr-only"> and answer face-to-face or online</span></a>
         </p>
       </div>
       <x-ui.drawer id="meetings-all" title="Upcoming meetings" sub="The rest of your block's classes in the next 7 days, soonest first. Answer here." close-to="#face-to-face">
@@ -87,12 +76,11 @@
         </ul>
       </x-ui.drawer>
     @endif
-    </x-ui.card>
+    </x-ui.section>
   @endif
 
   @if ($classes !== null)
-    <x-ui.card class="rb-dashboard__classes">
-    <h2 id="timetable-heading">Your block's classes this semester</h2>
+    <x-ui.section class="rb-dashboard__classes" title="Your block's classes this semester" id="timetable-heading">
     @if ($classes->isEmpty())
       <p class="muted">No classes found for your block this semester.</p>
     @else
@@ -118,7 +106,7 @@
           @endforeach
         </ul>
         <p class="rb-dashboard__more">
-          <x-ui.link-button variant="secondary" size="compact" href="#timetable-all" data-rb-drawer="timetable-all">View full timetable ({{ $classes->count() }} classes)</x-ui.link-button>
+          <a class="rb-link" href="#timetable-all" data-rb-drawer="timetable-all">See full timetable ({{ $classes->count() }} classes)</a>
         </p>
       </div>
       <x-ui.drawer id="timetable-all" title="Your block's timetable" :sub="$classes->count().' classes this semester.'" close-to="#timetable-heading" class="rb-dashboard__timetable-drawer">
@@ -142,8 +130,7 @@
       </x-ui.table-container>
       </x-ui.drawer>
     @endif
-
-    </x-ui.card>
+    </x-ui.section>
   @endif
 
 </div>

@@ -1,9 +1,8 @@
 {{-- An Admin's home: other Admins asking to change this Admin's account (App\Services\AdminChanges). Nothing changes
      until Approve is pressed here or in the email; Decline leaves everything as it is. Needs $accountRequests. --}}
-<x-ui.card class="rb-dashboard__requests" id="account-requests" aria-labelledby="account-requests-title">
-  <h2 id="account-requests-title">Requests about your account <span class="count">{{ $accountRequests->count() }}</span></h2>
+<x-ui.section class="rb-dashboard__requests" id="account-requests" title="Requests about your account" :count="$accountRequests->count()">
   <p class="rb-requests__intro">Another Admin wants to change your Admin account. Nothing changes unless you approve. A request you don’t answer ends after {{ \App\Models\AccountChangeRequest::DAYS }} days.</p>
-  <ul class="rb-requests">
+  <ul class="rb-requests rb-list">
     @foreach ($accountRequests as $item)
       <li class="rb-requests__item" id="account-request-{{ $item->id }}">
         <p class="rb-requests__who"><strong>{{ $item->requester->name }}</strong> <span class="muted">({{ $item->requester->department->name }})</span> asks to:</p>
@@ -27,4 +26,4 @@
       </li>
     @endforeach
   </ul>
-</x-ui.card>
+</x-ui.section>
