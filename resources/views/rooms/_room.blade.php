@@ -17,7 +17,7 @@
           </div>
           <div class="rb-availability__room-body">
             @if ($row['match'] === true)
-              <p class="rb-availability__matchline">✓ Free {{ TimeSlots::span($search['from'], $search['to']) }}</p>
+              <p class="rb-availability__matchline"><x-ui.icon name="check" class="rb-icon rb-icon--sm" /><span>Free for the whole time <span class="rb-availability__small">({{ TimeSlots::span($search['from'], $search['to']) }})</span></span></p>
             @elseif ($row['clash'] && ! $row['allDay'])
               <p class="rb-availability__clashline">Busy then: {{ $row['clash']['label'] }} ({{ TimeSlots::span($row['clash']['start'], $row['clash']['end']) }})</p>
             @endif

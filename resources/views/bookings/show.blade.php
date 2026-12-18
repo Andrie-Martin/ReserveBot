@@ -27,7 +27,7 @@
   <div class="booking-head">
     <div>
       <h1>{{ $reservation->purpose }}</h1>
-      <p class="eyebrow">Booking #{{ $reservation->id }} · {{ $reservation->needLabel() }}</p>
+      <p class="booking-meta">Booking #{{ $reservation->id }} · {{ $reservation->needLabel() }}</p>
     </div>
     <span class="status-badge st-{{ strtolower($reservation->status) }}">{{ $reservation->statusLabel() }}</span>
   </div>
@@ -56,7 +56,7 @@
 
     <div class="bfact bfact--who">
       <dt>Booked by</dt>
-      <dd class="who-cell"><x-avatar :user="$booker" /> <span class="who-text"><span class="who-name">{{ $booker->displayName() }}@if ($reservation->representativeName()) · Rep: {{ $reservation->representativeName() }}@endif</span></span></dd>
+      <dd class="who-cell"><x-avatar :user="$booker" /> <span class="who-text"><span class="who-name">{{ $booker->displayName() }}@if ($reservation->representativeName()) · Rep: {{ $reservation->representativeName() }}@endif</span>@if ($isStaff)<x-avatar :user="$booker" :none="true" class="who-id" />@endif</span></dd>
     </div>
 
     @if ($reservation->hasEquipment())
@@ -288,14 +288,14 @@
 
   <p class="actions rb-links">
     @if ($start->toDateString() >= today()->toDateString())
-      <a class="btn-ghost" href="{{ route('rooms', ['date' => $start->toDateString()]) }}#day">See that day on Free rooms</a>
+      <a class="rb-link" href="{{ route('rooms', ['date' => $start->toDateString()]) }}#day">See that day on Free rooms</a>
     @endif
     @if (auth()->user()->role === 'rep')
-      <a class="btn-ghost" href="{{ route('bookings.mine') }}">All my bookings</a>
-      <a class="btn-ghost" href="{{ route('book') }}">Make another booking</a>
+      <a class="rb-link" href="{{ route('bookings.mine') }}">All my bookings</a>
+      <a class="rb-link" href="{{ route('book') }}">Make another booking</a>
     @else
-      <a class="btn-ghost" href="{{ route('today', ['date' => $start->toDateString()]) }}">That day’s schedule</a>
-      <a class="btn-ghost" href="{{ route('requests') }}">All requests</a>
+      <a class="rb-link" href="{{ route('today', ['date' => $start->toDateString()]) }}">That day’s schedule</a>
+      <a class="rb-link" href="{{ route('requests') }}">All requests</a>
     @endif
   </p>
 </section>
