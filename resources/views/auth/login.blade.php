@@ -12,7 +12,6 @@
     <x-ui.login-mascot class="rb-login-mascot--card" />
     <x-ui.auth-card class="rb-auth-login__card">
       <x-slot:heading>
-        <p class="rb-auth-eyebrow">Authorized access</p>
         <h1 id="login-heading" class="rb-heading rb-heading--h2">Log in to ReserveBot</h1>
         <p class="rb-description">Use your department-assigned account. Book rooms and equipment for your class.</p>
       </x-slot:heading>

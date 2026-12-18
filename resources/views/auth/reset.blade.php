@@ -11,7 +11,7 @@
 <div class="rb-auth-login rb-ui">
 <section class="rb-auth-login__content" aria-labelledby="reset-heading">
 <x-ui.auth-card class="rb-auth-login__card">
-  <x-slot:heading><p class="rb-auth-eyebrow">Password reset</p><h1 id="reset-heading" class="rb-heading rb-heading--h2">Pick a new password</h1><p class="rb-description">For your ReserveBot account.</p></x-slot:heading>
+  <x-slot:heading><h1 id="reset-heading" class="rb-heading rb-heading--h2">Pick a new password</h1></x-slot:heading>
   <x-ui.error-summary :bag="$errors->getBag('default')" />
   <form method="post" action="{{ route('password.update') }}" class="rb-stack rb-auth-form">
     @csrf
