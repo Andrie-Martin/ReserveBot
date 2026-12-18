@@ -7,6 +7,7 @@
   @endpush
 
 @section('content')
+<x-ui.install-card />
 @if ($user->role === 'rep')
   @include('home._representative')
 @else

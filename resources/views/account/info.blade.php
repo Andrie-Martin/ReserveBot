@@ -17,5 +17,6 @@
     @include('account._email-state')
     <x-ui.card class="rb-account-photo-card">@include('account._photo')</x-ui.card>
   </div>
+  <x-ui.install-card variant="card" />
 </section>
 @endsection
