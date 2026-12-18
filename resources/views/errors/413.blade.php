@@ -3,4 +3,5 @@
     'heading' => 'File too big',
     'text' => 'That file is too big to upload. Go back and pick a photo under 5 MB.',
     'hideUser' => true,
+    'back' => route('account'),
 ])

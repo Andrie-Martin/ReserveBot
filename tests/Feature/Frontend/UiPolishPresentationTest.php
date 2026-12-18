@@ -457,16 +457,16 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertStringContainsString('Reason not specified', $this->read('app/Support/BlockedReason.php'), 'the unrelated availability wording stays');
     }
 
-    public function test_unavailable_rooms_on_the_booking_page_are_listed_directly(): void
+    public function test_unavailable_rooms_on_the_booking_page_are_collapsed_and_informational(): void
     {
         $book = $this->read('resources/views/bookings/create.blade.php');
         $this->assertStringNotContainsString('busy-rooms', $book);
         $this->assertStringNotContainsString('busy then', $book);
-        $start = strpos($book, '<section class="unavail"');
-        $end = strpos($book, '</section>', $start);
+        $start = strpos($book, '<details class="unavail"');
+        $end = strpos($book, '</details>', $start);
         $this->assertNotFalse($start);
         $panel = substr($book, $start, $end - $start);
-        foreach (['<input', '<button', '<select', '<a ', '<details', '<summary'] as $control) {
+        foreach (['<input', '<button', '<select', '<a '] as $control) {
             $this->assertStringNotContainsString($control, $panel, 'informational only: '.$control);
         }
         foreach (["\$row['room']->name", "\$row['clash']['label']", "TimeSlots::span(\$row['clash']['start'], \$row['clash']['end'])"] as $field) {
