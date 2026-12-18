@@ -78,13 +78,16 @@
   @if ($classes->isNotEmpty())
     {{-- Phase 10: the department's classes this day. Online, or not confirmed by the 5-hour email, frees the room. --}}
     @php
-      $freedCount = collect($classes)->filter(fn ($m) => in_array($m['state'], ['online', 'freed'], true))->count();
+      $freedCount = collect($classes)->filter(fn ($m) => in_array($m['state'], ['online', 'freed', 'off'], true))->count();
       $waitingCount = collect($classes)->where('state', 'waiting')->count();
     @endphp
     <div class="rb-booking__panel class-list" id="classes">
       <h2 class="class-list__head">Classes <span class="count">{{ $classes->count() }}</span>
         <span class="class-list__badge">{{ $freedCount }} {{ $freedCount === 1 ? 'room' : 'rooms' }} freed</span>
         <span class="class-list__badge">{{ $waitingCount }} not confirmed yet</span></h2>
+      @if ($noClass ?? null)
+        <x-ui.alert tone="info">No classes in {{ $department->name }} on this day: {{ $noClass }}. Every class’s room is free, and block accounts get no class emails. <a href="{{ route('manage.no-class-days') }}">No-class days</a></x-ui.alert>
+      @endif
       @if (session('class_marked') && session('status'))
         <p class="success" role="status">{{ session('status') }}</p>
       @elseif (session('class_marked') && session('problem'))
@@ -97,14 +100,14 @@
         </thead>
         <tbody>
           @foreach ($classPager as $m)
-            @php $freed = in_array($m['state'], ['online', 'freed'], true); @endphp
+            @php $freed = in_array($m['state'], ['online', 'freed', 'off'], true); @endphp
             <tr @class(['off' => $freed])>
               <td class="nowrap">{{ TimeSlots::span($m['start']->hour * 60 + $m['start']->minute, $m['end']->hour * 60 + $m['end']->minute) }}</td>
               <td>{{ $m['class']->room->name }}</td>
               <td>{{ $m['class']->course?->code ?? 'Class' }}@if ($m['class']->section) <span class="muted">· {{ $m['class']->section->name }}</span>@endif</td>
               <td>
                 <span class="st {{ ClassChecks::BADGES[$m['state']] }}">{{ ClassChecks::LABELS[$m['state']] }}</span>
-                @if ($m['check']?->answeredBy)
+                @if ($m['state'] !== 'off' && $m['check']?->answeredBy)
                   <span class="muted small">by {{ $m['check']->answeredBy->name }}</span>
                 @endif
               </td>
@@ -115,7 +118,7 @@
       </table>
       </div>
       <x-ui.pager :paginator="$classPager" noun="classes" />
-      <p class="hint">Block accounts get asked by email a day before. <strong>Online</strong>, or no answer by the 5-hour email, frees the room: it shows as free on Free rooms and can be booked. Mark a class here if the instructor tells you.</p>
+      <p class="hint">Block accounts get asked by email a day before. <strong>Online</strong>, or no answer by the 5-hour email, frees the room: it shows as free on Free rooms and can be booked. Mark a class here if the instructor tells you. For a holiday, a break or a class suspension, mark the days under <a href="{{ route('manage.no-class-days') }}">No-class days</a> instead.</p>
     </div>
   @endif
 

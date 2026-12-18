@@ -29,6 +29,9 @@
     @unless ($inTerm)
       <p class="rb-availability__notice">This day is outside the semester, so there are no classes. Only bookings are shown.</p>
     @endunless
+    @if ($inTerm && ($noClass ?? null))
+      <p class="rb-availability__notice">No classes in {{ $department->name }} on this day ({{ $noClass }}), so the rooms of its classes are free. Bookings still count.</p>
+    @endif
 
 
   @endif

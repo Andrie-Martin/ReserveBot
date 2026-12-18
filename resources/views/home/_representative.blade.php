@@ -67,11 +67,11 @@
         <h3>Coming up ({{ $otherMeetings->count() }})</h3>
         <ul class="mlist meet-list rb-dashboard__preview-list" data-meetings="preview">
           @foreach ($otherMeetings->take(3) as $m)
-            @php $freed = in_array($m['state'], ['online', 'freed'], true); @endphp
+            @php $freed = in_array($m['state'], ['online', 'freed', 'off'], true); @endphp
             <li @class(['freed' => $freed])>
               <span class="mlist-when">{{ $m['start']->isToday() ? 'Today' : ($m['start']->isTomorrow() ? 'Tomorrow' : $m['start']->format('D, M j')) }} · {{ TimeSlots::span($m['start']->hour * 60 + $m['start']->minute, $m['end']->hour * 60 + $m['end']->minute) }}</span>
               <span class="mlist-what">{{ $m['class']->course?->code ?? 'Class' }} · {{ $m['class']->room->name }}</span>
-              <span class="st {{ ClassChecks::BADGES[$m['state']] }}">{{ ClassChecks::LABELS[$m['state']] }}</span>
+              <span class="st {{ ClassChecks::BADGES[$m['state']] }}">{{ $m['state'] === 'off' && $m['reason'] ? 'No class · '.$m['reason'] : ClassChecks::LABELS[$m['state']] }}</span>
             </li>
           @endforeach
         </ul>

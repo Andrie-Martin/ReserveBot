@@ -169,6 +169,13 @@ Block accounts get emails 1 day, 5 hours and 1 hour before:
   without a connected rep keep their rooms). **Face-to-face** takes a freed room back unless
   someone has booked it since.
 
+**No-class days.** For a holiday, a break or a class suspension, lab staff and admins mark the days on
+**Manage → No-class days** (first day, last day, reason). On those days none of the department's classes meet:
+block accounts get no "Is it face-to-face?" or class reminder emails, the classes' rooms show as free on Free rooms,
+nobody can answer face-to-face or online for them, and their class sessions can't be booked. Bookings already made
+stay as they are; if a class-session booking falls on those days, the page says which, so it can be cancelled.
+Removing the days brings the classes back. To free just one class, mark it Online on the Today page instead.
+
 Emails due from 10 PM to 6 AM go out at 9 PM the night before. Reps can also answer on their
 home page, and lab staff and admins on the Today page. Facebook Messenger can come later, once
 the site is online (Meta needs approved message templates for reminders).

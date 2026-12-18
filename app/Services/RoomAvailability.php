@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ClassCheck;
 use App\Models\ClassSchedule;
 use App\Models\DepartmentConfig;
+use App\Models\NoClassDay;
 use App\Models\Reservation;
 use App\Models\Term;
 use App\Models\User;
@@ -19,7 +20,8 @@ use Illuminate\Support\Collection;
  *
  * busy():   what keeps each room busy on one day (every department's classes and bookings,
  *           because rooms are shared). Phase 10: a class that's online, or wasn't confirmed
- *           face-to-face in time, doesn't keep its room busy (App\Services\ClassChecks).
+ *           face-to-face in time, doesn't keep its room busy (App\Services\ClassChecks), and neither
+ *           does a class on one of its department's no-class days.
  * agenda(): what the viewer has on each day, for the month calendar
  */
 class RoomAvailability
@@ -75,7 +77,8 @@ class RoomAvailability
         $sessions = $bookings->whereNotNull('class_schedule_id')->keyBy('class_schedule_id');
         $shownSessions = [];
 
-        // Phase 10: classes that are online today, or weren't confirmed face-to-face in time, free their room
+        // Phase 10: classes that are online today, or weren't confirmed face-to-face in time, free their room,
+        // and so does every class of a department that has a no-class day today (App\Models\NoClassDay)
         $freed = $this->checks->freedIds($classes, $date);
 
         foreach ($classes as $entry) {
@@ -191,6 +194,8 @@ class RoomAvailability
             ->whereBetween('class_date', [$from->toDateString(), $to->toDateString()])
             ->get()
             ->keyBy(fn ($check) => $check->class_schedule_id.'_'.$check->class_date->toDateString());
+        // No-class days (holidays, breaks, suspensions) of the classes' departments: [department id]['Y-m-d'] => reason
+        $noClass = NoClassDay::daysBetween($classes->pluck('department_id'), $from, $to);
         $now = CarbonImmutable::now();
 
         $agenda = [];
@@ -218,13 +223,20 @@ class RoomAvailability
                 $end = DepartmentConfig::minutes($class->end_time);
                 $course = trim(($class->course?->code ?? 'Class').' '.($class->course?->title ?? ''));
                 $check = $checks->get($class->id.'_'.$key);
-                $state = $dayBookings->contains('class_schedule_id', $class->id) ? 'booked'
-                    : ClassCheckRules::state($check?->answer, $check?->asked_at?->toImmutable(), $day->startOfDay()->addMinutes($start), $now);
+                $noClassReason = $noClass[$class->department_id][$key] ?? null;
+                $state = match (true) {
+                    $noClassReason !== null => 'off',
+                    $dayBookings->contains('class_schedule_id', $class->id) => 'booked',
+                    default => ClassCheckRules::state($check?->answer, $check?->asked_at?->toImmutable(), $day->startOfDay()->addMinutes($start), $now),
+                };
                 $items[] = [
                     'kind' => 'class', 'start' => $start, 'end' => $end, 'room' => $class->room->name, 'noRoom' => false,
-                    // Phase 10: 'Face-to-face', 'Online · room freed' or 'Not confirmed · room freed' (nothing while waiting)
-                    'check' => in_array($state, ['f2f', 'online', 'freed'], true) ? ClassChecks::LABELS[$state] : null,
+                    // Phase 10: 'Face-to-face', 'Online · room freed' or 'Not confirmed · room freed' (nothing while waiting),
+                    // or 'No class · <why>' on a no-class day
+                    'check' => $state === 'off' ? 'No class · '.$noClassReason
+                        : (in_array($state, ['f2f', 'online', 'freed'], true) ? ClassChecks::LABELS[$state] : null),
                     'freed' => ClassCheckRules::roomFree($state),
+                    'noClass' => $noClassReason,
                     'text' => $class->course?->code ?? 'Class', 'title' => $course, 'status' => $session?->status,
                     'tag' => $session ? self::tag($session) : null,
                     'url' => $session && $session->user_id === $viewer->id ? route('bookings.show', $session) : null,

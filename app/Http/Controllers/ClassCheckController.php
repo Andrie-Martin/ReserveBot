@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClassSchedule;
+use App\Models\NoClassDay;
 use App\Models\User;
 use App\Services\ClassChecks;
 use App\Support\TimeSlots;
@@ -56,7 +57,9 @@ class ClassCheckController extends Controller
             'state' => $state,
             'label' => ClassChecks::LABELS[$state],
             'picked' => in_array($request->query('answer'), self::ANSWERS, true) ? $request->query('answer') : null,
-            'open' => CarbonImmutable::now()->lt($end) && $state !== 'booked' && $isRep,
+            // No answer buttons on a no-class day (holiday, break, suspension): the class doesn't meet
+            'open' => CarbonImmutable::now()->lt($end) && ! in_array($state, ['booked', 'off'], true) && $isRep,
+            'noClass' => $state === 'off' ? NoClassDay::reasonFor($class->department_id, $day) : null,
             'isRep' => $isRep,
             'rep' => $user,
         ]);
