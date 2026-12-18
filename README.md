@@ -28,6 +28,11 @@ It needs **Docker Desktop**. No XAMPP, PHP, Composer, or importing anything by h
 | See your code changes | `Ctrl+C`, then `docker compose up --build` |
 | Reset the database (rebuilds it with the test data; also deletes uploaded photos) | `docker compose down -v`, then `docker compose up --build` |
 
+**After the PC restarts**, the website, the database and the reminder emails start again by themselves as soon as
+Docker Desktop is running (phpMyAdmin waits for the next `docker compose up`). To have Docker Desktop open by itself
+when you sign in to Windows, turn on **Settings → General → Start Docker Desktop when you sign in to your computer**.
+What you stopped yourself (`Ctrl+C`, `docker compose down`) stays stopped until you start it again.
+
 Docker has its own database, separate from XAMPP's, so XAMPP's MySQL can stay on.
 If port 8000 is taken, stop any `php artisan serve` you have running first.
 
@@ -175,6 +180,12 @@ block accounts get no "Is it face-to-face?" or class reminder emails, the classe
 nobody can answer face-to-face or online for them, and their class sessions can't be booked. Bookings already made
 stay as they are; if a class-session booking falls on those days, the page says which, so it can be cancelled.
 Removing the days brings the classes back. To free just one class, mark it Online on the Today page instead.
+
+Every department starts with the **Philippine holidays** (regular holidays and special non-working days from the
+yearly proclamation: No. 1006 for 2026, No. 1427 for 2027) and the **PUP academic calendar's** breaks (AY 2026-2027),
+listed in `app/Support/SchoolCalendar.php`. Special working days (the EDSA Anniversary) stay school days. Eid'l Fitr and
+Eid'l Adha are proclaimed separately each year, so they're marked by hand when announced. Once a year, add the new
+proclamation's dates and the new PUP calendar to that file; the page then offers them with an **Add them** button.
 
 Emails due from 10 PM to 6 AM go out at 9 PM the night before. Reps can also answer on their
 home page, and lab staff and admins on the Today page. Facebook Messenger can come later, once

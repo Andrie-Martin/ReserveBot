@@ -13,6 +13,7 @@ use App\Services\Bookings;
 use App\Services\ClassChecks;
 use App\Services\RoomAvailability;
 use App\Support\BookingRules;
+use App\Support\SchoolCalendar;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Notification;
 use Tests\Concerns\UsesDisposableDatabase;
@@ -210,5 +211,47 @@ class NoClassDaysTest extends TestCase
         [$session, $problem] = $bookings->findSession($this->rep, $key, $rules);
         $this->assertNull($session);
         $this->assertStringContainsString('There are no classes on Monday, November 9 (Typhoon class suspension)', $problem);
+    }
+
+    public function test_the_philippine_holidays_and_pup_calendar_are_offered_and_added_once(): void
+    {
+        // Now: November 8, 2026 (setUp), so everything on the built-in list is still to come
+        $this->signedInAs($this->staff)->get('/manage/no-class-days')->assertOk()
+            ->assertSee('Philippine holidays and the PUP calendar')->assertSee('Christmas vacation')->assertSee('Add them');
+        $this->assertCount(count(SchoolCalendar::DAYS), NoClassDay::missingBuiltIn($this->department->id));
+
+        $this->post('/manage/no-class-days/built-in')->assertRedirect('/manage/no-class-days')->assertSessionHas('status');
+        $this->assertSame(count(SchoolCalendar::DAYS), NoClassDay::where('department_id', $this->department->id)->whereNotNull('source')->count());
+        $this->assertSame([], NoClassDay::missingBuiltIn($this->department->id));
+        $this->get('/manage/no-class-days')->assertOk()
+            ->assertSee('Every upcoming one is on the list')->assertSee('PUP calendar')->assertSee('Proclamation No. 1427');
+
+        // Pressing it again adds nothing; one removed by hand is offered again
+        $this->post('/manage/no-class-days/built-in')
+            ->assertSessionHas('status', fn (string $status) => str_contains($status, 'already on the list'));
+        NoClassDay::where('department_id', $this->department->id)->where('reason', 'Labor Day')->delete();
+        $this->assertSame(['Labor Day'], array_map(fn (NoClassDay $row) => $row->reason, NoClassDay::missingBuiltIn($this->department->id)));
+
+        $this->signedInAs($this->rep)->post('/manage/no-class-days/built-in')->assertForbidden();
+    }
+
+    public function test_built_in_days_that_are_over_are_left_out_and_the_rest_count_as_no_class_days(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2027-03-26 08:00', 'Asia/Manila'));     // Good Friday
+
+        $added = NoClassDay::addBuiltIn($this->department->id);
+        $this->assertSame('2027-03-25', $added[0]->first_day->toDateString(), 'Holy Week is still on: it ends tomorrow');
+        $this->assertNotContains('Christmas vacation', array_map(fn (NoClassDay $row) => $row->reason, $added));
+        $this->assertSame('Maundy Thursday, Good Friday and Black Saturday', NoClassDay::reasonFor($this->department->id, CarbonImmutable::today()));
+        $this->assertNull($added[0]->created_by);
+        $this->assertSame('Proclamation No. 1427', $added[0]->markedBy());
+    }
+
+    public function test_a_new_department_starts_with_the_built_in_days(): void
+    {
+        $this->signedInAs($this->admin)->post('/departments', ['name' => 'Department of Holiday Tests'])->assertRedirect();
+
+        $department = Department::where('name', 'Department of Holiday Tests')->sole();
+        $this->assertSame(count(SchoolCalendar::DAYS), NoClassDay::where('department_id', $department->id)->whereNotNull('source')->count());
     }
 }

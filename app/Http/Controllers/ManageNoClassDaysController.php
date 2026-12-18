@@ -15,6 +15,9 @@ use Illuminate\View\View;
  * (App\Models\NoClassDay). On those days none of the department's classes meet: block accounts get no face-to-face
  * or class reminder emails, the classes' rooms show as free on Free rooms, and their sessions can't be booked.
  * Bookings already made stay as they are.
+ *
+ * Every department starts with the Philippine holidays and the PUP calendar's breaks (App\Support\SchoolCalendar);
+ * the page offers any of those that aren't on its list, to add in one go.
  */
 class ManageNoClassDaysController extends Controller
 {
@@ -31,6 +34,8 @@ class ManageNoClassDaysController extends Controller
 
         return view('manage.no_class_days', [
             'department' => $department,
+            // Built-in days (Philippine holidays, PUP calendar) that aren't over and aren't on the list
+            'missing' => NoClassDay::missingBuiltIn($department->id),
             // Now and coming up, soonest first
             'upcoming' => NoClassDay::with('creator')->where('department_id', $department->id)
                 ->where('last_day', '>=', $today)->orderBy('first_day')->orderBy('id')->get(),
@@ -83,12 +88,50 @@ class ManageNoClassDaysController extends Controller
         $message = 'Saved: no classes on '.$stretch->when().' ('.$stretch->reason.'). Block accounts get no class emails for '
             .($stretch->dayCount() === 1 ? 'that day' : 'those days').', and the rooms of '.$user->department->name.'’s classes show as free.';
 
-        // Class-session bookings on these days still hold their rooms: say which, so they can be cancelled if need be
+        return $this->saved($message, [$stretch], $user->department_id);
+    }
+
+    /** Puts the Philippine holidays and PUP calendar days that aren't on the list on it */
+    public function addBuiltIn(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $added = NoClassDay::addBuiltIn($user->department_id, null, $user->id);
+        if (! $added) {
+            return redirect()->route('manage.no-class-days')->with('status', 'Every upcoming Philippine holiday and PUP calendar day is already on the list.');
+        }
+
+        $message = 'Added '.count($added).' '.(count($added) === 1 ? 'entry' : 'entries').' from the Philippine holidays and the PUP calendar. '
+            .'Block accounts get no class emails on those days, and the rooms of '.$user->department->name.'’s classes show as free.';
+
+        return $this->saved($message, $added, $user->department_id);
+    }
+
+    public function destroy(Request $request, NoClassDay $noClassDay): RedirectResponse
+    {
+        abort_unless($noClassDay->department_id === $request->user()->department_id, 404);
+        $noClassDay->delete();
+
+        return redirect()->route('manage.no-class-days')->with('status', 'Removed: '.$noClassDay->when().' ('.$noClassDay->reason.'). '
+            .'Classes on '.($noClassDay->dayCount() === 1 ? 'that day' : 'those days').' meet again, and block accounts get their class emails.');
+    }
+
+    /**
+     * Back to the list with $message. Class-session bookings on the new days still hold their rooms: the message says
+     * which, so they can be cancelled if the class isn't happening.
+     *
+     * @param  list<NoClassDay>  $stretches
+     */
+    private function saved(string $message, array $stretches, int $departmentId): RedirectResponse
+    {
         $sessions = Reservation::blocking()
             ->whereNotNull('class_schedule_id')
-            ->whereRelation('classSchedule', 'department_id', $user->department_id)
-            ->where('start_time', '>=', $first->startOfDay())
-            ->where('start_time', '<', $last->addDay()->startOfDay())
+            ->whereRelation('classSchedule', 'department_id', $departmentId)
+            ->where(function ($query) use ($stretches) {
+                foreach ($stretches as $stretch) {
+                    $query->orWhere(fn ($q) => $q->where('start_time', '>=', $stretch->first_day->toDateString())
+                        ->where('start_time', '<', $stretch->last_day->copy()->addDay()->toDateString()));
+                }
+            })
             ->orderBy('start_time')
             ->pluck('id');
         if ($sessions->isNotEmpty()) {
@@ -99,15 +142,6 @@ class ManageNoClassDaysController extends Controller
         return redirect()->route('manage.no-class-days')
             ->with('status', $message)
             ->with('status_tone', $sessions->isNotEmpty() ? 'warning' : null);
-    }
-
-    public function destroy(Request $request, NoClassDay $noClassDay): RedirectResponse
-    {
-        abort_unless($noClassDay->department_id === $request->user()->department_id, 404);
-        $noClassDay->delete();
-
-        return redirect()->route('manage.no-class-days')->with('status', 'Removed: '.$noClassDay->when().' ('.$noClassDay->reason.'). '
-            .'Classes on '.($noClassDay->dayCount() === 1 ? 'that day' : 'those days').' meet again, and block accounts get their class emails.');
     }
 
     /** [first, last] from the form: a missing last day means the first day only */

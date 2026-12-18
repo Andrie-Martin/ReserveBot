@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @use('App\Http\Controllers\ManageNoClassDaysController')
+@use('App\Support\SchoolCalendar')
 
 @section('title', 'No-class days')
 
@@ -52,6 +53,25 @@
   </details>
   </div>
 
+  <div class="rb-booking__panel" id="built-in">
+  <h2>Philippine holidays and the PUP calendar</h2>
+  @if (empty($missing))
+    <p class="muted">Every upcoming one is on the list below. Sources: {{ collect(SchoolCalendar::SOURCES)->map(fn ($source) => $source[0])->join(', ', ' and ') }}. Special working days, like the EDSA Anniversary, are school days.</p>
+  @else
+    <p>{{ count($missing) }} upcoming {{ count($missing) === 1 ? 'entry isn’t' : 'entries aren’t' }} on the list yet:</p>
+    <ul class="built-in-list">
+      @foreach ($missing as $stretch)
+        <li><strong>{{ $stretch->when() }}</strong> · {{ $stretch->reason }} <span class="muted small">({{ $stretch->markedBy() }})</span></li>
+      @endforeach
+    </ul>
+    <form method="post" action="{{ route('manage.no-class-days.built-in') }}">
+      @csrf
+      <button type="submit" class="btn-small">Add {{ count($missing) === 1 ? 'it' : 'them' }}</button>
+    </form>
+  @endif
+  <p class="hint">Eid’l Fitr and Eid’l Adha are proclaimed separately each year, and class suspensions come at short notice: mark those above when they’re announced. Remove any day your department holds classes on.</p>
+  </div>
+
   <div class="rb-booking__panel">
   <h2>Now and coming up <span class="count">{{ $upcoming->count() }}</span></h2>
   @if ($upcoming->isEmpty())
@@ -67,7 +87,7 @@
           <td><strong>{{ $stretch->when() }}</strong>@if ($stretch->includes($today)) <span class="tag-shared">now</span>@endif
             @if ($stretch->dayCount() > 1)<br><span class="muted small">{{ $stretch->dayCount() }} days</span>@endif</td>
           <td>{{ $stretch->reason }}</td>
-          <td class="hide-sm muted">{{ $stretch->creator?->name ?? '—' }}</td>
+          <td class="hide-sm muted">{{ $stretch->markedBy() }}</td>
           <td class="col-action">
             <form method="post" action="{{ route('manage.no-class-days.destroy', $stretch) }}">
               @csrf
@@ -96,7 +116,7 @@
             <tr>
               <td>{{ $stretch->when() }}</td>
               <td>{{ $stretch->reason }}</td>
-              <td class="hide-sm muted">{{ $stretch->creator?->name ?? '—' }}</td>
+              <td class="hide-sm muted">{{ $stretch->markedBy() }}</td>
             </tr>
           @endforeach
         </tbody>
