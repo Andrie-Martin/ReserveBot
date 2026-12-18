@@ -146,7 +146,7 @@
       </div>
     @endif
 
-    <form method="post" action="{{ route('book.store') }}" class="book-form step2">
+    <form method="post" action="{{ route('book.store') }}" class="book-form step2" data-rb-once>
       @csrf
       @foreach ($when['params'] as $name => $value)
         <input type="hidden" name="{{ $name }}" value="{{ $value }}">

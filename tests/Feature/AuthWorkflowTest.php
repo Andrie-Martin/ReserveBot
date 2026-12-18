@@ -775,6 +775,12 @@ final class AuthWorkflowTest extends TestCase
         $this->get('/photos/'.$user->id)->assertNotFound();
     }
 
+    public function test_account_page_shows_the_result_of_a_save(): void
+    {
+        $this->actingAs($this->user());
+        $this->followingRedirects()->delete('/account/photo')->assertOk()->assertSee('Your photo is removed.');
+    }
+
     public function test_role_denial_not_found_and_csrf_failure_preserve_http_errors(): void
     {
         $this->actingAs($this->user())->get('/accounts')->assertForbidden();
