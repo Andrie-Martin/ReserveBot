@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\User;
 use App\Services\AdminChanges;
 use App\Support\AccountFields;
+use App\Support\EmailSetup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -83,6 +84,10 @@ class AdminAccountsController extends Controller
             return back()->withErrors(['department_id' => $account->name.' is already an Admin of '.$account->department->name.'.'], 'move')->withInput();
         }
 
+        if ($account->isOnlyActiveAdmin()) {
+            return back()->withErrors(['department_id' => self::onlyAdmin($account)], 'move')->withInput();
+        }
+
         return $this->ask($request, $account, 'move', ['department_id' => (int) $data['department_id']], 'move');
     }
 
@@ -112,10 +117,17 @@ class AdminAccountsController extends Controller
             : null;
     }
 
+    /** Why an Admin can't be moved away from their department */
+    public static function onlyAdmin(User $account): string
+    {
+        return $account->name.' is the only Admin of '.$account->department->name.' who can log in, so moving them would leave it with nobody to run it. Add or turn on another Admin there first.';
+    }
+
     /** What the Admin who asked is told */
     public static function askedMessage(User $account, AccountChangeRequest $asked, bool $emailed): string
     {
         $how = match (true) {
+            $emailed && ! EmailSetup::sends() => 'Email isn’t being delivered on this site, so nothing was sent. They see it on their home page when they log in.',
             $emailed && ! $account->is_active => 'We emailed them: their account is turned off, so they answer with the email’s buttons.',
             $emailed => 'We emailed them, and they can answer on their home page too.',
             default => 'Their email isn’t connected, so they see it on their home page when they log in.',
