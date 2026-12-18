@@ -9,6 +9,7 @@
   <link rel="icon" href="{{ asset('favicon-32.png') }}" type="image/png" sizes="32x32">
   <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
   <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+  @include('layouts.partials.pwa-head')
   {{-- Start the above-the-fold Inter weights with the document, not after the CSS is parsed, so text does not swap late. --}}
   @foreach (['Regular', 'Medium', 'SemiBold', 'Bold'] as $weight)
     <link rel="preload" href="{{ asset('fonts/inter/Inter-'.$weight.'.woff2') }}" as="font" type="font/woff2" crossorigin>

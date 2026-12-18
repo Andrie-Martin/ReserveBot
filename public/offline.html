@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#481021">
+  <title>You are offline · ReserveBot</title>
+  <style>
+    /* Self-contained: this page is shown with no network, so it cannot load the site's CSS or fonts. Values mirror tokens.css. */
+    :root { --maroon: #6B1932; --deep: #481021; --canvas: #F8F5EF; --ink: #232022; --muted: #4B5563; --border: #E9E2DA; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 1rem; background: var(--canvas); color: var(--ink); font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { width: 100%; max-width: 26rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 1rem; background: #fff; text-align: center; }
+    svg { width: 4rem; height: 4rem; }
+    h1 { margin: 1rem 0 .5rem; font-size: 1.375rem; line-height: 1.25; }
+    p { margin: 0 0 1.5rem; color: var(--muted); }
+    button { min-width: 8rem; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid var(--maroon); border-radius: .625rem; background: var(--maroon); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover { background: var(--deep); }
+    button:focus-visible { outline: 2px solid var(--maroon); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <rect x="14.6" y="4" width="2.8" height="5" fill="#6B1932"/>
+      <circle cx="16" cy="4.6" r="3.2" fill="#D6A451"/>
+      <rect x="2" y="8" width="28" height="22" rx="8" fill="#6B1932"/>
+      <rect x="5.5" y="13" width="21" height="13" rx="6" fill="#F2EADF"/>
+      <circle cx="11.5" cy="18.3" r="2.2" fill="#6B1932"/>
+      <circle cx="20.5" cy="18.3" r="2.2" fill="#6B1932"/>
+      <path d="M13.4 22.2Q16 24 18.6 22.2" fill="none" stroke="#6B1932" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <h1>You are offline</h1>
+    <p>ReserveBot needs a connection to show rooms and bookings. Check your Wi-Fi or mobile data, then try again.</p>
+    <button type="button" onclick="location.reload()">Retry</button>
+  </main>
+  <script>addEventListener('online', () => location.reload());</script>
+</body>
+</html>

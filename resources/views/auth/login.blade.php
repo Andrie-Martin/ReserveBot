@@ -39,6 +39,7 @@
         <p class="rb-auth-fineprint">No public registration. Your admin creates or manages accounts.</p>
       </x-slot:footer>
     </x-ui.auth-card>
+    <x-ui.install-card variant="inline" />
   </section>
   @include('auth._aside')
 </div>
