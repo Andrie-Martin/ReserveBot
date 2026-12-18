@@ -14,7 +14,7 @@
   <h1>Manage equipment</h1>
   @include('manage._tabs')
 
-  <p class="muted">Stock is how many the department has. “Most per booking” is the most one booking can ask for. An item that’s unavailable can’t be booked; bookings already made keep it.</p>
+  <p class="muted">Stock is how many the department has. “Most per booking” is the most one booking can ask for. An item that’s turned off can’t be booked; bookings already made keep it.</p>
   </header>
 
   <div class="add-row rb-booking__panel">

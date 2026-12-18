@@ -13,7 +13,7 @@
   <h1>Manage rooms</h1>
   @include('manage._tabs')
 
-  <p class="muted">{{ $department->name }}’s rooms. Rooms are shared between departments, so a change shows for every department that uses the room. A room that’s unavailable can’t be booked; bookings already made keep it.</p>
+  <p class="muted">{{ $department->name }}’s rooms. Rooms are shared between departments, so a change shows for every department that uses the room. A room that’s turned off can’t be booked; bookings already made keep it.</p>
   </header>
 
   <div class="add-row rb-booking__panel">
