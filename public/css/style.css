@@ -871,4 +871,4 @@ button.btn-replace:disabled { background: #C4B5FD; cursor: not-allowed; }
 /* Subtle brand tint instead of the default blue tap flash. */
 a, button, summary, [role="button"] { -webkit-tap-highlight-color: rgb(128 0 0 / .12); }
 /* Text links get a 24px minimum hit area (WCAG 2.2 AA 2.5.8) : padding on an inline box enlarges the hit area without changing line height. */
-a:not([class]), a.quiet, a.rb-link { padding-block: 4px; }
+a:not([class]), a.quiet, a.rb-link, .brow-title a, .records-id a { padding-block: 4px; }
