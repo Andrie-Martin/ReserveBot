@@ -56,7 +56,7 @@
 
     <div class="bfact bfact--who">
       <dt>Booked by</dt>
-      <dd class="who-cell"><x-avatar :user="$booker" /> <span class="who-text"><span class="who-name">{{ $booker->displayName() }}@if ($reservation->representativeName()) · Rep: {{ $reservation->representativeName() }}@endif</span>@if ($isStaff)<x-avatar :user="$booker" :none="true" class="who-id" />@endif</span></dd>
+      <dd class="who-cell"><x-avatar :user="$booker" /> <span class="who-text"><span class="who-name">{{ $booker->displayName() }}@if ($reservation->representativeName()) · Rep: {{ $reservation->representativeName() }}@endif</span></span></dd>
     </div>
 
     @if ($reservation->hasEquipment())

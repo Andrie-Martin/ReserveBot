@@ -4,7 +4,6 @@
       <div class="rb-account-photo__identity">
         <p class="rb-account-photo__name">{{ $user->displayName() }}</p>
         <p class="rb-description">{{ $user->roleLabel() }}@if ($user->department) · {{ $user->department->name }}@endif</p>
-        @unless ($user->photo_path)<p class="rb-description"><x-avatar :user="$user" :none="true" /></p>@endunless
       </div>
     </div>
     <div class="rb-account-photo__content">
