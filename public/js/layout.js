@@ -108,3 +108,49 @@
   document.addEventListener('visibilitychange', flag);
   flag();
 })();
+
+// Skeleton while the next page loads: pages are built on the server, so the only wait is between a tap and the new page.
+// Shown only if the new page is slow (most loads finish first and nothing flashes); downloads keep the current page.
+(() => {
+  const main = document.querySelector('.rb-shell--workspace .rb-shell__main');
+  if (!main) return;
+  const DELAY = 400; // ms before the skeleton appears; quicker loads never show it
+  let timer;
+  const card = lines => `<div class="rb-skeleton__card">${'<span class="rb-skeleton__bar"></span>'.repeat(lines)}</div>`;
+  const show = () => {
+    if (main.querySelector('.rb-skeleton')) return;
+    const skeleton = document.createElement('div');
+    skeleton.className = 'rb-skeleton';
+    skeleton.setAttribute('aria-hidden', 'true');
+    skeleton.innerHTML = `<div class="rb-skeleton__inner"><span class="rb-skeleton__bar rb-skeleton__title"></span><span class="rb-skeleton__bar rb-skeleton__lead"></span>${card(3)}${card(4)}</div>`;
+    main.setAttribute('aria-busy', 'true');
+    main.append(skeleton);
+  };
+  const hide = () => {
+    clearTimeout(timer);
+    main.removeAttribute('aria-busy');
+    main.querySelector('.rb-skeleton')?.remove();
+  };
+  // Checked after every handler has run (drawers, panels, form checks), so a click or submit they cancel shows nothing.
+  const leaving = event => setTimeout(() => {
+    if (event.defaultPrevented) return;
+    clearTimeout(timer);
+    timer = setTimeout(show, DELAY);
+  }, 0);
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.target && link.target !== '_self' || link.hasAttribute('download')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.pathname.endsWith('/download')) return;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return; // same-page jump
+    leaving(event);
+  });
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (form.target && form.target !== '_self') return;
+    leaving(event);
+  });
+  // Back/Forward can restore this page from memory with the skeleton still on it.
+  addEventListener('pageshow', hide);
+})();

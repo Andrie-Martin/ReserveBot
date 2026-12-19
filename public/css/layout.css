@@ -119,3 +119,23 @@
 
 /* My account reads as a link: visible label, underlined. */
 .rb-account__cta { color: var(--rb-color-maroon); font-size: var(--rb-text-caption); font-weight: var(--rb-weight-semibold); text-decoration: underline; }
+
+/* Skeleton while the next page loads (js/layout.js): covers the old page's content; the sidebar, header and phone bar stay usable. */
+.rb-shell__main[aria-busy="true"] { position: relative; }
+.rb-shell__main[aria-busy="true"] > :not(.rb-skeleton) { visibility: hidden; }
+.rb-skeleton { position: absolute; inset: 0; z-index: 2; padding: inherit; background: var(--rb-surface-canvas); }
+.rb-skeleton__inner { position: sticky; top: 0; display: grid; gap: var(--rb-space-4); background: var(--rb-surface-canvas); }
+.rb-skeleton__bar { display: block; height: .875rem; border-radius: var(--rb-radius-chip); background: var(--rb-border-subtle); }
+.rb-skeleton__title { width: min(22rem, 70%); height: 2rem; }
+.rb-skeleton__lead { width: min(34rem, 90%); margin-bottom: var(--rb-space-4); }
+.rb-skeleton__card { display: grid; gap: var(--rb-space-4); padding: var(--rb-space-6); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
+.rb-skeleton__card .rb-skeleton__bar:first-child { width: 40%; height: 1.125rem; margin-bottom: var(--rb-space-2); }
+.rb-skeleton__card .rb-skeleton__bar:nth-child(2) { width: 92%; }
+.rb-skeleton__card .rb-skeleton__bar:nth-child(3) { width: 78%; }
+.rb-skeleton__card .rb-skeleton__bar:nth-child(4) { width: 64%; }
+@media (prefers-reduced-motion: no-preference) {
+  .rb-skeleton { animation: rb-fade-in .15s ease-out; }
+  .rb-skeleton__bar { background: linear-gradient(90deg, var(--rb-border-subtle) 25%, var(--rb-surface-muted) 50%, var(--rb-border-subtle) 75%) 0 0 / 300% 100%; animation: rb-skeleton-shimmer 1.4s ease-in-out infinite; }
+}
+@keyframes rb-skeleton-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (max-width: 40rem) { .rb-skeleton__card { padding: var(--rb-space-4); } }
