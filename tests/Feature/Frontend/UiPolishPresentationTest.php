@@ -87,17 +87,15 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertLessThan(strpos($page, 'rooms-table'), strpos($page, '+ Add a room'));
     }
 
-    public function test_dashboard_counters_are_one_plain_summary_line(): void
+    public function test_dashboard_counters_use_shared_stat_components(): void
     {
-        // Representative: the compact stat. Lab staff and admin: one plain line of counts, no statistic cards and no Shortcuts card.
+        // Representative: the compact pill. Lab staff and admin: three equal cards from the shared stat-card component.
         $rep = $this->read('resources/views/home/_representative.blade.php');
         $this->assertStringContainsString('class="rb-stat"', $rep);
         $this->assertStringContainsString('rb-stat__value', $rep);
-        $this->assertStringNotContainsString('Shortcuts', $rep);
         $home = $this->read('resources/views/home.blade.php');
-        $this->assertStringContainsString('class="rb-summary"', $home);
-        $this->assertStringNotContainsString('<x-ui.stat-card', $home);
-        $this->assertStringNotContainsString('Shortcuts', $home);
+        $this->assertStringContainsString('<x-ui.stat-card', $home);
+        $this->assertStringNotContainsString('<p class="stat">', $home);
         $this->assertStringContainsString('font-variant-numeric: tabular-nums', $this->read('public/css/foundations/components.css'));
     }
 
@@ -346,8 +344,12 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertMatchesRegularExpression('/\.rb-availability__events-scroll\s*\{[^}]*overflow-y:\s*auto/', $this->read('public/css/availability.css'));
     }
 
-    public function test_staff_dashboard_counts_still_come_from_desk_stats(): void
+    public function test_staff_dashboard_has_three_equal_cards_that_collapse_to_two_then_one_column(): void
     {
+        $css = $this->read('public/css/dashboard.css');
+        $this->assertMatchesRegularExpression('/\.rb-dashboard__stats\s*\{[^}]*repeat\(3,\s*minmax\(0,\s*1fr\)\)/', $css);
+        $this->assertMatchesRegularExpression('/@media \(max-width: 56rem\)\s*\{\s*\.rb-dashboard__stats\s*\{[^}]*repeat\(2/', $css);
+        $this->assertMatchesRegularExpression('/@media \(max-width: 40rem\)\s*\{\s*\.rb-dashboard__stats\s*\{[^}]*minmax\(0,\s*1fr\)\s*;/', $css);
         foreach (['StaffController', 'AdminController'] as $controller) {
             $this->assertStringContainsString('DeskStats::for($user)', $this->read('app/Http/Controllers/'.$controller.'.php'));
         }

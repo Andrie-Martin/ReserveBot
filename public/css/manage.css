@@ -1778,3 +1778,6 @@
     background: var(--rb-surface-active);
     color: var(--rb-color-deep);
 }
+
+/* Departments: every fact's number sits on the same line, even when a label wraps onto two lines. */
+.rb-manage .dept-card .bfact { display: flex; flex-direction: column; justify-content: space-between; gap: var(--rb-space-1); }

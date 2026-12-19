@@ -5,9 +5,10 @@
   $neededTotal = collect($setup['steps'])->where('needed', true)->count();
   $neededDone = $neededTotal - count($setup['left']);
 @endphp
-<x-ui.section class="rb-dashboard__setup" id="setup" :title="'Set up '.$user->department->name">
-  <p class="rb-setup__intro">Its blocks can start booking once the steps marked <strong>Needed</strong> are done ({{ $neededDone }} of {{ $neededTotal }} so far).</p>
-  <ol class="rb-setup rb-list">
+<x-ui.card class="rb-dashboard__setup" id="setup" aria-labelledby="setup-title">
+  <h2 id="setup-title">Set up {{ $user->department->name }}</h2>
+  <p class="rb-setup__intro">This department doesn’t have everything it needs yet. Add the things below: its blocks can start booking once the steps marked <strong>Needed</strong> are done ({{ $neededDone }} of {{ $neededTotal }} so far).</p>
+  <ol class="rb-setup">
     @foreach ($setup['steps'] as $step)
       <li @class(['rb-setup__step', 'is-done' => $step['done']]) id="setup-{{ $step['key'] }}">
         <span class="rb-setup__state">
@@ -24,7 +25,7 @@
           <p class="rb-setup__text">{{ $step['text'] }}</p>
         </div>
         @if ($step['url'])
-          <a class="rb-link rb-setup__link" href="{{ $step['url'] }}">{{ $step['done'] ? 'Open' : $step['link'] }}<span class="sr-only">: {{ $step['title'] }}</span></a>
+          <x-ui.link-button variant="secondary" size="compact" class="rb-setup__link" :href="$step['url']">{{ $step['done'] ? 'Open' : $step['link'] }}<span class="sr-only">: {{ $step['title'] }}</span></x-ui.link-button>
         @else
           <span class="rb-setup__who">Your department’s Admin does this</span>
         @endif
@@ -32,4 +33,4 @@
     @endforeach
   </ol>
   <p class="rb-setup__note">Booking rules are already set to the usual ones (open Monday to Saturday, 7:30 AM to 9:00 PM, requests need approval). Change them any time on Manage → Booking rules.</p>
-</x-ui.section>
+</x-ui.card>

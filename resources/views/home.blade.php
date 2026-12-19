@@ -19,12 +19,14 @@
     </p>
   </header>
   @include('home._login-notice')
-  {{-- The answer to a request about this Admin's account (Approve or Decline below) --}}
-  @if (session('status'))
-    <p class="success" role="status">{{ session('status') }}</p>
-  @endif
-  @if (session('problem'))
-    <p class="error" role="alert">{{ session('problem') }}</p>
+  @if (empty($meetings))
+    {{-- The answer to a request about this Admin's account (Approve or Decline below) --}}
+    @if (session('status'))
+      <p class="success" role="status">{{ session('status') }}</p>
+    @endif
+    @if (session('problem'))
+      <p class="error" role="alert">{{ session('problem') }}</p>
+    @endif
   @endif
   @if (! empty($accountRequests) && $accountRequests->isNotEmpty())
     @include('home._account-requests')
@@ -34,16 +36,68 @@
   @endif
 
   @if (! empty($stats))
-    {{-- One plain line of the department's counts (read-only, from DeskStats); a count of 0 is left out. --}}
-    @php $summary = collect($stats)->filter(fn ($stat) => $stat['value'] > 0)->map(fn ($stat) => $stat['value'].' '.lcfirst($stat['label'])); @endphp
-    <x-ui.section title="Needs you now" id="needs-you">
-      <p class="rb-summary">{{ $summary->isEmpty() ? 'Nothing is waiting for approval and no equipment is out.' : $summary->implode(' · ') }}</p>
-      <p class="rb-dashboard__more">
-        <a class="rb-link" href="{{ route('requests') }}">See all requests</a>
-        <a class="rb-link" href="{{ route('today') }}">See today’s schedule</a>
-      </p>
-    </x-ui.section>
+    {{-- Three read-only counts for the viewer's own department; each says what it counts. --}}
+    <section class="rb-dashboard__stats" aria-label="At a glance">
+      @foreach ($stats as $stat)
+        <x-ui.stat-card :label="$stat['label']" :value="$stat['value']" :note="$stat['note']" />
+      @endforeach
+    </section>
   @endif
+
+  @if (! empty($meetings))
+    {{-- Phase 10: is each of the block's classes face-to-face? Online frees the room for others. --}}
+    <h2 id="face-to-face">Face-to-face this week?</h2>
+    @if (session('status'))
+      <p class="success" role="status">{{ session('status') }}</p>
+    @endif
+    @if (session('problem'))
+      <p class="error" role="alert">{{ session('problem') }}</p>
+    @endif
+    <p class="hint meet-hint">We email you a day, 5 hours and 1 hour before each class. <strong>Online</strong> frees the room for others, and so does no answer by the 5-hour email.</p>
+    <ul class="mlist meet-list rb-dashboard__meetings">
+      @foreach ($meetings as $m)
+        @include('home._meeting')
+      @endforeach
+    </ul>
+  @endif
+
+  @if ($classes !== null)
+    <h2>Your block's classes this semester</h2>
+    @if ($classes->isEmpty())
+      <p class="muted">No classes found for your block this semester.</p>
+    @else
+      <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Day</th><th>Time</th><th>Room</th><th>Course</th><th>Instructor</th></tr>
+        </thead>
+        <tbody>
+          @foreach ($classes as $class)
+            <tr>
+              <td>{{ $class->day_of_week }}</td>
+              <td>{{ $class->time_range }}</td>
+              <td>{{ $class->room->name }}</td>
+              <td>{{ $class->course->code }}@if ($class->course->title) · {{ $class->course->title }}@endif</td>
+              <td>{{ $class->instructor }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+      </div>
+    @endif
+  @endif
+
+  @if (! empty($ready))
+    <x-ui.card class="rb-dashboard__shortcuts">
+    <h2>Shortcuts</h2>
+    <div class="rb-dashboard__links">
+      @foreach ($ready as $link)
+        <x-ui.link-button variant="secondary" :href="$link['url']" class="rb-dashboard__action">{{ $link['label'] }}</x-ui.link-button>
+      @endforeach
+    </div>
+    </x-ui.card>
+  @endif
+
 </section>
 @endif
 @endsection

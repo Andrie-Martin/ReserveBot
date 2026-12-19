@@ -277,17 +277,13 @@ final class FrontendQaRound4Test extends TestCase
 
     // ---- 7: email notice ------------------------------------------------------------------------------------------
 
-    public function test_the_mail_notice_says_messages_are_only_logged_and_goes_away_with_a_real_mailer(): void
+    public function test_the_accounts_page_shows_no_mail_setup_banner(): void
     {
-        config(['mail.default' => 'log']);
-        $html = $this->as($this->admin)->get('/accounts')->assertOk()->getContent();
-        $this->assertStringContainsString('This site isn’t delivering email.', $html);
-        $this->assertStringContainsString('only written to a log file', $html);
-        $this->assertStringNotContainsString('Emails aren’t sent yet', $html);
-
-        config(['mail.default' => 'smtp']);
-        $html = $this->as($this->admin)->get('/accounts')->assertOk()->getContent();
-        $this->assertStringNotContainsString('isn’t delivering email', $html);
+        foreach (['log', 'smtp'] as $mailer) {
+            config(['mail.default' => $mailer]);
+            $html = $this->as($this->admin)->get('/accounts')->assertOk()->getContent();
+            $this->assertStringNotContainsString('isn’t delivering email', $html);
+        }
     }
 
     // ---- 8: accounts columns --------------------------------------------------------------------------------------

@@ -190,7 +190,7 @@ function availabilityContracts(): int
             }
         } elseif ($role === 'rep') {
             foreach (['rooms', 'book', 'bookings.mine'] as $route) {
-                $check($x->query('//main//a[@href="'.route($route).'"]')->length === 0, "$name no shortcut card (the navigation has $route)");
+                $check($x->query('//main//a[@href="'.route($route).'"]')->length === 1, "$name shortcut $route");
             }
             $forms = $x->query('//main//form[contains(@action,"/classes/")]');
             $expected = in_array($state, ['empty', 'no-section'], true) ? 0 : ($state === 'priority' ? 8 : ($state === 'ended' ? 3 : 4));

@@ -252,3 +252,14 @@
 .rb-tt .tt-row-actions a.btn-ghost { color: var(--rb-color-maroon); }
 .rb-tt .tt-row-actions :is(a.btn-ghost, button.btn-small.btn-danger):hover { background: none; }
 @media (max-width: 40rem), (pointer: coarse) { .rb-tt .tt-row-actions :is(a.btn-ghost, button.btn-small.btn-danger) { min-width: var(--rb-control-height); min-height: var(--rb-control-height); } }
+
+/* Make a new timetable: two equal choices side by side, each with its own number, a one-line "best for", and its
+   action at the bottom so both actions line up. A tint (no border) separates them. */
+.rb-tt .tt-ways-intro { margin: 0 0 var(--rb-space-4); font-size: var(--rb-text-small); }
+.rb-tt .tt-ways { grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: var(--rb-space-4); align-items: stretch; margin-top: 0; }
+.rb-tt .tt-way { display: flex; flex-direction: column; padding: var(--rb-space-6); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
+.rb-tt .tt-way h3 { font-size: var(--rb-text-h3); }
+.rb-tt .tt-way__num { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: var(--rb-color-maroon); color: var(--rb-color-white); font-size: var(--rb-text-small); font-weight: var(--rb-weight-bold); }
+.rb-tt .tt-way > p { color: var(--rb-text-secondary); }
+.rb-tt .tt-way__action { margin-top: auto; }
+.rb-tt .tt-way .tt-upload.tt-way__action { padding-top: var(--rb-space-2); }

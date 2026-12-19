@@ -142,7 +142,7 @@ final class AvailabilityWorkflowTest extends TestCase
         $this->get('/rep')->assertOk()->assertDontSee('name="answer"', false);
         foreach (['lab_staff', 'admin'] as $role) {
             $this->signIn($this->user($role));
-            $this->get($role === 'admin' ? '/admin' : '/staff')->assertOk()->assertSee('css/dashboard.css', false)->assertSee('rb-summary', false)->assertDontSee('rb-dashboard__shortcuts', false)->assertDontSee('Coming in the next phases');
+            $this->get($role === 'admin' ? '/admin' : '/staff')->assertOk()->assertSee('css/dashboard.css', false)->assertSee('rb-dashboard__shortcuts', false)->assertDontSee('Coming in the next phases');
         }
     }
 

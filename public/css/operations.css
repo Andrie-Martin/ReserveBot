@@ -202,3 +202,16 @@
   .rb-ops .tcard-side .staff-actions > :is(form:has(.btn-approve), details.return) { grid-column: 1 / -1; }
   .rb-ops .tcard-side .staff-actions:not(:has(.btn-noshow)) ~ .tcard-link { grid-column: 1 / -1; }
 }
+
+/* Today: without panels, an empty section is a heading and one quiet line, so the page stays compact. */
+.rb-ops .rb-section + .rb-section { margin-top: var(--rb-space-2); }
+.rb-ops .rb-section > .rb-section__head { margin-bottom: var(--rb-space-2); }
+.rb-ops .rb-section > .empty { margin: 0; color: var(--rb-text-secondary); }
+
+/* Today's classes on phones: no outline and no lines between classes; space separates them. */
+@media (max-width: 40rem) {
+  .rb-ops .class-table, .rb-ops .class-scroll { border: 0; border-radius: 0; background: transparent; }
+  .rb-ops .class-table tbody { gap: var(--rb-space-6); }
+  .rb-ops .class-table tr { padding: 0; border: 0; }
+  .rb-ops .class-table td { border: 0; }
+}

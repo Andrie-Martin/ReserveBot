@@ -84,15 +84,17 @@
   {{-- Two ways to make a new one --}}
   <div class="rb-booking__panel">
   <h2>{{ $draft ? 'Or start over' : 'Make a new timetable' }}</h2>
+  <p class="muted tt-ways-intro">Pick one of the two ways. Nothing changes for anyone until you check the new timetable and press Replace.</p>
   <div class="tt-ways">
     <section class="tt-way">
-      <h3>Upload an Excel file</h3>
+      <h3><span class="tt-way__num" aria-hidden="true">1</span> Upload an Excel file</h3>
+      <p>Best for many changes: edit every class in a spreadsheet.</p>
       <ol class="tt-steps">
         <li><a href="{{ route('manage.timetable.download') }}">Download the template</a>: the timetable in use as {{ $canXlsx ? 'an Excel file' : 'a CSV file' }}, one row per class.</li>
         <li>Change it in Excel or Google Sheets: add, change or delete rows. Keep row 1 (the column names).</li>
         <li>Upload it here. Nothing changes until you check it and press Replace.</li>
       </ol>
-      <form method="post" action="{{ route('manage.timetable.upload') }}" enctype="multipart/form-data" class="mform tt-upload">
+      <form method="post" action="{{ route('manage.timetable.upload') }}" enctype="multipart/form-data" class="mform tt-upload tt-way__action">
         @csrf
         @php $uploadBag = $errors->getBag('upload'); @endphp
         @if ($uploadBag->any())<div id="upload-errors" tabindex="-1">@include('manage._errors', ['bag' => $uploadBag])</div>@endif
@@ -105,12 +107,12 @@
       </form>
     </section>
     <section class="tt-way">
-      <h3>Change it on the site</h3>
-      <p>Start from a copy of the timetable in use. Add, change or delete classes day by day, and see each room’s week.</p>
+      <h3><span class="tt-way__num" aria-hidden="true">2</span> Change it on the site</h3>
+      <p>Best for a few changes: start from a copy of the timetable in use, then add, change or delete classes day by day and see each room’s week.</p>
       @if ($draft)
-        <a class="btn-ghost" href="{{ route('manage.timetable.draft') }}">Continue the one in progress</a>
+        <a class="btn-ghost tt-way__action" href="{{ route('manage.timetable.draft') }}">Continue the one in progress</a>
       @else
-        <form method="post" action="{{ route('manage.timetable.start') }}">
+        <form method="post" action="{{ route('manage.timetable.start') }}" class="tt-way__action">
           @csrf
           <button type="submit" class="btn-small btn-outline">Start from the timetable in use</button>
         </form>

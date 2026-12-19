@@ -20,15 +20,17 @@ final class AuthPresentationTest extends TestCase
         $this->assertGreaterThan(0, authContracts());
     }
 
-    public function test_login_shows_a_real_screenshot_instead_of_decorative_art(): void
+    public function test_login_promotional_card_is_not_hidden_by_viewport_height(): void
     {
-        $root = dirname(__DIR__, 3);
-        $css = file_get_contents($root.'/public/css/auth.css');
-        $aside = file_get_contents($root.'/resources/views/auth/_aside.blade.php');
-        $this->assertMatchesRegularExpression('/<img class="rb-auth-login__preview"[^>]*width="1280" height="800" loading="lazy"[^>]*alt="[^"]+"/s', $aside);
-        $this->assertFileExists($root.'/public/images/free-rooms-preview.png');
-        $this->assertStringNotContainsString('PURPOSE', strtoupper($aside).'');
-        $this->assertStringNotContainsString("content: 'CEA'", $css);
-        $this->assertStringNotContainsString('radial-gradient', $css);
+        $css = file_get_contents(dirname(__DIR__, 3).'/public/css/auth.css');
+        preg_match_all('/@media\s*\(([^)]*)\)\s*\{(.*?)\n\}/s', $css, $blocks, PREG_SET_ORDER);
+        $this->assertNotEmpty($blocks);
+        foreach ($blocks as [, $query, $body]) {
+            if (str_contains($query, 'max-height')) {
+                $this->assertDoesNotMatchRegularExpression('/\.rb-auth-login__art\s*\{[^}]*display\s*:\s*none/', $body, 'Viewport height alone must not hide the maroon card (100% zoom on a 900px screen).');
+            }
+        }
+        // Width-based rules still own the tablet/mobile behaviour.
+        $this->assertMatchesRegularExpression('/@media \(max-width: 63\.999rem\)\s*\{.*?\.rb-auth-login__art\s*\{\s*display:\s*none/s', $css);
     }
 }

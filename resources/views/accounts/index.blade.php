@@ -22,9 +22,6 @@
   @if (session('problem'))
     <p class="error" role="alert">{{ session('problem') }}</p>
   @endif
-  @unless ($emailSends)
-    <p class="notice" role="note">{{ \App\Support\EmailSetup::logOnlyNotice() }}</p>
-  @endunless
 
   <div class="rb-booking__panel">
   <details class="add-box" @if ($errors->getBag('add')->any()) open @endif>

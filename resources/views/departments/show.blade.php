@@ -27,9 +27,6 @@
   @if ($setupLeft)
     <p class="notice">This department isn’t set up yet. Still to add: {{ DepartmentSetup::leftInWords($setupLeft) }}. Its Admins are shown these steps on their home page; blocks can’t book until they’re done.</p>
   @endif
-  @unless ($emailSends)
-    <p class="notice" role="note">{{ \App\Support\EmailSetup::logOnlyNotice() }}</p>
-  @endunless
 
   <div class="rb-booking__panel">
   <details class="add-box" @if ($errors->getBag('add')->any()) open @endif>

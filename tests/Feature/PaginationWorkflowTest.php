@@ -274,8 +274,13 @@ final class PaginationWorkflowTest extends TestCase
         foreach ([[$staff, '/staff'], [$admin, '/admin']] as [$who, $url]) {
             $this->flushSession();   // a new browser session per person (auth.session ties a session to one password hash)
             $html = $this->actingAs($who)->get($url)->assertOk()->getContent();
-            $this->assertMatchesRegularExpression('/<p class="rb-summary">3 requests waiting for approval · 2 bookings approved or in use today · 3 equipment units in use<\/p>/', $html, $url);
-            $this->assertStringNotContainsString('Shortcuts', $html);
+            $cards = [];
+            preg_match_all('/rb-stat-card__label">([^<]+)<\/dt>\s*<dd class="rb-stat-card__value">(\d+)</', $html, $m, PREG_SET_ORDER);
+            foreach ($m as $card) {
+                $cards[$card[1]] = (int) $card[2];
+            }
+            $this->assertSame(['Requests waiting for approval' => 3, 'Bookings approved or in use today' => 2, 'Equipment units in use' => 3], $cards, $url);
+            $this->assertStringContainsString('Shortcuts', $html);
         }
         $this->flushSession();
         $this->actingAs($this->rep)->get('/staff')->assertForbidden();
