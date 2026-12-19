@@ -6,9 +6,9 @@
     @if ($paginator->hasPages())
       <div class="rb-pager__nav">
         @if ($paginator->onFirstPage())
-          <span class="rb-button rb-button--secondary rb-button--compact" aria-disabled="true">‹ Previous</span>
+          <span class="rb-button rb-button--secondary rb-button--compact" aria-disabled="true"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm rb-icon--prev" />Previous</span>
         @else
-          <x-ui.link-button variant="secondary" size="compact" :href="$paginator->previousPageUrl()" rel="prev">‹ Previous<span class="sr-only"> page</span></x-ui.link-button>
+          <x-ui.link-button variant="secondary" size="compact" :href="$paginator->previousPageUrl()" rel="prev"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm rb-icon--prev" />Previous<span class="sr-only"> page</span></x-ui.link-button>
         @endif
         @php
           // Numbered links: first, last, and two either side of the current page, with a gap marker between runs.
@@ -32,9 +32,9 @@
           @endforeach
         </ol>
         @if ($paginator->hasMorePages())
-          <x-ui.link-button variant="secondary" size="compact" :href="$paginator->nextPageUrl()" rel="next">Next<span class="sr-only"> page</span> ›</x-ui.link-button>
+          <x-ui.link-button variant="secondary" size="compact" :href="$paginator->nextPageUrl()" rel="next">Next<span class="sr-only"> page</span><x-ui.icon name="chevron" class="rb-icon rb-icon--sm rb-icon--next" /></x-ui.link-button>
         @else
-          <span class="rb-button rb-button--secondary rb-button--compact" aria-disabled="true">Next ›</span>
+          <span class="rb-button rb-button--secondary rb-button--compact" aria-disabled="true">Next<x-ui.icon name="chevron" class="rb-icon rb-icon--sm rb-icon--next" /></span>
         @endif
       </div>
     @endif

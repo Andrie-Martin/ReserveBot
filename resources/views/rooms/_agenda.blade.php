@@ -2,7 +2,7 @@
     <div class="rb-availability__dayplan">
       <h3>{{ $staffView ? 'Bookings this day' : 'Your day' }}</h3>
       @if ($dayItems)
-        <ul class="rb-availability__agenda">
+        <ul class="rb-availability__agenda rb-list">
           @foreach ($dayItems as $it)
             <li @class(['k-'.$it['kind'], 'rb-availability__pending' => $it['status'] === 'Pending'])>
               <span class="rb-availability__when">{{ TimeSlots::span($it['start'], $it['end']) }}</span>
@@ -17,7 +17,7 @@
               @if (! empty($it['bookUrl']))
                 <x-ui.link-button variant="secondary" class="rb-availability__btn-book" :href="$it['bookUrl']">Book<span class="sr-only"> {{ $it['text'] }} at {{ TimeSlots::clock($it['start']) }}</span></x-ui.link-button>
               @elseif ($it['url'])
-                <x-ui.link-button variant="secondary" class="rb-availability__agenda-link" :href="$it['url']">Details<span class="sr-only"> of {{ $it['title'] }}</span></x-ui.link-button>
+                <a class="rb-link rb-availability__agenda-link" href="{{ $it['url'] }}">Details<span class="sr-only"> of {{ $it['title'] }}</span></a>
               @endif
             </li>
           @endforeach

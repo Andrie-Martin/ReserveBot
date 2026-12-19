@@ -11,7 +11,7 @@
   <x-slot:heading><h1 class="rb-heading rb-heading--h1">{{ $ok ? 'Done' : 'Nothing was changed' }}</h1></x-slot:heading>
   <x-ui.alert :tone="$ok ? 'success' : 'danger'" role="status">{{ $message }}</x-ui.alert>
   <x-slot:footer>
-    <a href="{{ route('login') }}">Go to the login page</a>
+    <a class="rb-button rb-button--primary rb-button--regular" href="{{ route('login') }}">Go to the login page</a>
   </x-slot:footer>
 </x-ui.auth-card>
 @endsection

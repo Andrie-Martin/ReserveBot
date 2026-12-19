@@ -1,5 +1,4 @@
   <div class="rb-account-photo">
-    <h2 class="rb-heading rb-heading--h2">Profile photo</h2>
     <div class="rb-account-photo__head">
       <x-avatar :user="$user" size="lg" />
       <div class="rb-account-photo__identity">
@@ -17,7 +16,7 @@
           <x-ui.field field-id="photo" label="Photo" :error="$errors->getBag('photo')->first('photo')">
             <x-ui.input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required aria-describedby="photo-guidance" />
           </x-ui.field>
-          <x-ui.button type="submit">{{ $user->photo_path ? 'Replace photo' : 'Upload photo' }}</x-ui.button>
+          <x-ui.button type="submit" variant="secondary">{{ $user->photo_path ? 'Replace photo' : 'Upload photo' }}</x-ui.button>
         </form>
         @if ($user->photo_path)
           <form method="post" action="{{ route('account.photo.remove') }}">

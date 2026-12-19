@@ -128,7 +128,7 @@
 .rb-tt .tt-dayname a:hover { color: var(--rb-color-maroon); }
 .rb-tt .tt-hours span { color: var(--rb-text-secondary); font-size: .6875rem; }
 .rb-tt .tt-daycol { border-left: 1px solid var(--rb-border-warm); background: linear-gradient(to bottom, var(--rb-border-warm) 1px, transparent 1px) 0 0 / 100% var(--tt-hour); }
-.rb-tt .tt-item { border: 1px solid var(--rb-action-secondary-border); border-left: 3px solid var(--rb-color-maroon); border-radius: var(--rb-radius-control); background: var(--rb-surface-active); color: var(--rb-text-primary); }
+.rb-tt .tt-item { border: 1px solid var(--rb-action-secondary-border); border-radius: var(--rb-radius-control); background: var(--rb-surface-active); color: var(--rb-text-primary); }
 .rb-tt .tt-item:hover, .rb-tt .tt-item:focus-visible { border-color: var(--rb-color-maroon); }
 .rb-tt .tt-item-time { color: var(--rb-text-secondary); }
 .rb-tt .tt-item.blocked { border-color: var(--rb-border-control); border-left-color: var(--rb-text-secondary); background: repeating-linear-gradient(135deg, var(--rb-surface-canvas) 0 6px, var(--rb-neutral-bg) 6px 12px); color: var(--rb-neutral-text); }
@@ -215,3 +215,51 @@
   .rb-tt .tt-final fieldset { padding: var(--rb-space-2); }
   .rb-tt .field-error, .rb-tt .error { padding: var(--rb-space-1) var(--rb-space-2); }
 }
+
+/* ---- De-slop pass ---- */
+/* "In use now" and "New timetable in progress" are plain headings, not tracked eyebrows. */
+.rb-tt .tt-label { margin: 0; color: var(--rb-text-secondary); font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); letter-spacing: 0; text-transform: none; }
+.rb-tt .tt-tag { border-radius: var(--rb-radius-chip); }
+/* The timetable in use is a plain block; the draft and the clash notice are tinted, not outlined. */
+.rb-tt div.tt-now { padding: 0; border: 0; border-radius: 0; background: none; }
+.rb-tt .tt-draft { border: 0; }
+.rb-tt .tt-attention { border: 0; }
+.rb-tt .tt-attention h2 { display: flex; align-items: center; gap: var(--rb-space-2); }
+.rb-tt .tt-attention h2 > .rb-icon { margin: 0; }
+/* Classes: tinted fill and a time and name, no side stripe. */
+.rb-tt .tt-item { border-left-width: 1px; }
+.rb-tt .tt-item.blocked { border-left-color: var(--rb-border-control); }
+.rb-tt .tt-item.overlap { border-left-color: var(--rb-danger-text); }
+/* Day tabs. */
+.rb-tt .tt-days a { border-radius: var(--rb-radius-control); }
+/* "What changes": one plain line of counts. */
+.rb-tt .tt-tally { gap: 0 var(--rb-space-4); color: var(--rb-text-secondary); }
+.rb-tt .tt-tally li { padding: 0; border-radius: 0; background: none; color: inherit; }
+.rb-tt .tt-tally li + li::before { content: "·"; margin-right: var(--rb-space-4); }
+.rb-tt .tt-tally strong { color: var(--rb-text-primary); }
+/* Warnings: tinted row with an alert icon, no stripe. */
+.rb-tt .tt-warnings li { border-left: 0; }
+.rb-tt .tt-section { padding-top: 0; border-top: 0; }
+.rb-tt .tt-replace { border: 0; }
+.rb-tt .tt-section .count { margin-left: var(--rb-space-1); color: var(--rb-text-secondary); font-weight: var(--rb-weight-medium); }
+.rb-tt .tt-weekpick button.btn-small { border-color: var(--rb-action-secondary-border); background: var(--rb-surface-panel); color: var(--rb-color-maroon); }
+.rb-tt .tt-weekpick button.btn-small:hover { border-color: var(--rb-action-secondary-border); background: var(--rb-surface-active); color: var(--rb-color-deep); }
+/* The Semester group is a plain block above the Replace area, not a card inside a card. */
+.rb-tt .tt-final fieldset { padding: 0; border: 0; background: none; }
+.rb-tt .tt-final legend { padding: 0; margin-bottom: var(--rb-space-2); font-size: var(--rb-text-h3); }
+/* Row actions: Edit and Delete are tertiary text links. */
+.rb-tt .tt-row-actions :is(a.btn-ghost, button.btn-small.btn-danger) { width: auto; min-width: 0; min-height: 1.5rem; padding: 0 var(--rb-space-2); border: 0; border-radius: 0; background: none; font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); text-decoration: underline; text-underline-offset: .2em; }
+.rb-tt .tt-row-actions a.btn-ghost { color: var(--rb-color-maroon); }
+.rb-tt .tt-row-actions :is(a.btn-ghost, button.btn-small.btn-danger):hover { background: none; }
+@media (max-width: 40rem), (pointer: coarse) { .rb-tt .tt-row-actions :is(a.btn-ghost, button.btn-small.btn-danger) { min-width: var(--rb-control-height); min-height: var(--rb-control-height); } }
+
+/* Make a new timetable: two equal choices side by side, each with its own number, a one-line "best for", and its
+   action at the bottom so both actions line up. A tint (no border) separates them. */
+.rb-tt .tt-ways-intro { margin: 0 0 var(--rb-space-4); font-size: var(--rb-text-small); }
+.rb-tt .tt-ways { grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: var(--rb-space-4); align-items: stretch; margin-top: 0; }
+.rb-tt .tt-way { display: flex; flex-direction: column; padding: var(--rb-space-6); border-radius: var(--rb-radius-card); background: var(--rb-surface-panel); }
+.rb-tt .tt-way h3 { font-size: var(--rb-text-h3); }
+.rb-tt .tt-way__num { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: var(--rb-color-maroon); color: var(--rb-color-white); font-size: var(--rb-text-small); font-weight: var(--rb-weight-bold); }
+.rb-tt .tt-way > p { color: var(--rb-text-secondary); }
+.rb-tt .tt-way__action { margin-top: auto; }
+.rb-tt .tt-way .tt-upload.tt-way__action { padding-top: var(--rb-space-2); }

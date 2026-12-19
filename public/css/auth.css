@@ -35,15 +35,15 @@
 .rb-auth-illustration__base { fill: var(--rb-color-deep); }
 .rb-auth-illustration__caption, .rb-auth-illustration__motto { fill: var(--rb-color-white); font-family: var(--rb-font-family); font-weight: var(--rb-weight-semibold); font-size: 12px; }
 .rb-auth-illustration__motto { font-size: 13px; }
+.rb-auth-card__footer .rb-auth-back { transform: scaleX(-1); }
 .rb-account-page { max-width: none; }
 .rb-account-hero .rb-heading--h1 { margin: 0; font-size: var(--rb-text-h2); letter-spacing: -.03em; }
 @media (min-width: 40.001rem) { .rb-account-hero .rb-heading--h1 { font-size: var(--rb-text-title); } }
 /* Descriptions and helper text on the account pages use the same small size as the sub-lines and hints elsewhere. */
 .rb-account-page .rb-description { font-size: var(--rb-text-small); }
 .rb-account-hero .rb-description { max-width: 42rem; margin: var(--rb-space-1) 0 0; }
-.rb-account-layout { display: grid; gap: var(--rb-section-gap); align-items: start; }
+.rb-account-layout { display: grid; gap: var(--rb-space-8); align-items: start; }
 .rb-account-layout > * { min-width: 0; }
-.rb-account-page .rb-card > .rb-heading--h2, .rb-account-photo > .rb-heading--h2 { margin: 0; padding-bottom: var(--rb-space-4); border-bottom: 1px solid var(--rb-border-warm); font-size: var(--rb-text-h3); letter-spacing: -.025em; }
 .rb-account-actions { display: flex; justify-content: flex-end; }
 .rb-account-password-card { max-width: 34rem; }
 .rb-account-fineprint { margin: 0; font-size: var(--rb-text-caption); color: var(--rb-text-secondary); }
@@ -52,14 +52,14 @@
 .rb-account-page .rb-subnav a { color: var(--rb-text-secondary); }
 .rb-account-page .rb-subnav a:hover { color: var(--rb-color-deep); }
 .rb-account-page .rb-subnav a[aria-current] { color: var(--rb-color-maroon); }
-.rb-auth-card a, .rb-account-page a { color: var(--rb-color-maroon); }
+.rb-auth-card a:where(:not(.rb-button)), .rb-account-page a:where(:not(.rb-button)) { color: var(--rb-color-maroon); }
 .rb-auth-card a:focus-visible, .rb-account-page a:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
 .rb-account-photo { display: grid; gap: var(--rb-space-4); min-width: 0; }
+.rb-account-info-card, .rb-account-photo-card { max-width: 40rem; }
 .rb-account-photo__head { display: flex; align-items: center; gap: var(--rb-space-4); min-width: 0; }
 .rb-account-photo__identity { min-width: 0; }
 .rb-account-photo__identity .rb-description { margin: 0; overflow-wrap: anywhere; }
 .rb-account-photo .avatar { flex: none; width: 4.5rem; height: 4.5rem; border-radius: var(--rb-radius-control); background: var(--rb-surface-active); }
-.rb-account-photo .avatar-none { color: var(--rb-color-maroon); font-size: 1.5rem; }
 .rb-account-photo__content { min-width: 0; }
 .rb-account-photo__name { margin: 0; font-weight: var(--rb-weight-bold); font-size: var(--rb-text-h3); overflow-wrap: anywhere; }
 .rb-account-photo__forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--rb-space-4) var(--rb-space-2); align-items: start; margin-block: var(--rb-space-4); }
@@ -73,7 +73,7 @@
 .rb-account-photo .rb-control[type=file] { padding: var(--rb-space-2); font-size: var(--rb-text-small); overflow: hidden; }
 .rb-account-photo .rb-control::file-selector-button { padding: var(--rb-space-2); margin-right: var(--rb-space-2); font: inherit; color: var(--rb-color-maroon); background: var(--rb-surface-muted); border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); }
 .rb-account-password { max-width: none; }
-.rb-account-readonly { margin: 0; padding: var(--rb-space-2) var(--rb-space-4); border: 1px dashed var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
+.rb-account-readonly { margin: 0; padding: var(--rb-space-2) var(--rb-space-4); border: var(--rb-border-width) solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); }
 @media (min-width: 64rem) {
   .rb-account-layout { grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr); grid-template-areas: "info photo" "email photo"; }
   .rb-account-info-card { grid-area: info; }
@@ -121,11 +121,13 @@
   .rb-auth-card--message .rb-alert { padding: var(--rb-space-2); }
 }
 
-/* Password page: the form and the guidance are matching white cards, side by side on wide screens, stacked on phones. */
-.rb-account-password-layout { display: grid; gap: var(--rb-section-gap); align-items: stretch; }
+/* Password page: the form and the guidance are two plain sections, side by side on wide screens, stacked on phones. */
+.rb-account-password-layout { display: grid; gap: var(--rb-space-8); align-items: start; }
 .rb-account-password-layout > * { min-width: 0; }
 .rb-account-password-layout .rb-account-password-card { max-width: none; }
-.rb-account-guidance { display: grid; gap: var(--rb-space-4); align-content: start; }
+.rb-account-password-layout > .rb-section + .rb-section, .rb-account-layout > .rb-section + .rb-section { margin-top: 0; }
+.rb-account-password-card .rb-account-fineprint { margin-top: var(--rb-space-4); }
+.rb-account-guidance { align-content: start; }
 .rb-account-guidance__list { display: grid; gap: var(--rb-space-2); margin: 0; padding-left: var(--rb-space-6); font-size: var(--rb-text-small); color: var(--rb-text-primary); }
 .rb-account-guidance__list li { padding-left: var(--rb-space-1); overflow-wrap: anywhere; }
 .rb-account-guidance .rb-account-fineprint { margin: 0; }
@@ -155,7 +157,7 @@
 @media (max-width: 23.999rem) { .rb-auth-login__content > .rb-auth-login__card { margin-inline: .25rem; } }
 
 /* The page behind the Approve / Decline buttons of an emailed request to change an Admin's account (account_requests/email). */
-.rb-consent__request { padding: var(--rb-space-4); border: var(--rb-border-width) solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); overflow-wrap: anywhere; }
+.rb-consent__request { padding-block: var(--rb-space-4); border-block: var(--rb-border-width) solid var(--rb-border-warm); overflow-wrap: anywhere; }
 .rb-consent__request p { margin: 0; }
 .rb-consent__request ul { margin: var(--rb-space-2) 0; padding-left: var(--rb-space-6); }
 .rb-consent__request li { margin: var(--rb-space-1) 0; }

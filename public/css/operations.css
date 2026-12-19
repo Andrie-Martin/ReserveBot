@@ -1,20 +1,27 @@
 /* Phase 05: lab operations (Today, Requests). Used together with booking.css, whose buttons, messages, panels, badges
    and staff-action styles these pages share. Page-scoped on .rb-ops; presentation only. */
 .rb-ops .avatar { flex: none; border-radius: var(--rb-radius-control); background: var(--rb-surface-active); }
-.rb-ops .avatar-none { color: var(--rb-color-maroon); }
+.rb-ops .tag-warn { display: inline-flex; align-items: center; gap: var(--rb-space-1); margin-left: 0; border-radius: var(--rb-radius-chip); }
+.rb-ops .tag-warn::before { content: ""; flex: none; width: .875rem; height: .875rem; background: currentColor; -webkit-mask: var(--rb-icon-alert) center / contain no-repeat; mask: var(--rb-icon-alert) center / contain no-repeat; }
 
-/* Today: header, day navigation and summary chips. */
+/* Today: header and day navigation. */
 .rb-ops .today-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--rb-space-2) var(--rb-space-4); }
 .rb-ops .today-head > div:first-child { min-width: 0; }
 .rb-ops .today-head h1 { margin: 0 0 var(--rb-space-1); font-size: var(--rb-text-h2); }
 @media (min-width: 40.001rem) { .rb-ops .today-head h1 { font-size: var(--rb-text-title); } }
 .rb-ops .today-head .muted { margin: var(--rb-space-1) 0 0; font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
 .rb-ops .daynav { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); }
+.rb-ops .daynav .btn-ghost { border-style: solid; border-radius: var(--rb-radius-control); }
+.rb-ops .rb-daynav-step { display: inline-flex; align-items: center; justify-content: center; gap: var(--rb-space-1); }
+.rb-ops .rb-daynav-icon { width: 1rem; height: 1rem; flex: none; }
+.rb-ops .rb-daynav-icon--prev { transform: rotate(90deg); }
+.rb-ops .rb-daynav-icon--next { transform: rotate(-90deg); }
 
 /* One booking card (Today). */
-.rb-ops .tcard { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: var(--rb-space-2) var(--rb-space-4); align-items: start; margin: var(--rb-space-2) 0 0; padding: .75rem var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
-.rb-ops .tcard.st-inuse { border-left-color: var(--rb-success-text); }
-.rb-ops .tcard.alert { border-left-color: var(--rb-danger-text); background: color-mix(in srgb, var(--rb-danger-bg) 35%, var(--rb-surface-panel)); }
+/* A booking is a row of a .rb-list (hairline between rows). Only a Late or Overdue booking keeps a red stripe: it needs action. */
+.rb-ops .tcard { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: var(--rb-space-2) var(--rb-space-4); align-items: start; margin: 0; padding: .75rem var(--rb-space-4); border: 0; border-radius: 0; background: var(--rb-surface-panel); color: var(--rb-text-primary); }
+.rb-ops .rb-list > .tcard + .tcard { border-top: var(--rb-border-width) solid var(--rb-border-warm); }
+.rb-ops .tcard.alert { border-left: 4px solid var(--rb-danger-text); background: color-mix(in srgb, var(--rb-danger-bg) 35%, var(--rb-surface-panel)); }
 .rb-ops .tcard.st-completed, .rb-ops .tcard.st-noshow, .rb-ops .tcard.st-cancelled, .rb-ops .tcard.st-rejected { background: var(--rb-surface-canvas); }
 .rb-ops .tcard-time { display: grid; justify-items: start; gap: var(--rb-space-1); font-size: var(--rb-text-small); }
 .rb-ops .tcard-main { min-width: 0; overflow-wrap: anywhere; }
@@ -24,27 +31,32 @@
 .rb-ops .tcard-reason, .rb-ops .tcard-items, .rb-ops .tcard-note { margin-top: var(--rb-space-1); font-size: .8125rem; }
 .rb-ops .tcard-items, .rb-ops .tcard-note { color: var(--rb-text-secondary); }
 .rb-ops .tcard-side { display: grid; justify-items: end; gap: var(--rb-space-2); min-width: 0; max-width: 100%; }
-/* The booking link is a real secondary button (same box as every other outlined action), right-aligned under the status. */
-.rb-ops .tcard-side .tcard-link { justify-self: end; min-width: 8.5rem; }
+/* The booking link is a tertiary text link, right-aligned under the status. */
+.rb-ops .tcard-side .tcard-link { justify-self: end; }
 
 /* Today: the department's classes. */
 .rb-ops details.done-list { margin: 0; padding: 0; border: 0; }
 .rb-ops details.done-list > summary { flex-wrap: wrap; align-items: center; gap: var(--rb-space-1) var(--rb-space-2); }
+.rb-ops details.done-list > summary::before { content: ""; flex: none; width: 1rem; height: 1rem; margin-right: var(--rb-space-1); background: currentColor; -webkit-mask: var(--rb-icon-chevron) center / contain no-repeat; mask: var(--rb-icon-chevron) center / contain no-repeat; transform: rotate(-90deg); }
+.rb-ops details.done-list[open] > summary::before { transform: none; }
+.rb-ops details.done-list > .rb-list { margin-top: var(--rb-space-2); }
 .rb-ops details.done-list > summary .muted { margin: 0; line-height: var(--rb-leading-body); font-weight: var(--rb-weight-regular); font-size: .8125rem; color: var(--rb-text-secondary); }
 .rb-ops .mtable { width: 100%; border-collapse: collapse; margin: var(--rb-space-2) 0; font-size: var(--rb-text-small); }
 .rb-ops .mtable th { padding: var(--rb-space-2) var(--rb-space-2); background: var(--rb-surface-canvas); border-bottom: 1px solid var(--rb-border-warm); font-size: .75rem; font-weight: var(--rb-weight-bold); text-align: left; color: var(--rb-text-secondary); }
 .rb-ops .mtable td { padding: var(--rb-space-2); border-bottom: 1px solid var(--rb-border-warm); vertical-align: middle; }
 .rb-ops .mtable tr.off td { color: var(--rb-text-secondary); }
 .rb-ops .mtable .nowrap { white-space: nowrap; }
-.rb-ops .st { display: inline-flex; align-items: center; gap: var(--rb-space-1); padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-pill); font-size: .75rem; font-weight: var(--rb-weight-bold); }
-.rb-ops .st::before { content: ''; width: .3125rem; height: .3125rem; border-radius: 50%; background: currentColor; }
-.rb-ops .st-ok { background: var(--rb-success-bg); color: var(--rb-success-text); }
-.rb-ops .st-wait, .rb-ops .st-freed { background: var(--rb-neutral-bg); color: var(--rb-neutral-text); }
+/* Class state: a word plus a small icon, one colour per meaning (same as the status chips). */
+.rb-ops .st { display: inline-flex; align-items: center; gap: var(--rb-space-1); padding: .125rem var(--rb-space-2); border-radius: var(--rb-radius-chip); background: var(--rb-neutral-bg); color: var(--rb-neutral-text); font-size: .75rem; font-weight: var(--rb-weight-bold); }
+.rb-ops .st::before { content: ""; flex: none; width: .875rem; height: .875rem; background: currentColor; -webkit-mask: var(--rb-icon-clock) center / contain no-repeat; mask: var(--rb-icon-clock) center / contain no-repeat; }
+.rb-ops .st-ok, .rb-ops .st-freed { background: var(--rb-success-bg); color: var(--rb-success-text); }
+.rb-ops .st-wait { background: var(--rb-warning-bg); color: var(--rb-warning-text); }
+.rb-ops .st-ok::before, .rb-ops .st-freed::before { -webkit-mask-image: var(--rb-icon-check); mask-image: var(--rb-icon-check); }
 .rb-ops .answer-buttons { display: flex; flex-wrap: wrap; gap: var(--rb-space-2); margin: 0; }
 .rb-ops .answer-buttons .btn-mini { min-height: var(--rb-control-height); padding: var(--rb-space-2); border: 1px solid var(--rb-action-secondary-border); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); color: var(--rb-color-maroon); font: inherit; font-size: .8125rem; font-weight: var(--rb-weight-bold); cursor: pointer; }
 .rb-ops .answer-buttons .btn-mini:hover:not(:disabled) { background: var(--rb-surface-active); }
 .rb-ops .answer-buttons .btn-mini:focus-visible { outline: var(--rb-focus-width) solid var(--rb-focus-color); outline-offset: var(--rb-focus-offset); }
-.rb-ops .answer-buttons .btn-mini.on:disabled { border-style: dashed; border-color: var(--rb-color-maroon); background: var(--rb-surface-active); color: var(--rb-color-maroon); cursor: default; }
+.rb-ops .answer-buttons .btn-mini.on:disabled { border-color: var(--rb-color-maroon); background: var(--rb-surface-active); color: var(--rb-color-maroon); cursor: default; }
 
 /* Requests. */
 
@@ -73,23 +85,23 @@
 
 /* Requests: compact, structured cards. Head (title and date, status), a facts grid, one action row, and the reason field
    opening full width underneath. */
-.rb-ops .req { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-2); margin: var(--rb-space-2) 0 0; padding: var(--rb-space-4); border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); min-width: 0; }
+.rb-ops .req { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--rb-space-2); margin: 0; padding: var(--rb-space-4); min-width: 0; }
+.rb-ops .rb-list > .req + .req { border-top: var(--rb-border-width) solid var(--rb-border-warm); }
 .rb-ops .req-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--rb-space-1) var(--rb-space-4); }
 .rb-ops .req-headline { flex: 1 1 14rem; min-width: 0; }
 .rb-ops .req-title { margin: 0; font-size: var(--rb-text-body); font-weight: var(--rb-weight-bold); line-height: var(--rb-leading-heading); overflow-wrap: anywhere; }
 .rb-ops .req-when { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-1) var(--rb-space-2); margin: var(--rb-space-1) 0 0; font-size: var(--rb-text-small); color: var(--rb-text-secondary); }
 .rb-ops .req-when strong { color: var(--rb-text-primary); }
-.rb-ops .req-head .status-badge { flex: none; }
-.rb-ops .req-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--rb-space-2) var(--rb-space-4); margin: 0; padding: var(--rb-space-2) 0 0; border-top: 1px solid var(--rb-border-warm); font-size: var(--rb-text-small); }
+.rb-ops .req-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--rb-space-2) var(--rb-space-4); margin: 0; padding: var(--rb-space-2) 0 0; font-size: var(--rb-text-small); }
 .rb-ops .req-fact { min-width: 0; }
 .rb-ops .req-fact--who { grid-column: span 2; }
 .rb-ops .req-fact--items { grid-column: 1 / -1; order: 5; }
-.rb-ops .req-facts dt { margin: 0 0 .125rem; font-size: var(--rb-text-caption); font-weight: var(--rb-weight-bold); letter-spacing: .04em; text-transform: uppercase; color: var(--rb-text-secondary); }
+.rb-ops .req-facts dt { margin: 0 0 .125rem; font-size: var(--rb-text-small); font-weight: var(--rb-weight-medium); letter-spacing: 0; text-transform: none; color: var(--rb-text-secondary); }
 .rb-ops .req-facts dd { margin: 0; overflow-wrap: anywhere; }
 .rb-ops .req-facts .who-cell { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--rb-space-2); }
-.rb-ops .req-actions { display: flex; flex-direction: row; justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); padding-top: var(--rb-space-2); border-top: 1px solid var(--rb-border-warm); }
+.rb-ops .req-actions { display: flex; flex-direction: row; justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: var(--rb-space-2); padding-top: var(--rb-space-2); }
 .rb-ops .req-actions form { margin: 0; }
-.rb-ops .req-actions :is(.btn-approve, .btn-reject, .btn-ghost) { min-width: 6.5rem; }
+.rb-ops .req-actions :is(.btn-approve, .btn-reject) { min-width: 6.5rem; }
 .rb-ops .req-reject { display: none; gap: var(--rb-space-2); padding-top: var(--rb-space-2); }
 .rb-ops .req-reject.is-open, .rb-ops .req-reject:target { display: grid; }
 .rb-ops .req-reject textarea { display: block; box-sizing: border-box; width: 100%; min-height: 5rem; padding: var(--rb-space-2) .75rem; border: 1px solid var(--rb-border-control); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); font: inherit; font-size: var(--rb-text-small); resize: vertical; }
@@ -105,9 +117,7 @@
 .rb-ops .req-actions .btn-reject[aria-expanded="true"] { background: var(--rb-danger-bg); }
 
 /* Recently decided: one structured record per decision (badge | title, then requester, date and reviewer on one wrapping line). */
-.rb-ops .decided { margin: 0; padding: 0; list-style: none; }
-.rb-ops .decided-row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); align-items: start; gap: var(--rb-space-1) var(--rb-space-4); margin: 0; padding: var(--rb-space-2) 0; border-top: 1px solid var(--rb-border-warm); font-size: var(--rb-text-small); }
-.rb-ops .decided-row:first-child { border-top: 0; }
+.rb-ops .decided-row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); align-items: start; gap: var(--rb-space-1) var(--rb-space-4); margin: 0; padding: var(--rb-space-4); font-size: var(--rb-text-small); }
 .rb-ops .decided-row .status-badge { justify-self: start; margin-top: .125rem; }
 .rb-ops .decided-main { min-width: 0; }
 .rb-ops .decided-title { display: inline-block; max-width: 100%; color: var(--rb-text-primary); font-weight: var(--rb-weight-semibold); text-decoration: none; overflow-wrap: anywhere; }
@@ -127,23 +137,21 @@
 @media (max-width: 40rem) {
   .rb-ops .req-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
   .rb-ops .req-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); }
-  .rb-ops .req-actions :is(.btn-approve, .btn-reject, .btn-ghost) { min-width: 0; padding-inline: var(--rb-space-2); }
+  .rb-ops .req-actions :is(.btn-approve, .btn-reject) { min-width: 0; padding-inline: var(--rb-space-2); }
 }
 
 /* Requests: groups (room requests, equipment-only) and fixed metadata columns. */
 .rb-ops .req-tabs { margin: var(--rb-space-2) 0 var(--rb-space-4); }
 .rb-ops .req-group { margin: 0; min-width: 0; }
 .rb-ops .req-group__hint { margin: 0 0 var(--rb-space-2); font-size: .8125rem; color: var(--rb-text-secondary); }
-.rb-ops .req-group__none { margin: 0; padding: var(--rb-space-6) var(--rb-space-4); border: 1px dashed var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-canvas); font-size: var(--rb-text-small); color: var(--rb-text-secondary); text-align: center; }
+.rb-ops .req-group__none { margin: 0; padding: var(--rb-space-6) var(--rb-space-4); font-size: var(--rb-text-small); color: var(--rb-text-secondary); text-align: center; }
 .rb-ops .req-group__none a { color: var(--rb-color-maroon); font-weight: var(--rb-weight-semibold); }
-.rb-ops .req-group--room .req { border-left-color: var(--rb-color-maroon); }
-.rb-ops .req-group--equipment .req { border-left-color: var(--rb-color-gold); }
 .rb-ops .req-facts { grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); align-items: start; }
 .rb-ops .req-fact--who { grid-column: auto; }
 .rb-ops .req-fact--items { grid-column: 1 / -1; }
 .rb-ops .req-group--room .req-fact--room dd { font-weight: var(--rb-weight-semibold); }
 .rb-ops .req-actions { gap: var(--rb-space-2); }
-.rb-ops .req-actions :is(.btn-approve, .btn-reject, .btn-ghost) { flex: 0 0 auto; width: 7.5rem; min-width: 0; padding-inline: var(--rb-space-2); }
+.rb-ops .req-actions :is(.btn-approve, .btn-reject) { flex: 0 0 auto; width: 7.5rem; min-width: 0; padding-inline: var(--rb-space-2); }
 @media (max-width: 56rem) {
   .rb-ops .req-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rb-ops .req-fact--who { grid-column: 1 / -1; }
@@ -152,24 +160,20 @@
   /* Declared after the 56rem rule so it wins on phones: facts share a row only while each keeps 8rem, so enlarged text stacks them. */
   .rb-ops .req-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
   .rb-ops .req-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); }
-  .rb-ops .req-actions :is(.btn-approve, .btn-reject, .btn-ghost) { width: 100%; }
+  .rb-ops .req-actions :is(.btn-approve, .btn-reject) { width: 100%; }
 }
 
-/* Requests on phones: Approve, Reject and Details stay on one row; Details shrinks to an ⓘ button (its name stays "Details" for screen readers) */
-.rb-ops .req-link-icon { display: none; }
+/* Requests on phones: Approve, Reject and the Details link stay on one row. */
 @media (max-width: 40rem) {
   .rb-ops .req-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
-  .rb-ops .req-actions a.req-link { width: 44px; min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-  .rb-ops .req-link-icon { display: block; }
-  .rb-ops .req-link-word { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .rb-ops .req-actions a.req-link { width: auto; justify-content: center; min-height: 44px; padding-inline: var(--rb-space-2); }
 }
 
 /* Today's classes on phones: every class is its own spaced card with the same layout (time and room, then class and
    status, then the buttons); the list flows with the page. */
 @media (max-width: 40rem) {
-  .rb-ops .class-table tbody { display: grid; gap: var(--rb-space-2); }
-  .rb-ops .class-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "time room" "class class" "status status" "mark mark"; align-items: center; gap: var(--rb-space-1) .75rem; padding: .75rem; border: 1px solid var(--rb-border-warm); border-radius: var(--rb-radius-control); background: var(--rb-surface-panel); }
-  .rb-ops .class-table tr:last-child { border-bottom: 1px solid var(--rb-border-warm); }
+  .rb-ops .class-table tbody { display: grid; gap: 0; }
+  .rb-ops .class-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "time room" "class class" "status status" "mark mark"; align-items: center; gap: var(--rb-space-1) .75rem; padding: .75rem 0; border: 0; border-bottom: 1px solid var(--rb-border-warm); border-radius: 0; background: transparent; }
   .rb-ops .class-table td { margin: 0; text-align: left; }
   .rb-ops .class-table td:nth-child(1) { grid-area: time; }
   .rb-ops .class-table td:nth-child(2) { grid-area: room; margin: 0; text-align: right; }
@@ -185,7 +189,7 @@
 .rb-ops .daynav .rb-daynav-step { min-width: 8.5rem; }
 .rb-ops .tcard { grid-template-columns: 9.5rem minmax(0, 1fr) 12.5rem; }
 .rb-ops .tcard-side .staff-actions { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
-.rb-ops .tcard-side :is(.btn-approve, .btn-noshow, .tcard-link) { width: 100%; min-width: 0; box-sizing: border-box; }
+.rb-ops .tcard-side :is(.btn-approve, .btn-noshow) { width: 100%; min-width: 0; box-sizing: border-box; }
 .rb-ops .tcard-side { justify-items: stretch; }
 .rb-ops .tcard-side .status-badge { justify-self: end; }
 .rb-ops .tcard-side .return > summary { width: 100%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: var(--rb-control-height); }
@@ -197,4 +201,17 @@
   .rb-ops .tcard-side .staff-actions { display: contents; }
   .rb-ops .tcard-side .staff-actions > :is(form:has(.btn-approve), details.return) { grid-column: 1 / -1; }
   .rb-ops .tcard-side .staff-actions:not(:has(.btn-noshow)) ~ .tcard-link { grid-column: 1 / -1; }
+}
+
+/* Today: without panels, an empty section is a heading and one quiet line, so the page stays compact. */
+.rb-ops .rb-section + .rb-section { margin-top: var(--rb-space-2); }
+.rb-ops .rb-section > .rb-section__head { margin-bottom: var(--rb-space-2); }
+.rb-ops .rb-section > .empty { margin: 0; color: var(--rb-text-secondary); }
+
+/* Today's classes on phones: no outline and no lines between classes; space separates them. */
+@media (max-width: 40rem) {
+  .rb-ops .class-table, .rb-ops .class-scroll { border: 0; border-radius: 0; background: transparent; }
+  .rb-ops .class-table tbody { gap: var(--rb-space-6); }
+  .rb-ops .class-table tr { padding: 0; border: 0; }
+  .rb-ops .class-table td { border: 0; }
 }

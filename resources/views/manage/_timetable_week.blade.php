@@ -3,7 +3,7 @@
 @use('App\Support\TimetableRules')
 @use('App\Support\TimeSlots')
 @php $hour = 46; /* pixels per hour */ @endphp
-<h3 class="tt-listhead">{{ $grid['kind'] === 'room' ? $grid['name'] : 'Block '.$grid['name'] }}: the week <span class="count">{{ $grid['count'] }}</span></h3>
+<h3 class="tt-listhead">{{ $grid['kind'] === 'room' ? $grid['name'] : 'Block '.$grid['name'] }}: the week @if ($grid['count']) <span class="count">{{ $grid['count'] }}</span>@endif</h3>
 @if (! $grid['count'])
   <p class="empty">Nothing on the timetable for {{ $grid['name'] }}.</p>
 @else

@@ -16,7 +16,7 @@
   <h1>No-class days</h1>
   @include('manage._tabs')
 
-  <p class="muted">Holidays, breaks and class suspensions in {{ $department->name }}. On these days none of its classes meet: block accounts get no face-to-face or class reminder emails, and the rooms of its classes show as free on Free rooms. Bookings already made stay as they are.</p>
+  <p class="muted">Holidays, breaks and class suspensions in {{ $department->name }}. On these days no class meets: no reminder emails go out and its rooms show as free. Bookings already made stay.</p>
   </header>
 
   <div class="add-row rb-booking__panel">
@@ -73,7 +73,7 @@
   </div>
 
   <div class="rb-booking__panel">
-  <h2>Now and coming up <span class="count">{{ $upcoming->count() }}</span></h2>
+  <h2>Now and coming up @if ($upcoming->count()) <span class="count">{{ $upcoming->count() }}</span>@endif</h2>
   @if ($upcoming->isEmpty())
     <p class="empty">None yet. Classes meet on every day of the semester.</p>
   @else

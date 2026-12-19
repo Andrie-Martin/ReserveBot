@@ -172,7 +172,7 @@ final class FrontendQaRound4Test extends TestCase
         $html = $this->as($this->staff)->get('/today')->assertOk()->getContent();
         $this->assertStringNotContainsString('class="done-list class-list"', $html, 'no accordion');
         $this->assertStringNotContainsString('<summary>Classes', $html);
-        $this->assertMatchesRegularExpression('/<h2 class="class-list__head">Classes <span class="count">20<\/span>/', $html);
+        $this->assertMatchesRegularExpression('/<h2[^>]*class-list__head[^>]*>Classes<\/h2><\/div>\s*<p class="rb-summary">20 classes/', $html);
         $this->assertSame(15, substr_count($html, 'class="mtable class-table"') ? preg_match_all('/<tr[^>]*>\s*<td class="nowrap">/', $html) : 0, '15 rows on page one');
         $this->assertStringContainsString('Showing 1–15 of 20 classes', $html);
         $this->assertStringContainsString('classes_page=2', $html);
@@ -277,17 +277,13 @@ final class FrontendQaRound4Test extends TestCase
 
     // ---- 7: email notice ------------------------------------------------------------------------------------------
 
-    public function test_the_mail_notice_says_messages_are_only_logged_and_goes_away_with_a_real_mailer(): void
+    public function test_the_accounts_page_shows_no_mail_setup_banner(): void
     {
-        config(['mail.default' => 'log']);
-        $html = $this->as($this->admin)->get('/accounts')->assertOk()->getContent();
-        $this->assertStringContainsString('This site isn’t delivering email.', $html);
-        $this->assertStringContainsString('only written to a log file', $html);
-        $this->assertStringNotContainsString('Emails aren’t sent yet', $html);
-
-        config(['mail.default' => 'smtp']);
-        $html = $this->as($this->admin)->get('/accounts')->assertOk()->getContent();
-        $this->assertStringNotContainsString('isn’t delivering email', $html);
+        foreach (['log', 'smtp'] as $mailer) {
+            config(['mail.default' => $mailer]);
+            $html = $this->as($this->admin)->get('/accounts')->assertOk()->getContent();
+            $this->assertStringNotContainsString('isn’t delivering email', $html);
+        }
     }
 
     // ---- 8: accounts columns --------------------------------------------------------------------------------------

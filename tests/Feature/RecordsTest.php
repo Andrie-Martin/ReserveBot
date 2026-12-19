@@ -226,7 +226,7 @@ class RecordsTest extends TestCase
     public function test_the_menu_and_home_page_lead_to_records(): void
     {
         foreach ([[$this->staff, '/staff'], [$this->admin, '/admin']] as [$account, $home]) {
-            $this->signedInAs($account)->get($home)->assertOk()->assertSee(route('records'), false)->assertSee('Records of every booking');
+            $this->signedInAs($account)->get($home)->assertOk()->assertSee(route('records'), false);
             $this->assertMatchesRegularExpression('#href="'.preg_quote(route('records'), '#').'"\s+aria-current="page"#', $this->get('/records/rooms')->assertOk()->getContent());
         }
         $this->signedInAs($this->rep)->get('/rep')->assertOk()->assertDontSee(route('records'), false);

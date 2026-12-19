@@ -108,7 +108,7 @@ const ok = (name) => { passed++; console.log('  PASS', name); };
     const tabs = await page.evaluate(() => [...document.querySelectorAll('.req-tabs a')].map((a) => ({ id: a.id, count: +a.querySelector('.count').textContent, current: a.getAttribute('aria-current') })));
     assert.deepEqual(tabs.map((t) => t.id), ['req-tab-room', 'req-tab-equipment']);
     assert.equal(tabs[0].current, 'page', 'Room requests is the default');
-    const total = await page.evaluate(() => +document.querySelector('.rb-booking__panel h2 .count').textContent);
+    const total = await page.evaluate(() => +document.querySelector('.rb-section__count').textContent);
     assert.equal(tabs[0].count + tabs[1].count, total, 'tab counts add up to the Waiting total');
     assert.equal(await page.locator('.req').count(), tabs[0].count, 'room tab lists exactly its counted cards');
     await page.goto(base + '/requests?tab=equipment');
@@ -185,8 +185,8 @@ const ok = (name) => { passed++; console.log('  PASS', name); };
     assert.ok(bg.every((c) => c === 'rgb(255, 255, 255)'));
     ok('booking rules and semester Save buttons are inside matching white cards');
     await page.goto(base + '/staff');
-    assert.equal(await page.locator('.rb-dashboard__stats .rb-stat-card').count(), 3, 'three statistic cards');
-    ok('lab staff dashboard shows three statistic cards');
+    assert.equal(await page.locator('.rb-dashboard .rb-summary').count(), 1, 'one summary line');
+    ok('lab staff dashboard shows one summary line');
     await context.close();
   }
   {

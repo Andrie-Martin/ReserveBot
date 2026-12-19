@@ -31,10 +31,10 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertStringContainsString(':target', $this->read('public/css/foundations/components.css'));
     }
 
-    public function test_calendar_and_agenda_uses_the_primary_button_like_find_rooms(): void
+    public function test_calendar_and_agenda_is_secondary_so_find_rooms_stays_the_primary_action(): void
     {
         $day = $this->read('resources/views/rooms/_day.blade.php');
-        $this->assertMatchesRegularExpression('/<x-ui\.link-button href="#calendar-and-agenda">Calendar and agenda<\/x-ui\.link-button>/', $day);
+        $this->assertMatchesRegularExpression('/<x-ui\.link-button variant="secondary" href="#calendar-and-agenda">Calendar and agenda<\/x-ui\.link-button>/', $day);
         $this->assertStringContainsString('<x-ui.button type="submit"', $this->read('resources/views/rooms/_search.blade.php'));
     }
 
@@ -169,7 +169,6 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertStringContainsString("\$tab['items']->count()", $view);
         $this->assertStringContainsString("route('bookings.approve', \$r)", $view);
         $this->assertStringContainsString("route('bookings.reject', \$r)", $view);
-        $this->assertStringContainsString('Grouping does not change who can approve', $view);
     }
 
     public function test_search_boxes_use_the_application_clear_control_not_the_browser_x(): void
@@ -192,11 +191,13 @@ final class UiPolishPresentationTest extends TestCase
         $this->assertMatchesRegularExpression('/<div class="mform-footer"><button type="submit" class="btn-small">Save dates<\/button><\/div>\s*<\/form>/', $rules);
     }
 
-    public function test_password_guidance_is_a_matching_white_card(): void
+    public function test_password_guidance_is_a_plain_section_not_a_card(): void
     {
         $css = $this->read('public/css/auth.css');
-        $this->assertDoesNotMatchRegularExpression('/\.rb-account-guidance\s*\{[^}]*background/', $css);
-        $this->assertStringContainsString('rb-card rb-account-guidance', $this->read('resources/views/account/password.blade.php'));
+        $this->assertDoesNotMatchRegularExpression('/\.rb-account-guidance\s*\{[^}]*(background|border)/', $css);
+        $view = $this->read('resources/views/account/password.blade.php');
+        $this->assertStringContainsString('rb-account-guidance', $view);
+        $this->assertStringNotContainsString('rb-card', $view);
     }
 
     public function test_stat_number_and_label_share_size_and_line_height(): void

@@ -1,6 +1,6 @@
 @props(['id', 'title', 'sub' => null, 'closeTo' => '#'])
 {{-- A right-hand drawer on wide screens, a full-screen panel on phones. Native <dialog> gives Escape, focus containment and
-     focus return; the ✕ link closes it without script as well (the panel opens by :target when script is unavailable). --}}
+     focus return; the close link closes it without script as well (the panel opens by :target when script is unavailable). --}}
 <dialog id="{{ $id }}" {{ $attributes->class(['rb-drawer']) }} aria-labelledby="{{ $id }}-title">
   <div class="rb-drawer__head">
     <div>

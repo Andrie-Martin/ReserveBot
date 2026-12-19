@@ -12,7 +12,7 @@
     <section class="rb-availability__calendar-events" aria-labelledby="events-selected-title">
       <header class="rb-availability__events-head">
         <h3 id="events-selected-title">{{ $selectedDay['date']->format('l, F j') }}</h3>
-        <p class="rb-availability__events-count">{{ $count }} {{ $count === 1 ? 'event' : 'events' }}</p>
+        @if ($count)<p class="rb-availability__events-count">{{ $count }} {{ $count === 1 ? 'event' : 'events' }}</p>@endif
       </header>
       @if ($count)
         @include('rooms._calendar-events', ['items' => $items])

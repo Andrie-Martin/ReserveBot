@@ -9,11 +9,11 @@
          open day). Where there is nothing to go to, the arrow is left out instead of shown as a dead control. --}}
     <div class="rb-availability__cal-nav" role="group" aria-label="Change month">
       @if ($calendar['prevUrl'])
-        <x-ui.link-button variant="secondary" class="rb-availability__cal-arrow" :href="$calendar['prevUrl']" :aria-label="'Previous month, '.($calendar['prevTitle'] ?? 'earlier')" :title="'Previous month, '.($calendar['prevTitle'] ?? 'earlier')"><span aria-hidden="true">‹</span></x-ui.link-button>
+        <x-ui.link-button variant="secondary" class="rb-availability__cal-arrow" :href="$calendar['prevUrl']" :aria-label="'Previous month, '.($calendar['prevTitle'] ?? 'earlier')" :title="'Previous month, '.($calendar['prevTitle'] ?? 'earlier')"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm rb-availability__chev--prev" /></x-ui.link-button>
       @endif
       <x-ui.link-button variant="secondary" class="rb-availability__btn-ghost" :href="$todayUrl" aria-label="Go to today">Today</x-ui.link-button>
       @if ($calendar['nextUrl'])
-        <x-ui.link-button variant="secondary" class="rb-availability__cal-arrow" :href="$calendar['nextUrl']" :aria-label="'Next month, '.($calendar['nextTitle'] ?? 'later')" :title="'Next month, '.($calendar['nextTitle'] ?? 'later')"><span aria-hidden="true">›</span></x-ui.link-button>
+        <x-ui.link-button variant="secondary" class="rb-availability__cal-arrow" :href="$calendar['nextUrl']" :aria-label="'Next month, '.($calendar['nextTitle'] ?? 'later')" :title="'Next month, '.($calendar['nextTitle'] ?? 'later')"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm rb-availability__chev--next" /></x-ui.link-button>
       @endif
     </div>
   </div>
@@ -45,7 +45,7 @@
     @else
       <li><span class="rb-availability__sw rb-availability__sw-class"></span>Your block’s class</li>
       <li><span class="rb-availability__sw rb-availability__sw-booking"></span>Your booking</li>
-      <li><span class="rb-availability__ok">✓</span>Booked for the class</li>
+      <li><span class="rb-availability__ok"><x-ui.icon name="check" class="rb-icon rb-icon--sm" /></span>Booked for the class</li>
     @endif
     <li><span class="rb-availability__sw rb-availability__sw-pending"></span>Waiting for approval</li>
     <li><span class="rb-availability__sw rb-availability__sw-off"></span>Can’t pick (past, closed or too far ahead)</li>

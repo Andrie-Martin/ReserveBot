@@ -124,7 +124,7 @@
 
     <div class="when-summary">
       <div>
-        <p class="eyebrow">When</p>
+        <p class="sr-only">When</p>
         <p class="when-main"><span>{{ $when['day']->format('l, F j') }}</span><span class="sep"> · </span><span>{{ TimeSlots::span($when['from'], $when['to']) }}</span></p>
         @if ($session)
           <p class="when-sub">{{ trim(($session['class']->course?->code ?? 'Class').' '.($session['class']->course?->title ?? '')) }} · {{ $user->section?->name }}</p>

@@ -11,8 +11,7 @@
   @include('account._hero', ['description' => 'Any other device logged in to your account is logged out when you change it.'])
   @include('account._tabs')
   <div class="rb-account-password-layout">
-  <x-ui.card class="rb-stack rb-account-password-card">
-    <h2 class="rb-heading rb-heading--h2">Change your password</h2>
+  <x-ui.section title="Change your password" id="password-form-heading" class="rb-account-password-card">
     <form method="post" action="{{ route('password.change') }}" class="rb-stack rb-account-password">
       @csrf
       @method('PUT')
@@ -29,16 +28,15 @@
       <div class="rb-account-actions"><x-ui.button type="submit">Change password</x-ui.button></div>
     </form>
     <p class="rb-description rb-account-fineprint">Forgot your current password? Log out and use “Forgot your password?”, or ask your admin.</p>
-  </x-ui.card>
-  <aside class="rb-card rb-account-guidance" aria-labelledby="password-guidance-title">
-    <h2 class="rb-heading rb-heading--h2" id="password-guidance-title">Choosing a password</h2>
+  </x-ui.section>
+  <x-ui.section title="Choosing a password" id="password-guidance-title" class="rb-account-guidance">
     <ul class="rb-account-guidance__list">
       <li>Use <strong>at least 8 characters</strong> (up to 64), with letters and numbers.</li>
       <li>It must be <strong>different from your current password</strong>.</li>
       <li>A phrase you can remember is easier than a short, complicated word.</li>
       <li>Do not reuse a password from another site, and do not share it. Your admin never needs it.</li>
     </ul>
-  </aside>
+  </x-ui.section>
   </div>
 </section>
 @endsection

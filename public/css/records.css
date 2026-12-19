@@ -25,14 +25,22 @@
 .rb-records .records-sub { display: block; margin-top: .125rem; font-size: .8125rem; color: var(--rb-text-secondary); }
 .rb-records .records-when, .rb-records .records-id { white-space: nowrap; }
 .rb-records .records-when .records-date { font-weight: var(--rb-weight-semibold); }
-.rb-records .records-kind { display: inline-block; margin: 0 var(--rb-space-1) var(--rb-space-1) 0; padding: .0625rem var(--rb-space-2); border-radius: 999px; background: var(--rb-neutral-bg); color: var(--rb-neutral-text); font-size: var(--rb-text-caption); font-weight: var(--rb-weight-semibold); white-space: nowrap; }
+.rb-records .records-kind { display: inline-block; margin: 0 var(--rb-space-1) var(--rb-space-1) 0; padding: .0625rem var(--rb-space-2); border-radius: var(--rb-radius-chip); background: var(--rb-neutral-bg); color: var(--rb-neutral-text); font-size: var(--rb-text-caption); font-weight: var(--rb-weight-semibold); white-space: nowrap; }
 .rb-records .records-kind--confirmed, .rb-records .records-kind--completed { background: var(--rb-success-bg); color: var(--rb-success-text); }
 .rb-records .records-kind--rejected, .rb-records .records-kind--cancelled, .rb-records .records-kind--noshow { background: var(--rb-danger-bg); color: var(--rb-danger-text); }
 .rb-records .records-kind--booked, .rb-records .records-kind--inuse, .rb-records .records-kind--moved, .rb-records .records-kind--items { background: var(--rb-surface-active); color: var(--rb-color-maroon); }
+/* A kind that is a status carries its icon as well as its word. */
+.rb-records .records-kind--confirmed::before, .rb-records .records-kind--completed::before, .rb-records .records-kind--rejected::before, .rb-records .records-kind--cancelled::before, .rb-records .records-kind--noshow::before { content: ""; display: inline-block; width: .875rem; height: .875rem; margin-right: var(--rb-space-1); vertical-align: -.15em; background: currentColor; -webkit-mask: var(--rb-icon-check) center / contain no-repeat; mask: var(--rb-icon-check) center / contain no-repeat; }
+.rb-records .records-kind--rejected::before, .rb-records .records-kind--cancelled::before { -webkit-mask-image: var(--rb-icon-x); mask-image: var(--rb-icon-x); }
+.rb-records .records-kind--noshow::before { -webkit-mask-image: var(--rb-icon-alert); mask-image: var(--rb-icon-alert); }
 .rb-records .records-text { display: block; }
-.rb-records .records-why { display: block; margin-top: .125rem; font-style: italic; color: var(--rb-text-secondary); }
+.rb-records .records-why { display: block; margin-top: .125rem; color: var(--rb-text-secondary); }
+.rb-records .records-table th { font-size: var(--rb-text-small); font-weight: var(--rb-weight-semibold); letter-spacing: 0; text-transform: none; }
 .rb-records .records-item .tag-soft { margin-left: var(--rb-space-1); }
 .rb-records .records-status .status-badge { white-space: nowrap; }
+/* A disclosure arrow is a drawn chevron, not a glyph. */
+.rb-records details > summary::before { content: ""; width: 1rem; height: 1rem; background: currentColor; -webkit-mask: var(--rb-icon-chevron) center / contain no-repeat; mask: var(--rb-icon-chevron) center / contain no-repeat; transform: rotate(-90deg); }
+.rb-records details[open] > summary::before { transform: none; }
 
 /* Wide tables become one card per row when their panel is narrow (phones, or large text): each cell on its own line with
    its column name in front, the first cell (the date or booking number) as the card's title. The table markup is kept. */
