@@ -105,7 +105,7 @@ class AccountsController extends Controller
                 ->with('problem', 'The welcome email to '.$account->email.' couldn’t be sent (see README, Email). After they log in, they can send the link again from My account.');
         }
 
-        return redirect()->route('accounts.index')->with('status', $message.' We emailed '.$account->email.' a link to connect their email.');
+        return redirect()->route('accounts.index')->with('status', $message.EmailSetup::sentNote($account->email, 'their email'));
     }
 
     public function edit(Request $request, User $account): View
@@ -163,7 +163,7 @@ class AccountsController extends Controller
         $problem = null;
         if ($emailChanged) {
             if ($account->sendConnectEmail()) {
-                $message .= ' We emailed '.$account->email.' a link to connect it.';
+                $message .= EmailSetup::sentNote($account->email, 'it');
             } else {
                 $problem = 'The email to '.$account->email.' couldn’t be sent (see README, Email). They can send the link again from My account.';
             }

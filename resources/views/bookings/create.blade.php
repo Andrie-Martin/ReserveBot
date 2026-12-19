@@ -13,7 +13,6 @@
 @section('content')
 <section class="card book-card rb-booking rb-ui">
   <header class="rb-booking__intro">
-    <p class="rb-booking__kicker">{{ $user->roleLabel() }}</p>
     <h1>Book a room or equipment</h1>
     <p class="muted">{{ $user->department->name }}@if ($user->section) · {{ $user->section->name }}@endif</p>
   </header>
@@ -112,7 +111,7 @@
         <p class="hint">{{ BookingRules::duration($rules->minMinutes) }} to {{ BookingRules::duration($rules->maxMinutes) }} long, starting at least {{ BookingRules::duration($rules->noticeMinutes) }} from now. Not sure which rooms are free? <a href="{{ route('rooms') }}">Check the Free rooms page</a>.</p>
       </div>
 
-      <button type="submit" class="btn-next">Next: what you need →</button>
+      <button type="submit" class="btn-next">Next: what you need</button>
     </form>
   @else
     {{-- ============ Step 2: what you need ============ --}}
@@ -125,7 +124,7 @@
 
     <div class="when-summary">
       <div>
-        <p class="eyebrow">When</p>
+        <p class="sr-only">When</p>
         <p class="when-main"><span>{{ $when['day']->format('l, F j') }}</span><span class="sep"> · </span><span>{{ TimeSlots::span($when['from'], $when['to']) }}</span></p>
         @if ($session)
           <p class="when-sub">{{ trim(($session['class']->course?->code ?? 'Class').' '.($session['class']->course?->title ?? '')) }} · {{ $user->section?->name }}</p>
@@ -147,7 +146,7 @@
       </div>
     @endif
 
-    <form method="post" action="{{ route('book.store') }}" class="book-form step2">
+    <form method="post" action="{{ route('book.store') }}" class="book-form step2" data-rb-once>
       @csrf
       @foreach ($when['params'] as $name => $value)
         <input type="hidden" name="{{ $name }}" value="{{ $value }}">
@@ -199,9 +198,9 @@
             </div>
           @endif
           @if ($busyRooms->isNotEmpty())
-            {{-- Always visible: information only, so no radio and no way to pick one of these. --}}
-            <section class="unavail" aria-labelledby="unavail-title">
-              <h3 class="unavail__title" id="unavail-title">Unavailable rooms <span class="count">{{ $busyRooms->count() }}</span></h3>
+            {{-- Closed by default: information only, so no radio and no way to pick one of these. --}}
+            <details class="unavail">
+              <summary class="unavail__title">Unavailable rooms <span class="count">{{ $busyRooms->count() }}</span></summary>
               <p class="unavail__hint">These rooms are occupied or restricted during your selected time. Rooms are shared, so other departments’ bookings count too.</p>
               <ul class="unavail__list">
                 @foreach ($busyRooms as $row)
@@ -212,7 +211,7 @@
                   </li>
                 @endforeach
               </ul>
-            </section>
+            </details>
           @endif
         @endif
       </section>
@@ -290,7 +289,7 @@
       </section>
 
       @if ($rules->needsApproval)
-        <p class="notice">Your booking will wait for approval from lab staff or an admin. You’ll see its status on the Free rooms page.</p>
+        <p class="notice">Your booking will wait for approval from lab staff or an admin. You’ll see its status on the booking page and in My bookings.</p>
       @endif
       <button type="submit" class="btn-next">Send booking</button>
     </form>

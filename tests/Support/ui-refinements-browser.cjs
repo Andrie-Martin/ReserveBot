@@ -96,7 +96,7 @@ const ok = (name) => { passed++; console.log('  PASS', name); };
     await page.goto(base + '/requests');
     const read = () => page.evaluate(() => ({
       tabs: [...document.querySelectorAll('.req-tabs a')].map((a) => ({ id: a.id, count: +a.querySelector('.count').textContent, current: a.getAttribute('aria-current'), href: a.getAttribute('href') })),
-      cards: [...document.querySelectorAll('.req')].map((c) => c.id), total: +document.querySelector('.rb-booking__panel h2 .count').textContent,
+      cards: [...document.querySelectorAll('.req')].map((c) => c.id), total: +document.querySelector('.rb-section__count').textContent,
       needs: [...document.querySelectorAll('.req')].map((c) => c.textContent.includes('Equipment only')),
       starts: [...document.querySelectorAll('.req-when strong')].map((e) => e.textContent), decided: !!document.querySelector('.decided'),
     }));
@@ -293,36 +293,17 @@ const ok = (name) => { passed++; console.log('  PASS', name); };
     await nojs.context.close();
   }
 
-  console.log('F. Staff and admin dashboard statistics');
+  console.log('F. Staff and admin dashboard summary');
   for (const role of ['staff', 'admin']) {
     const { context, page } = await login(role);
     await page.goto(base + (role === 'staff' ? '/staff' : '/admin'));
-    const cards = await page.evaluate(() => [...document.querySelectorAll('.rb-dashboard__stats .rb-stat-card')].map((c) => { const r = c.getBoundingClientRect(); return { label: c.querySelector('dt').textContent.trim(), value: c.querySelector('dd').textContent.trim(), note: c.querySelector('.rb-stat-card__note').textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top) }; }));
-    assert.equal(cards.length, 3);
-    assert.deepEqual(cards.map((c) => c.label), ['Requests waiting for approval', 'Bookings approved or in use today', 'Equipment units in use']);
-    assert.ok(cards.every((c) => /^\d+$/.test(c.value)));
-    assert.ok(cards.every((c) => c.w === cards[0].w && c.h === cards[0].h && c.top === cards[0].top), `${role}: equal-size cards in one row`);
-    const geometry = await page.evaluate(() => { const row = document.querySelector('.rb-dashboard__stats').getBoundingClientRect(), banner = document.querySelector('.rb-dashboard__banner').getBoundingClientRect(), shortcuts = document.querySelector('.rb-dashboard__shortcuts').getBoundingClientRect(); return { rowW: row.width, bannerW: banner.width, gapAbove: row.top - banner.bottom, gapBelow: shortcuts.top - row.bottom }; });
-    assert.ok(Math.abs(geometry.rowW - geometry.bannerW) < 1.5, 'statistics row spans the banner width');
-    assert.ok(geometry.gapAbove <= 20 && geometry.gapBelow <= 20, 'tight, even spacing between banner, statistics and shortcuts');
-    assert.ok(await page.locator('.rb-dashboard__banner').isVisible() && await page.locator('.rb-dashboard__shortcuts h2:has-text("Ready to use")').isVisible());
-    ok(`${role}: three equal full-width cards (${cards.map((c) => c.value).join(' / ')}), banner and Ready to use intact`);
-    await snap(page, `dashboard-${role}-desktop`);
-    // 2 columns then 1
-    await page.setViewportSize({ width: 800, height: 900 });
-    const two = await page.evaluate(() => [...document.querySelectorAll('.rb-dashboard__stats .rb-stat-card')].map((c) => Math.round(c.getBoundingClientRect().top)));
-    assert.ok(two[0] === two[1] && two[2] > two[0], `${role}: two columns at 800px`);
+    assert.equal(await page.locator('.rb-dashboard .rb-summary').count(), 1, 'one summary line, no statistic cards');
+    assert.equal(await page.locator('.rb-dashboard__shortcuts').count(), 0, 'no Shortcuts card: the sidebar has every link');
     for (const [name, [w, h]] of Object.entries({ phone: sizes.phone, narrow: sizes.narrow })) {
       await page.setViewportSize({ width: w, height: h });
-      const one = await page.evaluate(() => [...document.querySelectorAll('.rb-dashboard__stats .rb-stat-card')].map((c) => { const r = c.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width) }; }));
-      assert.ok(one[1].top > one[0].top && one[2].top > one[1].top && one.every((c) => c.left === one[0].left && c.w === one[0].w), `${name}: one column`);
       assert.equal(await overflow(page), 0, `${name}: no horizontal overflow`);
-      await zoom(page, 200);
-      assert.equal(await overflow(page), 0, `${name} at 200%: no horizontal overflow`);
-      await snap(page, `dashboard-${role}-${name}`);
-      await page.reload();
     }
-    ok(`${role}: two columns at 800px, one column at 390 and 320, no overflow, including 200% text`);
+    ok(`${role}: one summary line, no horizontal overflow at 390 and 320`);
     await context.close();
   }
   {

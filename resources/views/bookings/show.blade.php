@@ -26,11 +26,15 @@
   <div class="rb-booking__panel booking-summary">
   <div class="booking-head">
     <div>
-      <p class="eyebrow">Booking #{{ $reservation->id }} · {{ $reservation->needLabel() }}</p>
       <h1>{{ $reservation->purpose }}</h1>
+      <p class="booking-meta">Booking #{{ $reservation->id }} · {{ $reservation->needLabel() }}</p>
     </div>
     <span class="status-badge st-{{ strtolower($reservation->status) }}">{{ $reservation->statusLabel() }}</span>
   </div>
+
+  @if ($reservation->room && ! $reservation->room->is_active && in_array($reservation->status, ['Pending', 'Confirmed'], true) && $end->isFuture())
+    <x-ui.alert tone="warning" role="status">{{ $isStaff ? 'This room is turned off. Move the booking to another room or cancel it.' : 'This room was turned off. Lab staff will move or cancel this booking.' }}</x-ui.alert>
+  @endif
 
   <dl class="bfacts">
     <div class="bfact bfact--when">
@@ -284,14 +288,14 @@
 
   <p class="actions rb-links">
     @if ($start->toDateString() >= today()->toDateString())
-      <a class="btn-ghost" href="{{ route('rooms', ['date' => $start->toDateString()]) }}#day">See that day on Free rooms</a>
+      <a class="rb-link" href="{{ route('rooms', ['date' => $start->toDateString()]) }}#day">See that day on Free rooms</a>
     @endif
     @if (auth()->user()->role === 'rep')
-      <a class="btn-ghost" href="{{ route('bookings.mine') }}">All my bookings</a>
-      <a class="btn-ghost" href="{{ route('book') }}">Make another booking</a>
+      <a class="rb-link" href="{{ route('bookings.mine') }}">All my bookings</a>
+      <a class="rb-link" href="{{ route('book') }}">Make another booking</a>
     @else
-      <a class="btn-ghost" href="{{ route('today', ['date' => $start->toDateString()]) }}">That day’s schedule</a>
-      <a class="btn-ghost" href="{{ route('requests') }}">All requests</a>
+      <a class="rb-link" href="{{ route('today', ['date' => $start->toDateString()]) }}">That day’s schedule</a>
+      <a class="rb-link" href="{{ route('requests') }}">All requests</a>
     @endif
   </p>
 </section>

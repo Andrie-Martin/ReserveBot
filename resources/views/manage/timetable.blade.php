@@ -13,20 +13,19 @@
 @php $inUse = $counts['classes'] + $counts['blocked']; @endphp
 <section class="card manage-card rb-booking rb-manage rb-tt rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Manage timetable</h1>
   @include('manage._tabs')
   @if (session('problem'))
     <p class="error" role="alert">{{ session('problem') }}</p>
   @endif
 
-  <p class="muted">{{ $department->name }}’s timetable: the classes and blocked times that hold rooms each week. When a new semester starts, or classes move, make a new timetable here. It replaces this one as soon as you save it, and this one is kept as a backup.</p>
+  <p class="muted">{{ $department->name }}’s weekly classes and blocked times. A new timetable replaces this one as soon as you save it; this one is kept as a backup.</p>
   </header>
 
   {{-- The timetable in use --}}
   <div class="tt-now">
     <div>
-      <p class="eyebrow">In use now</p>
+      <h2 class="tt-label">In use now</h2>
       @if ($inUse)
         <p class="tt-now-term">{{ $term?->name }}</p>
         @if ($term)
@@ -49,7 +48,7 @@
   {{-- Bookings kept when the timetable changed that overlap one of its classes --}}
   @if ($clashes)
     <div class="tt-attention" id="clashes">
-      <h2>{{ count($clashes) }} upcoming {{ Str::plural('booking', count($clashes)) }} {{ count($clashes) === 1 ? 'overlaps' : 'overlap' }} the timetable</h2>
+      <h2><x-ui.icon name="alert" class="rb-icon" />{{ count($clashes) }} upcoming {{ Str::plural('booking', count($clashes)) }} {{ count($clashes) === 1 ? 'overlaps' : 'overlap' }} the timetable</h2>
       <p>{{ count($clashes) === 1 ? 'It holds a room' : 'They hold rooms' }} while the timetable has a class there. That happens when the timetable changes after a booking is made. Open {{ count($clashes) === 1 ? 'it' : 'each one' }} to move it to another room or time, or to cancel it.</p>
       @include('manage._timetable_clashes', ['clashes' => $clashes])
     </div>
@@ -58,7 +57,7 @@
   {{-- The new timetable in progress --}}
   @if ($draft)
     <div class="tt-draft">
-      <p class="eyebrow">New timetable in progress <span class="tt-tag">not in use yet</span></p>
+      <h2 class="tt-label">New timetable in progress <span class="tt-tag">not in use yet</span></h2>
       <p class="tt-draft-title">{{ $draft->sourceLabel() }}</p>
       <p class="tt-draft-facts">
         {{ count($draft->rows) }} {{ Str::plural('row', count($draft->rows)) }}@if ($draft->term_name) · for {{ $draft->term_name }}@endif
@@ -66,7 +65,7 @@
       </p>
       <p class="hint">Started by {{ $draft->starter?->name ?? 'someone' }}, {{ $draft->created_at->format('M j, g:i A') }}@if ($draft->updated_at->gt($draft->created_at)) · last change by {{ $draft->updater?->name ?? 'someone' }}, {{ $draft->updated_at->format('M j, g:i A') }}@endif</p>
       <div class="tt-buttons">
-        <a class="btn-main" href="{{ route('manage.timetable.check') }}">Check and replace →</a>
+        <a class="btn-main" href="{{ route('manage.timetable.check') }}">Check and replace</a>
         <a class="btn-ghost" href="{{ route('manage.timetable.draft') }}">Change it on the site</a>
         <a class="btn-ghost" href="{{ route('manage.timetable.draft.download') }}">Download it</a>
       </div>
@@ -85,35 +84,37 @@
   {{-- Two ways to make a new one --}}
   <div class="rb-booking__panel">
   <h2>{{ $draft ? 'Or start over' : 'Make a new timetable' }}</h2>
+  <p class="muted tt-ways-intro">Pick one of the two ways. Nothing changes for anyone until you check the new timetable and press Replace.</p>
   <div class="tt-ways">
     <section class="tt-way">
-      <h3><span class="tt-num">1</span> Upload an Excel file</h3>
+      <h3><span class="tt-way__num" aria-hidden="true">1</span> Upload an Excel file</h3>
+      <p>Best for many changes: edit every class in a spreadsheet.</p>
       <ol class="tt-steps">
         <li><a href="{{ route('manage.timetable.download') }}">Download the template</a>: the timetable in use as {{ $canXlsx ? 'an Excel file' : 'a CSV file' }}, one row per class.</li>
         <li>Change it in Excel or Google Sheets: add, change or delete rows. Keep row 1 (the column names).</li>
         <li>Upload it here. Nothing changes until you check it and press Replace.</li>
       </ol>
-      <form method="post" action="{{ route('manage.timetable.upload') }}" enctype="multipart/form-data" class="mform tt-upload">
+      <form method="post" action="{{ route('manage.timetable.upload') }}" enctype="multipart/form-data" class="mform tt-upload tt-way__action">
         @csrf
         @php $uploadBag = $errors->getBag('upload'); @endphp
         @if ($uploadBag->any())<div id="upload-errors" tabindex="-1">@include('manage._errors', ['bag' => $uploadBag])</div>@endif
         <label for="tt-file" class="field-label">Excel or CSV file</label>
         <input id="tt-file" name="file" type="file" @if ($uploadBag->any()) aria-invalid="true" aria-describedby="upload-errors" autofocus @endif required accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
-        <button type="submit" class="btn-small">Upload and check</button>
+        <button type="submit" @class(['btn-small', 'btn-outline' => $draft])>Upload and check</button>
         @if ($draft)
           <p class="hint">It takes the place of the new timetable in progress.</p>
         @endif
       </form>
     </section>
     <section class="tt-way">
-      <h3><span class="tt-num">2</span> Change it on the site</h3>
-      <p>Start from a copy of the timetable in use. Add, change or delete classes day by day, and see each room’s week.</p>
+      <h3><span class="tt-way__num" aria-hidden="true">2</span> Change it on the site</h3>
+      <p>Best for a few changes: start from a copy of the timetable in use, then add, change or delete classes day by day and see each room’s week.</p>
       @if ($draft)
-        <a class="btn-ghost" href="{{ route('manage.timetable.draft') }}">Continue the one in progress</a>
+        <a class="btn-ghost tt-way__action" href="{{ route('manage.timetable.draft') }}">Continue the one in progress</a>
       @else
-        <form method="post" action="{{ route('manage.timetable.start') }}">
+        <form method="post" action="{{ route('manage.timetable.start') }}" class="tt-way__action">
           @csrf
-          <button type="submit" class="btn-small">Start from the timetable in use</button>
+          <button type="submit" class="btn-small btn-outline">Start from the timetable in use</button>
         </form>
       @endif
     </section>
@@ -126,9 +127,9 @@
   {{-- Backups --}}
   <div class="rb-booking__panel">
   <h2 id="backups">Backups</h2>
-  <p class="muted">Each time the timetable is replaced, the one it replaced is saved here. Bringing one back works like a new timetable: you see what changes first, and the timetable in use is saved as a backup too.</p>
+  <p class="muted">Each replaced timetable is saved here. Bringing one back shows what changes first, and the timetable in use is saved as a backup too.</p>
   @if ($backups->isEmpty())
-    <p class="empty">None yet. The first one is saved when the timetable is first replaced.</p>
+    <p class="empty">No backups yet. One is saved the first time the timetable is replaced.</p>
   @else
     <ul class="tt-backups">
       @foreach ($backups as $backup)
@@ -146,7 +147,7 @@
                 <form method="post" action="{{ route('manage.timetable.backups.restore', $backup) }}">
                   @csrf
                   <p class="hint">It takes the place of the new timetable in progress. You’ll check it before anything changes.</p>
-                  <button type="submit" class="btn-small">Check this backup</button>
+                  <button type="submit" class="btn-small btn-outline">Check this backup</button>
                 </form>
               </details>
             @else

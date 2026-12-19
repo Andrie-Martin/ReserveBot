@@ -11,11 +11,10 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Manage equipment</h1>
   @include('manage._tabs')
 
-  <p class="muted">Stock is how many the department has. “Most per booking” is the most one booking can ask for. An item that’s unavailable can’t be booked; bookings already made keep it.</p>
+  <p class="muted">Stock is how many the department has. “Most per booking” is the most one booking can ask for. An item that’s turned off can’t be booked; bookings already made keep it.</p>
   </header>
 
   <div class="add-row rb-booking__panel">
@@ -109,7 +108,7 @@
         <h2 class="mcat-title" id="cat-title-{{ $category->id }}">
           <a class="mcat-name-link" href="#cat-rename-{{ $category->id }}" data-rb-rename="cat-rename-{{ $category->id }}" aria-describedby="cat-hint-{{ $category->id }}" title="Double-click to rename"><span class="mcat-name" data-eq-category>{{ $category->name }}</span><svg class="mcat-pencil" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M11.5 2.5l2 2-8 8-3 1 1-3 8-8z"/></svg></a>
           @if ($continuedId === $category->id && $pageItems->isNotEmpty())<span class="mcat-continued muted">(continued)</span>@endif
-          <span class="count">{{ $category->equipment_count }}</span>
+          @if ($category->equipment_count)<span class="count">{{ $category->equipment_count }}</span>@endif
         </h2>
         <span class="mcat-hint" aria-hidden="true"><span class="mcat-hint__fine">Double-click the name to rename</span><span class="mcat-hint__coarse">Tap the name to rename</span></span>
         <span class="sr-only" id="cat-hint-{{ $category->id }}">Rename this category: double-click it, tap it, or press Enter or F2.</span>
@@ -135,7 +134,7 @@
                 <td class="eq-name" data-eq-name>{{ $item->name }}</td>
                 <td>{{ $item->total_qty }}</td>
                 <td>{{ $item->max_per_request }}</td>
-                <td><span @class(['status-badge', 'st-confirmed' => $item->is_active, 'st-cancelled' => ! $item->is_active])>{{ $item->is_active ? 'Available' : 'Unavailable' }}</span></td>
+                <td><span @class(['status-badge', 'st-confirmed' => $item->is_active, 'st-cancelled' => ! $item->is_active])>{{ $item->is_active ? 'Bookable' : 'Turned off' }}</span></td>
                 <td class="col-action eq-edit"><a class="row-edit" href="{{ route('manage.equipment.edit', $item) }}">Edit<span class="sr-only"> {{ $item->name }}</span></a></td>
               </tr>
             @endforeach

@@ -2,7 +2,6 @@
 @use('App\Support\TimeSlots')
 <div class="rb-dashboard rb-ui">
 <header class="rb-dashboard__intro">
-  <p class="rb-dashboard__kicker">{{ $user->roleLabel() }}</p>
   {{-- The account belongs to the block; its representative is named under it and is changed in My account --}}
   <h1>Welcome, {{ $user->displayName() }}</h1>
   <p class="muted">
@@ -15,20 +14,12 @@
 
 </header>
 @include('home._login-notice')
-<div class="rb-dashboard__banner">
-  <p class="rb-dashboard__banner-kicker">Your workspace</p>
-  <p class="rb-dashboard__banner-text">{{ $intro }}</p>
-</div>
   @if (! empty($ready))
     <x-ui.card class="rb-dashboard__shortcuts">
-    <h2>Ready to use</h2>
+    <h2>Shortcuts</h2>
     <div class="rb-dashboard__links">
       @foreach ($ready as $link)
-        @php $icon = $link['url'] === route('book') ? 'book' : ($link['url'] === route('bookings.mine') ? 'bookings' : 'rooms'); @endphp
-        <x-ui.link-button variant="secondary" :href="$link['url']" class="rb-dashboard__action">
-          <span class="rb-dashboard__action-icon"><x-ui.icon :name="$icon" /></span>
-          <span class="rb-dashboard__action-label">{{ $link['label'] }}</span> <span class="rb-dashboard__action-arrow" aria-hidden="true">→</span>
-        </x-ui.link-button>
+        <x-ui.link-button variant="secondary" :href="$link['url']" class="rb-dashboard__action">{{ $link['label'] }}</x-ui.link-button>
       @endforeach
     </div>
     </x-ui.card>
@@ -76,11 +67,11 @@
         <h3>Coming up ({{ $otherMeetings->count() }})</h3>
         <ul class="mlist meet-list rb-dashboard__preview-list" data-meetings="preview">
           @foreach ($otherMeetings->take(3) as $m)
-            @php $freed = in_array($m['state'], ['online', 'freed'], true); @endphp
+            @php $freed = in_array($m['state'], ['online', 'freed', 'off'], true); @endphp
             <li @class(['freed' => $freed])>
               <span class="mlist-when">{{ $m['start']->isToday() ? 'Today' : ($m['start']->isTomorrow() ? 'Tomorrow' : $m['start']->format('D, M j')) }} · {{ TimeSlots::span($m['start']->hour * 60 + $m['start']->minute, $m['end']->hour * 60 + $m['end']->minute) }}</span>
               <span class="mlist-what">{{ $m['class']->course?->code ?? 'Class' }} · {{ $m['class']->room->name }}</span>
-              <span class="st {{ ClassChecks::BADGES[$m['state']] }}">{{ ClassChecks::LABELS[$m['state']] }}</span>
+              <span class="st {{ ClassChecks::BADGES[$m['state']] }}">{{ $m['state'] === 'off' && $m['reason'] ? 'No class · '.$m['reason'] : ClassChecks::LABELS[$m['state']] }}</span>
             </li>
           @endforeach
         </ul>
@@ -88,7 +79,7 @@
           <x-ui.link-button variant="secondary" size="compact" href="#meetings-all" data-rb-drawer="meetings-all">View all {{ $otherMeetings->count() }} upcoming meetings<span class="sr-only"> and answer face-to-face or online</span></x-ui.link-button>
         </p>
       </div>
-      <x-ui.drawer id="meetings-all" kicker="Face-to-face this week?" title="Upcoming meetings" sub="The rest of your block's classes in the next 7 days, soonest first. Answer here." close-to="#face-to-face">
+      <x-ui.drawer id="meetings-all" title="Upcoming meetings" sub="The rest of your block's classes in the next 7 days, soonest first. Answer here." close-to="#face-to-face">
         <ul class="mlist meet-list rb-dashboard__meetings" data-meetings="all">
           @foreach ($otherMeetings as $m)
             @include('home._meeting')
@@ -130,7 +121,7 @@
           <x-ui.link-button variant="secondary" size="compact" href="#timetable-all" data-rb-drawer="timetable-all">View full timetable ({{ $classes->count() }} classes)</x-ui.link-button>
         </p>
       </div>
-      <x-ui.drawer id="timetable-all" kicker="This semester" title="Your block's timetable" :sub="$classes->count().' classes this semester.'" close-to="#timetable-heading" class="rb-dashboard__timetable-drawer">
+      <x-ui.drawer id="timetable-all" title="Your block's timetable" :sub="$classes->count().' classes this semester.'" close-to="#timetable-heading" class="rb-dashboard__timetable-drawer">
       <x-ui.table-container label="Your block’s semester class schedule">
       <table>
         <thead>

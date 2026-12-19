@@ -21,9 +21,8 @@
 @endphp
 <section class="card manage-card rb-booking rb-manage rb-records rb-ui">
   <header class="rb-booking__intro">
-    <p class="rb-booking__kicker">{{ $user->roleLabel() }}</p>
     <h1>Records</h1>
-    <p class="muted">Every booking of {{ $user->department->name }}: which rooms and equipment were booked, by which block, and everything that happened to each booking since. Nothing here changes a booking.</p>
+    <p class="muted">Every booking of {{ $user->department->name }} and what happened to it. Read-only.</p>
   </header>
 
   <nav class="rb-subnav" aria-label="Records">
@@ -104,14 +103,15 @@
     <p class="hint">The download has every {{ $filtered ? 'matching ' : '' }}row, not just this page. It is a CSV file: Excel and Google Sheets open it.</p>
   </form>
 
-  <div class="rb-booking__panel records-panel" id="records">
-    <h2>{{ $headings[$tab] }} <span class="count">{{ $page->total() }}</span></h2>
+  <div class="records-panel" id="records">
+    <x-ui.section :title="$headings[$tab]" :count="$page->total()">
     @if ($rows->isEmpty())
       <p class="empty">{{ $filtered ? 'Nothing matches these filters.' : ($tab === 'activity' ? 'Nothing has happened yet.' : 'Nothing booked yet.') }}</p>
     @else
       @include('records._'.$tab)
       <x-ui.pager :paginator="$page" :noun="$nouns[$tab]" />
     @endif
+    </x-ui.section>
   </div>
 </section>
 @endsection

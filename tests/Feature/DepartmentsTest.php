@@ -71,8 +71,8 @@ class DepartmentsTest extends TestCase
 
         $this->get('/departments/'.$this->cpe->id)->assertOk()
             ->assertSee('Admins of '.$this->cpe->name)->assertSee('Cpe Office Admin')->assertSee('My account');
-        // The Admin's home links here too
-        $this->get('/admin')->assertOk()->assertSee('Departments and their Admins');
+        // The Admin's pages link here too (the sidebar)
+        $this->get('/admin')->assertOk()->assertSee(route('departments.index'), false);
     }
 
     public function test_lab_staff_and_block_accounts_cant_open_departments(): void

@@ -11,7 +11,6 @@
 @section('content')
 <x-ui.auth-card class="rb-auth-card--message rb-consent">
   <x-slot:heading>
-    <p class="rb-consent__kicker">Account request</p>
     <h1 class="rb-heading rb-heading--h1">Do you agree to this change?</h1>
   </x-slot:heading>
 
@@ -51,9 +50,9 @@
 
   <x-slot:footer>
     @auth
-      <a href="{{ url('/') }}">Go to my home page</a>
+      <a class="rb-link" href="{{ url('/') }}">Go to my home page</a>
     @else
-      <a href="{{ route('login') }}">Log in</a>
+      <a class="rb-link" href="{{ route('login') }}">Log in</a>
     @endauth
   </x-slot:footer>
 </x-ui.auth-card>

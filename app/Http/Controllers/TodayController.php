@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DepartmentConfig;
+use App\Models\NoClassDay;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\Bookings;
@@ -75,6 +76,8 @@ class TodayController extends Controller
             'done' => $all->whereIn('status', ['Completed', 'NoShow', 'Cancelled', 'Rejected'])->values(),
             // Phase 10: the department's classes this day: face-to-face or online?
             'classes' => $classes,
+            // A holiday, break or class suspension: why there are no classes this day (App\Models\NoClassDay), or null
+            'noClass' => NoClassDay::reasonFor($user->department_id, $date),
             'classPager' => $classPager,
         ]);
     }

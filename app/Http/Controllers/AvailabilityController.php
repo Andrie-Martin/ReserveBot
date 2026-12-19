@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DepartmentConfig;
+use App\Models\NoClassDay;
 use App\Services\RoomAvailability;
 use App\Support\BookingRules;
 use App\Support\TimeSlots;
@@ -78,7 +79,7 @@ class AvailabilityController extends Controller
             // A Book button on each of the rep's classes that day that isn't booked yet and isn't too soon
             $bookingRules = BookingRules::for($rules);
             foreach ($dayItems as &$item) {
-                if ($item['kind'] === 'class' && ! $item['status'] && ! $item['booked_elsewhere']
+                if ($item['kind'] === 'class' && ! $item['status'] && ! $item['booked_elsewhere'] && $item['noClass'] === null
                     && $bookingRules->checkSession($date->addMinutes($item['start'])) === null) {
                     $item['bookUrl'] = route('book', ['for' => 'class', 'session' => $item['schedule_id'].'_'.$date->toDateString()]);
                 }
@@ -102,6 +103,8 @@ class AvailabilityController extends Controller
             'nextUrl' => $nextDay ? $this->dayUrl($nextDay) : null,
             'isOpen' => $isOpen,
             'inTerm' => $availability->inTerm($date),
+            // A holiday, break or class suspension in the viewer's department: why its classes don't meet that day, or null
+            'noClass' => NoClassDay::reasonFor($department->id, $date),
             'slots' => $slots,
             'step' => $step,
             'now' => $now,

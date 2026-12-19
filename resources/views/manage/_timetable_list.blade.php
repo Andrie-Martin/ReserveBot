@@ -1,7 +1,7 @@
 {{-- One day's rows (or the rows to fix), on the timetable pages. Needs $list, $day, $problems, $warned, $editable, $page, $here --}}
 @use('App\Support\TimetableRules')
 @php $fix = $day === 'fix'; @endphp
-<h3 class="tt-listhead">{{ $fix ? 'Rows to fix' : TimetableRules::DAY_NAMES[$day] }} <span class="count">{{ count($list) }}</span></h3>
+<h3 class="tt-listhead">{{ $fix ? 'Rows to fix' : TimetableRules::DAY_NAMES[$day] }}@if (count($list)) <span class="count">{{ count($list) }}</span>@endif</h3>
 @if ($editable && ! $fix)
   {{-- Above the list, so it's easy to find on a long day --}}
   <details class="add-box tt-add" @if ($errors->getBag('row')->any()) open @endif>
@@ -51,7 +51,7 @@
               <span class="tt-msg tt-msg-bad">{{ $text }}</span>
             @endforeach
             @foreach ($rowWarnings as $text)
-              <span class="tt-msg tt-msg-warn">⚠ {{ $text }}</span>
+              <span class="tt-msg tt-msg-warn"><x-ui.icon name="alert" class="rb-icon rb-icon--sm" />{{ $text }}</span>
             @endforeach
           </td>
           <td class="hide-sm">{{ $row['instructor'] }}</td>

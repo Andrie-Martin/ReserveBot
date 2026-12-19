@@ -12,9 +12,8 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-    <p class="rb-booking__kicker">{{ $user->roleLabel() }}</p>
     <h1>Departments</h1>
-    <p class="muted">Every department that uses ReserveBot. Any Admin can add a department, rename one, and make an Admin account for it. Changing, moving or deleting another Admin’s account is a request that Admin approves first.</p>
+    <p class="muted">Every department that uses ReserveBot. Changing, moving or deleting another Admin’s account is a request that Admin approves first.</p>
   </header>
 
   @if (session('status'))

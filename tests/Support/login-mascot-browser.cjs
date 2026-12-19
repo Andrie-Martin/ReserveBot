@@ -47,7 +47,7 @@ const EXPR = ['normal', 'happy', 'squint', 'curious', 'surprised'];
       const mv = await page.evaluate(() => { const e = [...document.querySelectorAll('.rb-login-mascot')].find(x => x.getBoundingClientRect().width > 0); const r = e.getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, w: r.width, h: r.height, r: r.right, b: r.bottom + scrollY }; });
       assert.ok(mv.x >= 0 && mv.r <= w, 'mascot inside viewport width');
       assert.ok(mv.y >= 0, 'antenna not above the page');
-      for (const sel of ['#email', '#password', '.rb-auth-form button[type=submit]', '.rb-auth-card__footer a', '.rb-auth-login__card h1', '.rb-auth-login__card .rb-auth-eyebrow']) {
+      for (const sel of ['#email', '#password', '.rb-auth-form button[type=submit]', '.rb-auth-card__footer a', '.rb-auth-login__card h1']) {
         assert.ok(!overlaps(mv, await rect(page, sel)), 'overlaps ' + sel);
       }
       if (w >= 1024) {

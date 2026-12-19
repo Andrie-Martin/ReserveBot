@@ -19,7 +19,6 @@
 @endphp
 <section class="card manage-card tt-card rb-booking rb-manage rb-tt rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>{{ $draft ? 'Edit new timetable' : 'View timetable in use' }}</h1>
   @include('manage._tabs')
   </header>
@@ -34,7 +33,7 @@
       <button type="submit" class="btn-small btn-outline">Undo the delete</button>
     </form>
   @endif
-  <p class="back"><a href="{{ route('manage.timetable') }}">← Timetable</a></p>
+  <p class="back"><a href="{{ route('manage.timetable') }}"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm" />Timetable</a></p>
 
   <div class="tt-head">
     <div>
@@ -48,7 +47,7 @@
     </div>
     <div class="tt-buttons">
       @if ($editable)
-        <a class="btn-main" href="{{ route('manage.timetable.check') }}">Check and replace →</a>
+        <a class="btn-main" href="{{ route('manage.timetable.check') }}">Check and replace</a>
         <a class="btn-ghost" href="{{ route('manage.timetable.draft.download') }}">Download</a>
       @else
         <a class="btn-ghost" href="{{ route('manage.timetable.download') }}">Download</a>
@@ -60,7 +59,7 @@
     <p class="error">{{ $problemCount === 1 ? '1 row has a problem' : $problemCount.' rows have problems' }} to fix before it can replace the timetable. <a href="{{ route($page, ['day' => 'fix']) }}">See {{ $problemCount === 1 ? 'it' : 'them' }}</a>.</p>
   @endif
   @if ($warningCount)
-    <p class="notice">⚠ {{ $warningCount === 1 ? '1 thing' : $warningCount.' things' }} to look at: two things in one room at once, or a block in two places. {{ $warningCount === 1 ? 'It’s' : 'They’re' }} marked below.</p>
+    <p class="notice"><x-ui.icon name="alert" class="rb-icon rb-icon--sm" />{{ $warningCount === 1 ? '1 thing' : $warningCount.' things' }} to look at: two things in one room at once, or a block in two places. {{ $warningCount === 1 ? 'It’s' : 'They’re' }} marked below.</p>
   @endif
 
   {{-- What to see: a day's list, or a room's or block's week --}}
@@ -71,7 +70,7 @@
       @endif
       @foreach (TimetableRules::DAYS as $d)
         @if ($counts[$d] || in_array($d, $openDays, true))
-          <a href="{{ route($page, ['day' => $d]) }}" @class(['on' => ! $grid && $day === $d]) @if (! $grid && $day === $d) aria-current="page" @endif>{{ $d }} <span>{{ $counts[$d] }}</span></a>
+          <a href="{{ route($page, ['day' => $d]) }}" @class(['on' => ! $grid && $day === $d]) @if (! $grid && $day === $d) aria-current="page" @endif>{{ $d }}@if ($counts[$d]) <span>{{ $counts[$d] }}</span>@endif</a>
         @endif
       @endforeach
     </nav>

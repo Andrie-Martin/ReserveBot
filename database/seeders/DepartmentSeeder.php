@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\ClassSchedule;
 use App\Models\Course;
 use App\Models\Department;
+use App\Models\NoClassDay;
 use App\Models\Room;
 use App\Models\Section;
 use App\Models\Term;
@@ -63,6 +64,7 @@ abstract class DepartmentSeeder extends Seeder
         $department = DB::transaction(function () use ($info) {
             $department = Department::create($info);
             $department->config()->create($this->bookingRules());
+            NoClassDay::addBuiltIn($department->id);    // the Philippine holidays and the PUP calendar's breaks (App\Support\SchoolCalendar)
 
             // Shared by every department: reused if another department already added it
             $term = Term::firstOrCreate(['name' => $this->term()['name']], $this->term());

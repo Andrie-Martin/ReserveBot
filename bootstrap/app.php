@@ -3,7 +3,9 @@
 use App\Http\Middleware\AccountChecks;
 use App\Http\Middleware\RequireConnectedEmail;
 use App\Http\Middleware\RequireRole;
+use App\Http\Middleware\ResponseHeaders;
 use App\Http\Middleware\SingleValueInputs;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -33,6 +35,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // A form left open after logging out (another tab) answers "Page expired" (419) rather than bouncing to log in
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: ValidateCsrfToken::class);
 
+        $middleware->append(ResponseHeaders::class);
+
         // A field sent as a list where one value is expected (?date[]=1) is treated as not sent, not a server error
         $middleware->web(prepend: [SingleValueInputs::class]);
 
@@ -43,6 +47,23 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Not logged in (never was, logged out in another tab, or the session ended). Laravel accepts same-origin posts
+        // without a token, so a stale form lands here rather than on "Page expired": say why, and after logging in go back
+        // to the page the form was on (only if it is on this site: the Referer header is whatever the other site sent).
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return null;
+            }
+            $page = $request->isMethod('GET') ? $request->fullUrl() : url()->previous();
+            if (str_starts_with($page, $request->getSchemeAndHttpHost().'/')) {
+                $request->session()->put('url.intended', $page);
+            }
+
+            return redirect()->route('login')->with('login_required', $request->isMethod('GET')
+                ? 'Log in to continue.'
+                : 'You were logged out, so that wasn’t saved. Log in and try again.');
+        });
 
         // An emailed link that expired or was cut short: "connect your email", a class's face-to-face buttons
         // (Phase 10), which work until the class ends, or the buttons of a request to change an Admin's account

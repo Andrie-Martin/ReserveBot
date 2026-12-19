@@ -1,4 +1,3 @@
-  <h2 class="rb-heading rb-heading--h2">Your information</h2>
   <form method="post" action="{{ route('account.update') }}" class="rb-stack">
     @csrf
     @method('PUT')

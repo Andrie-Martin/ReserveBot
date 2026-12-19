@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\DepartmentConfig;
 use App\Models\Equipment;
 use App\Models\EquipmentCategory;
+use App\Models\NoClassDay;
 use App\Models\OverrideLog;
 use App\Models\Reservation;
 use App\Models\Room;
@@ -30,7 +31,7 @@ class Bookings
 
     /**
      * The rep's class sessions they can still book: inside the booking window and the semester,
-     * far enough ahead, and not booked yet. Sorted by day, then time.
+     * far enough ahead, not on a no-class day, and not booked yet. Sorted by day, then time.
      *
      * @return list<array{key: string, class: ClassSchedule, day: CarbonImmutable, from: int, to: int, start: CarbonImmutable, end: CarbonImmutable}>
      */
@@ -53,9 +54,15 @@ class Bookings
             ->map(fn ($r) => $r->class_schedule_id.'_'.$r->start_time->toDateString())
             ->all();
 
+        // Holidays, breaks and class suspensions: [department id]['Y-m-d'] => reason
+        $noClass = NoClassDay::daysBetween($classes->pluck('department_id'), $rules->today(), $rules->lastDay());
+
         $sessions = [];
         for ($day = $rules->today(); $day->lte($rules->lastDay()); $day = $day->addDay()) {
             foreach ($classes as $class) {
+                if (isset($noClass[$class->department_id][$day->toDateString()])) {
+                    continue;
+                }
                 $session = $this->session($class, $day);
                 if ($session && ! in_array($session['key'], $booked, true) && $rules->checkSession($session['start']) === null) {
                     $sessions[] = $session;
@@ -87,6 +94,9 @@ class Bookings
 
         if ($problem = $rules->checkSession($session['start'])) {
             return [null, $problem];
+        }
+        if ($reason = NoClassDay::reasonFor($class->department_id, $day)) {
+            return [null, 'There are no classes on '.$day->format('l, F j').' ('.$reason.'). Pick another class session.'];
         }
         if ($this->sessionBooked($class->id, $day)) {
             return [null, 'This class session is already booked.'];

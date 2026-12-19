@@ -143,7 +143,7 @@ function availabilityRender(array $case, ?callable $transform = null): string
         'department' => $department, 'staffView' => $staff, 'canBook' => ! $staff, 'date' => $date, 'lastDay' => $last,
         'calendar' => ['title' => 'November 2026', 'weeks' => $weeks, 'prevUrl' => null, 'nextUrl' => $state === 'boundary' ? null : $dayUrl($last)],
         'todayUrl' => route('rooms', $keep).'#day', 'prevUrl' => $state === 'boundary' ? null : $dayUrl($date->subDay()), 'nextUrl' => $state === 'boundary' ? null : $dayUrl($date->addDay()),
-        'dateError' => $state === 'invalid-date' ? 'That date doesn’t look right. Showing today instead.' : null, 'isOpen' => $isOpen, 'inTerm' => $state !== 'outside-term',
+        'dateError' => $state === 'invalid-date' ? 'That date doesn’t look right. Showing today instead.' : null, 'isOpen' => $isOpen, 'inTerm' => $state !== 'outside-term', 'noClass' => null,
         'dayItems' => $isOpen ? $items : [], 'slots' => TimeSlots::slots(450, 1260, 30), 'step' => 30, 'now' => $date->isToday() ? 545 : null,
         'search' => $search, 'searchError' => $state === 'invalid-time' ? 'Pick an end time that is after the start time.' : null, 'roomList' => collect($state === 'empty' ? [] : $rows),
     ];

@@ -19,9 +19,10 @@
                         @foreach (array_slice($items, 0, $shown) as $it)
                           @php $booked = $it['kind'] === 'class' && in_array($it['status'], ['Confirmed', 'InUse'], true); @endphp
                           <span @class(['rb-availability__evt', 'k-'.$it['kind'], 'rb-availability__pending' => $it['status'] === 'Pending', 'rb-availability__booked' => $booked, 'rb-availability__freed' => ! empty($it['freed'])]) title="{{ $it['tip'] }}{{ ! empty($it['check']) ? ' · '.$it['check'] : '' }}">
+                            <span class="rb-availability__kind">{{ $it['kind'] === 'class' ? 'Class' : 'Booking' }}</span>
                             <span class="rb-availability__t">{!! $clock !!}<b>{{ TimeSlots::clock($it['start']) }}</b> <span class="rb-availability__x">{{ $it['text'] }}</span></span>
                             <span class="rb-availability__w">{!! $it['noRoom'] ? $box : $pin !!}{{ $it['room'] }}</span>
-                            @if ($booked)<span class="rb-availability__ok" aria-hidden="true">✓</span>@endif
+                            @if ($booked)<span class="rb-availability__ok" aria-hidden="true"><x-ui.icon name="check" class="rb-icon rb-icon--sm" /></span>@endif
                             @if ($it['tag'])<span class="sr-only">({{ $it['tag'] }})</span>@endif
                             @if (! empty($it['check']))<span class="sr-only">({{ $it['check'] }})</span>@endif
                           </span>
@@ -29,9 +30,6 @@
                         @if (count($items) > $shown)
                           <span class="rb-availability__more">+{{ count($items) - $shown }} more</span>
                         @endif
-                      </span>
-                      <span class="rb-availability__dots" aria-hidden="true">
-                        @foreach (array_slice($items, 0, 4) as $it)<i @class(['k-'.$it['kind'], 'rb-availability__pending' => $it['status'] === 'Pending'])></i>@endforeach
                       </span>
                       <span class="rb-availability__event-count"><span aria-hidden="true">{{ count($items) }}<span class="rb-availability__event-word"> {{ count($items) === 1 ? 'event' : 'events' }}</span></span><span class="sr-only">, {{ count($items) }} {{ count($items) === 1 ? 'event' : 'events' }}</span></span>
                     @endif

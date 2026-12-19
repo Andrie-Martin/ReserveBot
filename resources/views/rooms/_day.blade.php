@@ -2,20 +2,19 @@
 <section class="rb-card rb-availability__day-card" id="day" aria-labelledby="day-title">
   <div class="rb-availability__day-head">
     <div>
-      <p class="rb-availability__eyebrow">Rooms on</p>
       <h2 id="day-title">{{ $date->format('l, F j') }}@if ($date->isToday()) <span class="rb-availability__todaytag">Today</span>@endif</h2>
     </div>
     <div class="rb-availability__daynav">
-      <x-ui.link-button href="#calendar-and-agenda">Calendar and agenda</x-ui.link-button>
+      <x-ui.link-button variant="secondary" href="#calendar-and-agenda">Calendar and agenda</x-ui.link-button>
       @if ($prevUrl)
-        <x-ui.link-button variant="secondary" class="rb-availability__btn-ghost rb-daynav-step" :href="$prevUrl" aria-label="Previous day"><span aria-hidden="true">‹</span><span class="rb-daynav-word"> Previous day</span></x-ui.link-button>
+        <x-ui.link-button variant="secondary" class="rb-availability__btn-ghost rb-daynav-step" :href="$prevUrl" aria-label="Previous day"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm rb-availability__chev--prev" /><span class="rb-daynav-word"> Previous day</span></x-ui.link-button>
       @else
-        <span class="rb-availability__btn-ghost rb-availability__off rb-daynav-step" aria-disabled="true" aria-label="Previous day"><span aria-hidden="true">‹</span><span class="rb-daynav-word"> Previous day</span></span>
+        <span class="rb-availability__btn-ghost rb-availability__off rb-daynav-step" aria-disabled="true" aria-label="Previous day"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm rb-availability__chev--prev" /><span class="rb-daynav-word"> Previous day</span></span>
       @endif
       @if ($nextUrl)
-        <x-ui.link-button variant="secondary" class="rb-availability__btn-ghost rb-daynav-step" :href="$nextUrl" aria-label="Next day"><span class="rb-daynav-word">Next day </span><span aria-hidden="true">›</span></x-ui.link-button>
+        <x-ui.link-button variant="secondary" class="rb-availability__btn-ghost rb-daynav-step" :href="$nextUrl" aria-label="Next day"><span class="rb-daynav-word">Next day </span><x-ui.icon name="chevron" class="rb-icon rb-icon--sm rb-availability__chev--next" /></x-ui.link-button>
       @else
-        <span class="rb-availability__btn-ghost rb-availability__off rb-daynav-step" aria-disabled="true" aria-label="Next day"><span class="rb-daynav-word">Next day </span><span aria-hidden="true">›</span></span>
+        <span class="rb-availability__btn-ghost rb-availability__off rb-daynav-step" aria-disabled="true" aria-label="Next day"><span class="rb-daynav-word">Next day </span><x-ui.icon name="chevron" class="rb-icon rb-icon--sm rb-availability__chev--next" /></span>
       @endif
     </div>
   </div>
@@ -30,6 +29,9 @@
     @unless ($inTerm)
       <p class="rb-availability__notice">This day is outside the semester, so there are no classes. Only bookings are shown.</p>
     @endunless
+    @if ($inTerm && ($noClass ?? null))
+      <p class="rb-availability__notice">No classes in {{ $department->name }} on this day ({{ $noClass }}), so the rooms of its classes are free. Bookings still count.</p>
+    @endif
 
 
   @endif

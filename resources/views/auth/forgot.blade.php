@@ -11,7 +11,6 @@
 <section class="rb-auth-login__content" aria-labelledby="forgot-heading">
 <x-ui.auth-card class="rb-auth-login__card">
   <x-slot:heading>
-    <p class="rb-auth-eyebrow">Account recovery</p>
     <h1 id="forgot-heading" class="rb-heading rb-heading--h2">Forgot your password?</h1>
     <p class="rb-description">Type your account’s email. We’ll send it a link to pick a new password.</p>
   </x-slot:heading>
@@ -26,7 +25,7 @@
     <x-ui.button type="submit">Send me a link</x-ui.button>
   </form>
   <x-slot:footer>
-    <a href="{{ route('login') }}">‹ Back to log in</a>
+    <a class="rb-link" href="{{ route('login') }}"><x-ui.icon name="arrow" class="rb-icon rb-icon--sm rb-auth-back" /> Back to log in</a>
     <p class="rb-description">No email coming? Your department’s admin can set a new password for you.</p>
   </x-slot:footer>
 </x-ui.auth-card>

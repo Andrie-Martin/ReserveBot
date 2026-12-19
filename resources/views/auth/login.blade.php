@@ -4,8 +4,6 @@
 @section('main-class', 'rb-auth-main--login')
 @push('styles')
   <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
-  <link rel="stylesheet" href="{{ asset('css/login-mascot.css') }}?v={{ filemtime(public_path('css/login-mascot.css')) }}">
-  <script src="{{ asset('js/login-mascot.js') }}?v={{ filemtime(public_path('js/login-mascot.js')) }}" defer></script>
 @endpush
 
 @section('content')
@@ -14,12 +12,14 @@
     <x-ui.login-mascot class="rb-login-mascot--card" />
     <x-ui.auth-card class="rb-auth-login__card">
       <x-slot:heading>
-        <p class="rb-auth-eyebrow">Authorized access</p>
         <h1 id="login-heading" class="rb-heading rb-heading--h2">Log in to ReserveBot</h1>
         <p class="rb-description">Use your department-assigned account. Book rooms and equipment for your class.</p>
       </x-slot:heading>
       @if (session('status'))
   <x-ui.alert tone="success" role="status">{{ session('status') }}</x-ui.alert>
+@endif
+      @if (session('login_required'))
+  <x-ui.alert tone="warning" role="status">{{ session('login_required') }}</x-ui.alert>
 @endif
       <form method="post" action="{{ route('login') }}" class="rb-stack rb-auth-form">
         @csrf
@@ -41,6 +41,7 @@
         <p class="rb-auth-fineprint">No public registration. Your admin creates or manages accounts.</p>
       </x-slot:footer>
     </x-ui.auth-card>
+    <x-ui.install-card variant="inline" />
   </section>
   @include('auth._aside')
 </div>

@@ -12,9 +12,8 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ $admin->roleLabel() }}</p>
   <h1>Accounts</h1>
-  <p class="muted">Everyone in {{ $admin->department->name }} who can log in. You make and manage the block accounts and lab staff accounts; each one picks its own password the first time it logs in. A block account belongs to its block, with the block’s representative named on it.</p>
+  <p class="muted">Everyone in {{ $admin->department->name }} who can log in. Each account picks its own password the first time it logs in.</p>
   </header>
 
   @if (session('status'))
@@ -23,9 +22,6 @@
   @if (session('problem'))
     <p class="error" role="alert">{{ session('problem') }}</p>
   @endif
-  @unless ($emailSends)
-    <p class="notice" role="note">{{ \App\Support\EmailSetup::logOnlyNotice() }}</p>
-  @endunless
 
   <div class="rb-booking__panel">
   <details class="add-box" @if ($errors->getBag('add')->any()) open @endif>
@@ -55,9 +51,9 @@
   @foreach ($groups as $title => $people)
     @continue(isset($paginator) && $people->isEmpty() && $total($title, $people) > 0)
     <div class="rb-booking__panel">
-    <h2>{{ $title }} <span class="count">{{ $total($title, $people) }}</span></h2>
+    <h2>{{ $title }}@if ($total($title, $people)) <span class="count">{{ $total($title, $people) }}</span>@endif</h2>
     @if ($people->isEmpty())
-      <p class="empty">None yet.</p>
+      <p class="empty">No {{ Str::lower($title) }} yet.</p>
     @else
       <table class="mtable acct-table">
         <colgroup><col class="c-name"><col class="c-context"><col class="c-status"><col class="c-edit"></colgroup>

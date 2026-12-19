@@ -11,15 +11,13 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Edit {{ $room->name }}</h1>
   @include('manage._tabs')
 
-  <p class="back"><a href="{{ route('manage.rooms') }}">‹ All rooms</a></p>
+  <p class="back"><a href="{{ route('manage.rooms') }}"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm" />All rooms</a></p>
   </header>
 
   <div class="rb-booking__panel">
-  <p class="edit-title">{{ $room->name }}</p>
   @if ($sharedWith->isNotEmpty())
     <p class="notice">Shared with {{ $sharedWith->join(', ', ' and ') }}: changes here show for them too.</p>
   @endif
@@ -62,12 +60,12 @@
   </div>
 
   <div class="rb-booking__panel">
-  <h2 class="ubook-head"><span>Upcoming bookings in this room</span> <span class="count">{{ $upcoming->count() }}</span></h2>
+  <h2 class="ubook-head"><span>Upcoming bookings in this room @if ($upcoming->count()) <span class="count">{{ $upcoming->count() }}</span>@endif</span></h2>
   @if (! $room->is_active && $upcoming->isNotEmpty())
     <p class="error">This room is off, but these bookings still use it. Open each one to move or cancel it.</p>
   @endif
   @if ($upcoming->isEmpty())
-    <p class="empty">None.</p>
+    <p class="empty">No upcoming bookings for this room.</p>
   @else
     <ul class="ulist">
       @foreach ($upcoming as $b)

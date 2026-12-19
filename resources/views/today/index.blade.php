@@ -13,19 +13,18 @@
 <section class="card today-card rb-booking rb-ops rb-ui">
   <div class="today-head">
     <div>
-      <p class="eyebrow">{{ $date->isToday() ? 'Today' : ($date->isPast() ? 'Earlier day' : 'Coming day') }}</p>
       <h1>{{ $date->format('l, F j') }}</h1>
-      <p class="muted">{{ $department->name }} · Hand out keys and items, take them back, and mark no-shows.</p>
+      <p class="muted">{{ $department->name }}</p>
     </div>
     <div class="daynav">
       @if ($prevUrl)
-        <a class="btn-ghost rb-daynav-step" href="{{ $prevUrl }}" aria-label="Previous day"><span aria-hidden="true">‹</span><span class="rb-daynav-word"> Previous day</span></a>
+        <a class="btn-ghost rb-daynav-step" href="{{ $prevUrl }}" aria-label="Previous day"><x-ui.icon name="chevron" class="rb-daynav-icon rb-daynav-icon--prev" /><span class="rb-daynav-word">Previous day</span></a>
       @endif
       @unless ($date->isToday())
         <a class="btn-ghost" href="{{ route('today') }}">Today</a>
       @endunless
       @if ($nextUrl)
-        <a class="btn-ghost rb-daynav-step" href="{{ $nextUrl }}" aria-label="Next day"><span class="rb-daynav-word">Next day </span><span aria-hidden="true">›</span></a>
+        <a class="btn-ghost rb-daynav-step" href="{{ $nextUrl }}" aria-label="Next day"><span class="rb-daynav-word">Next day</span><x-ui.icon name="chevron" class="rb-daynav-icon rb-daynav-icon--next" /></a>
       @endif
     </div>
   </div>
@@ -38,61 +37,61 @@
     <p class="error" role="alert">{{ session('problem') }}</p>
   @endif
 
-  <ul class="today-stats" aria-label="Summary">
-    <li><strong>{{ $inUse->count() }}</strong> in use now</li>
-    <li><strong>{{ $toHandOut->count() }}</strong> to hand out</li>
-    <li><strong>{{ $waiting->count() }}</strong> waiting for approval</li>
-    <li><strong>{{ $done->count() }}</strong> done</li>
-  </ul>
-
-  <div class="rb-booking__panel">
-  <h2>In use now <span class="count">{{ $inUse->count() }}</span></h2>
+  <x-ui.section title="In use now" :count="$inUse->count()">
   @forelse ($inUse as $r)
+    @if ($loop->first)<div class="rb-list">@endif
     @include('today._card', ['r' => $r, 'staff' => $staff])
+    @if ($loop->last)</div>@endif
   @empty
     <p class="empty">Nothing is out right now.</p>
   @endforelse
-  </div>
+  </x-ui.section>
 
-  <div class="rb-booking__panel">
-  <h2>To hand out <span class="count">{{ $toHandOut->count() }}</span></h2>
+  <x-ui.section title="To hand out" :count="$toHandOut->count()">
   @forelse ($toHandOut as $r)
+    @if ($loop->first)<div class="rb-list">@endif
     @include('today._card', ['r' => $r, 'staff' => $staff])
+    @if ($loop->last)</div>@endif
   @empty
     <p class="empty">No approved bookings left to hand out{{ $date->isToday() ? ' today' : '' }}.</p>
   @endforelse
-  </div>
+  </x-ui.section>
 
   @if ($waiting->isNotEmpty())
-    <div class="rb-booking__panel">
-    <h2>Waiting for approval <span class="count">{{ $waiting->count() }}</span></h2>
+    <x-ui.section title="Waiting for approval" :count="$waiting->count()">
+    <div class="rb-list">
     @foreach ($waiting as $r)
       @include('today._card', ['r' => $r, 'staff' => $staff])
     @endforeach
     </div>
+    </x-ui.section>
   @endif
 
   @if ($done->isNotEmpty())
-    <div class="rb-booking__panel">
+    <section class="rb-section">
     <details class="done-list">
       <summary>Done <span class="count">{{ $done->count() }}</span> <span class="muted">completed, no-shows, cancelled and rejected</span></summary>
+      <div class="rb-list">
       @foreach ($done as $r)
         @include('today._card', ['r' => $r, 'staff' => $staff])
       @endforeach
+      </div>
     </details>
-    </div>
+    </section>
   @endif
 
   @if ($classes->isNotEmpty())
     {{-- Phase 10: the department's classes this day. Online, or not confirmed by the 5-hour email, frees the room. --}}
     @php
-      $freedCount = collect($classes)->filter(fn ($m) => in_array($m['state'], ['online', 'freed'], true))->count();
+      $freedCount = collect($classes)->filter(fn ($m) => in_array($m['state'], ['online', 'freed', 'off'], true))->count();
       $waitingCount = collect($classes)->where('state', 'waiting')->count();
     @endphp
-    <div class="rb-booking__panel class-list" id="classes">
-      <h2 class="class-list__head">Classes <span class="count">{{ $classes->count() }}</span>
-        <span class="class-list__badge">{{ $freedCount }} {{ $freedCount === 1 ? 'Room' : 'Rooms' }} Freed</span>
-        <span class="class-list__badge">{{ $waitingCount }} Not Confirmed Yet</span></h2>
+    <section class="rb-section class-list" id="classes" aria-labelledby="classes-title">
+      <div class="rb-section__head"><h2 class="rb-section__title class-list__head" id="classes-title">Classes</h2></div>
+      <p class="rb-summary">{{ collect([$classes->count().' '.($classes->count() === 1 ? 'class' : 'classes'), $freedCount ? $freedCount.' '.($freedCount === 1 ? 'room' : 'rooms').' freed' : null, $waitingCount ? $waitingCount.' not confirmed yet' : null])->filter()->implode(' · ') }}</p>
+      @if ($noClass ?? null)
+        <x-ui.alert tone="info">No classes in {{ $department->name }} on this day: {{ $noClass }}. Every class’s room is free, and block accounts get no class emails. <a href="{{ route('manage.no-class-days') }}">No-class days</a></x-ui.alert>
+      @endif
       @if (session('class_marked') && session('status'))
         <p class="success" role="status">{{ session('status') }}</p>
       @elseif (session('class_marked') && session('problem'))
@@ -105,14 +104,14 @@
         </thead>
         <tbody>
           @foreach ($classPager as $m)
-            @php $freed = in_array($m['state'], ['online', 'freed'], true); @endphp
+            @php $freed = in_array($m['state'], ['online', 'freed', 'off'], true); @endphp
             <tr @class(['off' => $freed])>
               <td class="nowrap">{{ TimeSlots::span($m['start']->hour * 60 + $m['start']->minute, $m['end']->hour * 60 + $m['end']->minute) }}</td>
               <td>{{ $m['class']->room->name }}</td>
               <td>{{ $m['class']->course?->code ?? 'Class' }}@if ($m['class']->section) <span class="muted">· {{ $m['class']->section->name }}</span>@endif</td>
               <td>
                 <span class="st {{ ClassChecks::BADGES[$m['state']] }}">{{ ClassChecks::LABELS[$m['state']] }}</span>
-                @if ($m['check']?->answeredBy)
+                @if ($m['state'] !== 'off' && $m['check']?->answeredBy)
                   <span class="muted small">by {{ $m['check']->answeredBy->name }}</span>
                 @endif
               </td>
@@ -123,8 +122,8 @@
       </table>
       </div>
       <x-ui.pager :paginator="$classPager" noun="classes" />
-      <p class="hint">Block accounts get asked by email a day before. <strong>Online</strong>, or no answer by the 5-hour email, frees the room: it shows as free on Free rooms and can be booked. Mark a class here if the instructor tells you.</p>
-    </div>
+      <p class="hint">Block accounts get asked by email a day before. <strong>Online</strong>, or no answer by the 5-hour email, frees the room: it shows as free on Free rooms and can be booked. Mark a class here if the instructor tells you. For a holiday, a break or a class suspension, mark the days under <a href="{{ route('manage.no-class-days') }}">No-class days</a> instead.</p>
+    </section>
   @endif
 
   <p class="hint">The buttons work at any time, on any day. A booking shows <strong>Late</strong> when it isn’t picked up {{ $staff->graceMinutes }} minutes after it starts, and <strong>Overdue</strong> when items are still out after it ends.@if ($date->gte(today())) For each room’s full day, see <a href="{{ route('rooms', ['date' => $date->toDateString()]) }}#day">Free rooms</a>.@endif</p>

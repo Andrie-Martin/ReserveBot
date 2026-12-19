@@ -280,7 +280,7 @@ final class PaginationWorkflowTest extends TestCase
                 $cards[$card[1]] = (int) $card[2];
             }
             $this->assertSame(['Requests waiting for approval' => 3, 'Bookings approved or in use today' => 2, 'Equipment units in use' => 3], $cards, $url);
-            $this->assertStringContainsString('Ready to use', $html);
+            $this->assertStringContainsString('Shortcuts', $html);
         }
         $this->flushSession();
         $this->actingAs($this->rep)->get('/staff')->assertForbidden();

@@ -20,7 +20,6 @@
 
 <div class="rb-availability rb-ui">
   <div class="rb-availability__cal-intro">
-    <p class="rb-availability__kicker">Workspace</p>
     <h1>Free rooms</h1>
     <p class="rb-availability__muted">{{ $department->name }} · Pick a day, up to {{ $lastDay->format('F j') }}, to see which rooms are free.</p>
   </div>
@@ -28,7 +27,7 @@
   @include('rooms._day')
   {{-- Reps see their own day first; staff keep the agenda with the calendar. --}}
   @if ($isOpen && ! $staffView)
-    <section class="rb-card rb-availability__agenda-card" aria-label="Selected-day agenda">
+    <section class="rb-availability__agenda-card" aria-label="Selected-day agenda">
       @include('rooms._agenda')
     </section>
   @endif
@@ -39,7 +38,7 @@
     @include('rooms._calendar')
     @include('rooms._calendar-details')
     @if ($isOpen && $staffView)
-      <section class="rb-card rb-availability__agenda-card" aria-label="Selected-day agenda">
+      <section class="rb-availability__agenda-card" aria-label="Selected-day agenda">
         @include('rooms._agenda')
       </section>
     @endif

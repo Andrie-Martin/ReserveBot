@@ -194,7 +194,7 @@ final class FrontendConsistencyTest extends TestCase
         $html = $this->as($this->rep)->get(route('book', ['for' => 'other', 'date' => $day->toDateString(), 'from' => '09:00', 'to' => '10:00']))->assertOk()->getContent();
         $this->assertStringNotContainsString('<details class="busy-rooms"', $html);
         $this->assertStringNotContainsString('busy then', $html);
-        $this->assertMatchesRegularExpression('/<section class="unavail" aria-labelledby="unavail-title">\s*<h3[^>]*>Unavailable rooms <span class="count">1<\/span>/', $html);
+        $this->assertMatchesRegularExpression('/<details class="unavail">\s*<summary[^>]*>Unavailable rooms <span class="count">1<\/span>/', $html);
         $this->assertMatchesRegularExpression('/<li class="unavail__row">\s*<strong class="unavail__room">'.preg_quote($this->room->name, '/').'<\/strong>\s*<span class="unavail__reason">[^<]+<\/span>\s*<span class="unavail__time">[^<]+<\/span>/', $html);
         $this->assertStringContainsString('Rooms are shared, so other departments’ bookings count too.', $html);
         $this->assertStringNotContainsString('name="room" value="'.$this->room->id.'"', $html, 'a busy room cannot be picked');

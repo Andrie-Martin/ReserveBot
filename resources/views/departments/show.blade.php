@@ -13,10 +13,9 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-    <p class="rb-booking__kicker">{{ $user->roleLabel() }}</p>
     <h1>Admins of {{ $department->name }}</h1>
-    <p class="back"><a href="{{ route('departments.index') }}">‹ All departments</a></p>
-    <p class="muted">The people who run this department in ReserveBot. An Admin makes the department’s lab staff and block accounts, manages its rooms, equipment and timetable, and approves bookings.</p>
+    <p class="back"><a href="{{ route('departments.index') }}"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm" />All departments</a></p>
+    <p class="muted">The people who run this department in ReserveBot.</p>
   </header>
 
   @if (session('status'))
@@ -28,9 +27,6 @@
   @if ($setupLeft)
     <p class="notice">This department isn’t set up yet. Still to add: {{ DepartmentSetup::leftInWords($setupLeft) }}. Its Admins are shown these steps on their home page; blocks can’t book until they’re done.</p>
   @endif
-  @unless ($emailSends)
-    <p class="notice" role="note">{{ \App\Support\EmailSetup::logOnlyNotice() }}</p>
-  @endunless
 
   <div class="rb-booking__panel">
   <details class="add-box" @if ($errors->getBag('add')->any()) open @endif>
@@ -88,9 +84,9 @@
   @endif
 
   <div class="rb-booking__panel">
-    <h2>Admins <span class="count">{{ $admins->count() }}</span></h2>
+    <h2>Admins @if ($admins->count()) <span class="count">{{ $admins->count() }}</span>@endif</h2>
     @if ($admins->isEmpty())
-      <p class="empty">None yet. Use “+ Add an admin” above to make this department’s first Admin.</p>
+      <p class="empty">No Admins yet. Use “+ Add an admin” above to make this department’s first Admin.</p>
     @else
       <table class="mtable acct-table">
         <colgroup><col class="c-name"><col class="c-status"><col class="c-edit"></colgroup>

@@ -10,11 +10,10 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Manage rooms</h1>
   @include('manage._tabs')
 
-  <p class="muted">{{ $department->name }}’s rooms. Rooms are shared between departments, so a change shows for every department that uses the room. A room that’s unavailable can’t be booked; bookings already made keep it.</p>
+  <p class="muted">{{ $department->name }}’s rooms. Rooms are shared between departments, so a change shows for every department that uses the room. A room that’s turned off can’t be booked; bookings already made keep it.</p>
   </header>
 
   <div class="add-row rb-booking__panel">
@@ -28,27 +27,26 @@
         $addInvalid = fn (string $field) => ($addBag->has($field) ? 'aria-invalid="true" aria-describedby="add-'.$field.'-error"' : '').($addFocus === $field ? ' autofocus' : '');
         $addMsg = fn (string $field) => $addBag->has($field) ? new \Illuminate\Support\HtmlString('<p class="field-error" id="add-'.$field.'-error">'.e($addBag->first($field)).'</p>') : '';
       @endphp
-      @if ($addBag->any())<div id="add-errors">@include('manage._errors', ['bag' => $addBag])</div>@endif
       <div class="mgrid">
         <div>
           <label for="add-name" class="field-label">Name</label>
-          {!! $addMsg('name') !!}
           <input id="add-name" name="name" {!! $addInvalid('name') !!} maxlength="30" required value="{{ old('name') }}" placeholder="e.g. CEA400">
+          {!! $addMsg('name') !!}
         </div>
         <div>
           <label for="add-building" class="field-label">Building <span class="optional">(optional)</span></label>
-          {!! $addMsg('building') !!}
           <input id="add-building" name="building" {!! $addInvalid('building') !!} maxlength="60" value="{{ old('building') }}">
+          {!! $addMsg('building') !!}
         </div>
         <div>
           <label for="add-capacity" class="field-label">Seats <span class="optional">(optional)</span></label>
-          {!! $addMsg('capacity') !!}
           <input id="add-capacity" name="capacity" {!! $addInvalid('capacity') !!} type="number" min="0" max="1000" value="{{ old('capacity') }}">
+          {!! $addMsg('capacity') !!}
         </div>
         <div>
           <label for="add-note" class="field-label">Note <span class="optional">(optional)</span></label>
-          {!! $addMsg('note') !!}
           <input id="add-note" name="note" {!! $addInvalid('note') !!} maxlength="200" value="{{ old('note') }}" placeholder="e.g. Has a TV and aircon">
+          {!! $addMsg('note') !!}
         </div>
       </div>
       <button type="submit" class="btn-small">Add room</button>
@@ -73,7 +71,7 @@
           <td class="hide-sm">{{ $room->building ?? '—' }}</td>
           <td>{{ $room->capacity }}</td>
           <td class="hide-sm note">{{ $room->fixed_equipment_note }}</td>
-          <td><span @class(['status-badge', 'st-confirmed' => $room->is_active, 'st-cancelled' => ! $room->is_active])>{{ $room->is_active ? 'Available' : 'Unavailable' }}</span></td>
+          <td><span @class(['status-badge', 'st-confirmed' => $room->is_active, 'st-cancelled' => ! $room->is_active])>{{ $room->is_active ? 'Bookable' : 'Turned off' }}</span></td>
           <td class="col-action room-edit"><a class="row-edit" href="{{ route('manage.rooms.edit', $room) }}">Edit<span class="sr-only"> {{ $room->name }}</span></a></td>
         </tr>
       @endforeach

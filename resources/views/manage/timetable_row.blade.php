@@ -13,10 +13,9 @@
 @section('content')
 <section class="card manage-card rb-booking rb-manage rb-tt rb-ui">
   <header class="rb-booking__intro">
-  <p class="rb-booking__kicker">{{ auth()->user()->roleLabel() }}</p>
   <h1>Edit timetable row</h1>
   @include('manage._tabs')
-  <p class="back"><a href="{{ $back }}">← New timetable</a></p>
+  <p class="back"><a href="{{ $back }}"><x-ui.icon name="chevron" class="rb-icon rb-icon--sm" />New timetable</a></p>
   </header>
 
   <div class="rb-booking__panel">

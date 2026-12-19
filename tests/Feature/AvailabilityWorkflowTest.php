@@ -227,10 +227,10 @@ final class AvailabilityWorkflowTest extends TestCase
     {
         $this->signIn($this->rep);
         $url = route('classes.answer', [$this->class, '2026-11-04']);
-        $this->from('/rep')->post($url, ['answer' => 'online'])->assertRedirect('/rep')->assertSessionHas('status');
+        $this->from('/rep')->post($url, ['answer' => 'online'])->assertRedirect('/rep#face-to-face')->assertSessionHas('status');
         $this->assertSame('online', ClassCheck::where('class_schedule_id', $this->class->id)->value('answer'));
         $this->get('/rooms?from=11:00&to=12:00')->assertViewHas('search', fn ($s) => count($s['free']) === 1);
-        $this->from('/rep')->post($url, ['answer' => 'f2f'])->assertRedirect('/rep')->assertSessionHas('status');
+        $this->from('/rep')->post($url, ['answer' => 'f2f'])->assertRedirect('/rep#face-to-face')->assertSessionHas('status');
         $this->get('/rooms?from=11:00&to=12:00')->assertViewHas('search', fn ($s) => count($s['free']) === 0);
         $this->from('/rep')->post($url, ['answer' => 'invalid'])->assertNotFound();
         $this->post(route('classes.answer', [$this->class, '2026-02-30']), ['answer' => 'online'])->assertNotFound();

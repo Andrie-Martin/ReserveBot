@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AccountChangeRequest;
 use App\Models\Department;
 use App\Models\DepartmentConfig;
+use App\Models\NoClassDay;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\AdminChanges;
@@ -94,6 +95,7 @@ class DepartmentsController extends Controller
                 'contact_email' => $data['contact_email'] ?? null,
             ]);
             $department->config()->create(DepartmentConfig::DEFAULTS);     // open Mon to Sat, 7:30 AM to 9:00 PM, approval needed, ...
+            NoClassDay::addBuiltIn($department->id);                       // the Philippine holidays and the PUP calendar's breaks
 
             return $department;
         });
@@ -160,7 +162,7 @@ class DepartmentsController extends Controller
                 ->with('problem', 'The welcome email to '.$admin->email.' couldn’t be sent (see README, Email). After they log in, they can send the link again from My account.');
         }
 
-        return $back->with('status', $message.' We emailed '.$admin->email.' a link to connect their email.');
+        return $back->with('status', $message.EmailSetup::sentNote($admin->email, 'their email'));
     }
 
     /** Asks the Admin picked on a department's page to agree to move to that department */
@@ -180,6 +182,9 @@ class DepartmentsController extends Controller
         }
         if ($problem = AdminAccountsController::cantAnswer($account)) {
             return $back->withErrors(['account_id' => $problem], 'move');
+        }
+        if ($account->isOnlyActiveAdmin()) {
+            return $back->withErrors(['account_id' => AdminAccountsController::onlyAdmin($account)], 'move');
         }
 
         [$asked, $emailed] = $this->changes->ask($request->user(), $account, 'move', ['department_id' => $department->id]);
