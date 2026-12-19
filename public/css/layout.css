@@ -87,7 +87,8 @@
   .rb-brand__college { max-width: 12rem; line-height: 1.25; }
   .rb-menu-toggle { margin-left: auto; padding: var(--rb-space-2); flex-shrink: 0; min-width: var(--rb-control-height); min-height: var(--rb-control-height); }
   .rb-account { flex-basis: 100%; flex-wrap: wrap; margin: var(--rb-space-2) 0 0; gap: var(--rb-space-4); }
-  .rb-account form { order: 0; }
+  .rb-account { justify-content: space-between; flex-wrap: nowrap; }
+  .rb-account form { order: 0; margin-left: auto; }
   .rb-shell[data-menu-ready][data-menu-open='false'] .rb-account,
   .rb-shell--workspace:not(.rb-shell--rep)[data-menu-ready][data-menu-open='false'] .rb-sidebar { display: none; }
   /* Collapsed from the first paint when scripting is on (layout.js only toggles data-menu-open afterwards), so the page
